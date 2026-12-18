@@ -1,0 +1,34 @@
+<resources>
+    <string name="ent_stats_back">Back from statistics</string>
+    <string name="ent_stats_today">Entertainment today</string>
+    <string name="ent_stats_title">Entertainment statistics</string>
+    <string name="ent_stats_video">Video</string>
+    <string name="ent_stats_other">Other</string>
+    <string name="ent_stats_empty">No usage recorded in this period.</string>
+    <string name="ent_stats_breakdown">Usage by category</string>
+    <string name="ent_stats_other_hint">Choose which extra apps, such as Chrome or WhatsApp, to include under Other.</string>
+    <string name="ent_stats_edit_apps">Choose extra apps</string>
+    <string name="ent_stats_apps_empty">No matching apps.</string>
+    <string name="ent_stats_done">Done</string>
+    <string name="ent_stats_foreground">Total on-screen time</string>
+    <string name="ent_stats_coverage">Based on available app activity records.</string>
+    <string name="ent_stats_music">Music statistics</string>
+    <string name="ent_stats_music_background">Estimated background activity</string>
+    <string name="ent_stats_music_background_unavailable">Background activity is temporarily unavailable.</string>
+    <string name="ent_stats_music_background_first">Earliest available background record · %1$s</string>
+    <string name="ent_stats_music_background_source">Based on how long music app services ran in the background.</string>
+    <string name="ent_stats_listening">Listening time</string>
+    <string name="ent_stats_music_coverage">VenOS records playback it observes, including in the background. Earlier listening history is unavailable.</string>
+    <string name="ent_stats_music_first_record">Earliest available recording · %1$s</string>
+    <string name="ent_stats_music_access">Allow media session access</string>
+    <string name="ent_stats_music_empty">No listening time recorded in this period.</string>
+    <string name="ent_stats_music_no_metadata">Track or artist information is unavailable.</string>
+    <string name="ent_stats_tracks">Top tracks</string>
+    <string name="ent_stats_artists">Top artists</string>
+    <string name="ent_stats_unavailable">Entertainment activity is temporarily unavailable.</string>
+    <string name="ent_stats_loading">Loading activity…</string>
+    <plurals name="ent_stats_plays">
+        <item quantity="one">%d recorded play</item>
+        <item quantity="other">%d recorded plays</item>
+    </plurals>
+</resources>

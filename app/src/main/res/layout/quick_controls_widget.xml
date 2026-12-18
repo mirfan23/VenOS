@@ -1,0 +1,36 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <LinearLayout
+        android:id="@+id/quick_surface"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/venos_quick_controls_height"
+        android:background="@drawable/widget_background"
+        android:padding="6dp">
+        <ImageButton
+            android:id="@+id/quick_wifi"
+            style="@style/VenOSQuickControl"
+            android:contentDescription="@string/control_wifi"
+            android:src="@drawable/quick_wifi" />
+        <ImageButton
+            android:id="@+id/quick_bluetooth"
+            style="@style/VenOSQuickControl"
+            android:contentDescription="@string/control_bluetooth"
+            android:src="@drawable/quick_bluetooth" />
+        <ImageButton
+            android:id="@+id/quick_developer"
+            style="@style/VenOSQuickControl"
+            android:contentDescription="@string/control_developer"
+            android:src="@drawable/quick_developer" />
+        <ImageButton
+            android:id="@+id/quick_usb"
+            style="@style/VenOSQuickControl"
+            android:contentDescription="@string/control_usb"
+            android:src="@drawable/quick_usb" />
+        <ImageButton
+            android:id="@+id/quick_accessibility"
+            style="@style/VenOSQuickControl"
+            android:contentDescription="@string/control_accessibility"
+            android:src="@drawable/quick_accessibility" />
+    </LinearLayout>
+</FrameLayout>

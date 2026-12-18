@@ -1,0 +1,19 @@
+<resources>
+    <string name="ent_profiles">Profil suasana</string>
+    <string name="ent_profiles_short">Suasana</string>
+    <string name="ent_profile_original">Asli</string>
+    <string name="ent_profile_follow_venos">VenOS Pallete</string>
+    <string name="ent_profile_follow_venos_hint">Gunakan warna tema Home saat ini</string>
+    <string name="ent_profile_night">Malam</string>
+    <string name="ent_profile_relaxed">Santai</string>
+    <string name="ent_profile_original_hint">Biru arang dengan aksen VenOS</string>
+    <string name="ent_profile_night_hint">Ungu lembut di atas indigo gelap</string>
+    <string name="ent_profile_relaxed_hint">Aksen mint di atas hijau gelap</string>
+    <string name="ent_profile_custom">Kustom</string>
+    <string name="ent_profile_custom_hint">Pilih warna suasanamu sendiri</string>
+    <string name="ent_profile_pick_color">Pilih warna</string>
+    <string name="ent_profile_hue">Rona</string>
+    <string name="ent_profile_saturation">Saturasi</string>
+    <string name="ent_profile_color_value">Terang warna</string>
+    <string name="ent_profile_apply_color">Terapkan warna</string>
+</resources>

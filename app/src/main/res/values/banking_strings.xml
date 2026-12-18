@@ -1,0 +1,4 @@
+<resources>
+    <string name="banking_pause_failed">Could not pause VenOS Accessibility. Turn it off in Settings before opening the bank.</string>
+    <string name="banking_resume_failed">Could not restore VenOS Accessibility. Use Quick Controls to enable it.</string>
+</resources>

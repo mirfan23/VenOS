@@ -1,0 +1,17 @@
+<resources>
+    <string name="quick_controls_widget_name">VenOS · Kontrol Cepat</string>
+    <string name="control_wifi">Wi-Fi</string>
+    <string name="control_bluetooth">Bluetooth</string>
+    <string name="control_developer">Mode Developer</string>
+    <string name="control_usb">USB debugging</string>
+    <string name="control_accessibility">Aksesibilitas VenOS</string>
+    <style name="VenOSQuickControl">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginHorizontal">2dp</item>
+        <item name="android:background">@drawable/widget_card</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:padding">8dp</item>
+    </style>
+</resources>

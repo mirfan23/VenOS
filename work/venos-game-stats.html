@@ -1,0 +1,282 @@
+<div id="venos-game-stats" class="viz-dotted-background">
+  <article class="ven-shell" aria-label="VenOS Entertainment Mode">
+    <header class="ven-header">
+      <div><b>Ven<span>OS</span></b><small>Entertainment Mode</small></div>
+      <span class="ven-demo">Data contoh</span>
+    </header>
+    <nav class="ven-nav" aria-label="Halaman Entertainment">
+      <button class="cursor-interaction" data-go="home" aria-current="page"><i data-lucide="house" aria-hidden="true"></i> Home</button>
+      <button class="cursor-interaction" data-go="games"><i data-lucide="gamepad-2" aria-hidden="true"></i> Games</button>
+    </nav>
+    <div class="ven-deck">
+      <section class="ven-screen" data-screen="home" aria-label="Home">
+        <div class="ven-hero">
+          <span>Lanjutkan</span>
+          <strong>Wuthering Waves</strong>
+          <small>Terakhir dimainkan</small>
+        </div>
+        <button class="ven-home-card cursor-interaction" data-go="stats">
+          <span class="ven-home-top"><span><i data-lucide="chart-no-axes-column" aria-hidden="true"></i> Main hari ini</span><i data-lucide="chevron-right" aria-hidden="true"></i></span>
+          <strong data-today></strong>
+          <small data-home-top></small>
+          <span class="ven-home-link">Lihat statistik</span>
+        </button>
+      </section>
+      <section class="ven-screen" data-screen="games" aria-label="Games" hidden inert>
+        <div class="ven-library">
+          <h2>Koleksi game</h2>
+          <div data-library></div>
+        </div>
+        <section class="ven-stats" aria-label="Statistik game">
+          <h2 data-heading>Statistik game</h2>
+          <div class="ven-segment" role="group" aria-label="Periode statistik">
+            <button class="cursor-interaction" data-period="1" aria-pressed="true">Hari ini</button>
+            <button class="cursor-interaction" data-period="7" aria-pressed="false">7 hari</button>
+            <button class="cursor-interaction" data-period="30" aria-pressed="false">30 hari</button>
+          </div>
+          <div class="ven-summary" aria-live="polite">
+            <small data-range></small>
+            <div class="ven-total"><strong data-total></strong><span>Total bermain</span></div>
+            <div class="ven-facts"><span data-count></span><span data-longest></span></div>
+          </div>
+          <div class="ven-chart-card">
+            <div class="ven-chart-title"><h3 data-chart-title>Aktivitas</h3><small data-point aria-live="polite"></small></div>
+            <div class="ven-chart" data-chart role="group" aria-label="Durasi bermain per rentang waktu"></div>
+          </div>
+          <div class="ven-rank-title">
+            <h3>Peringkat game</h3>
+            <select aria-label="Urutkan peringkat" data-sort><option value="minutes">Durasi</option><option value="count">Jumlah sesi</option></select>
+          </div>
+          <div data-ranking></div>
+        </section>
+      </section>
+    </div>
+  </article>
+</div>
+<style>
+#venos-game-stats { padding: 16px 8px; font: 14px/1.4 system-ui, sans-serif; }
+#venos-game-stats * { box-sizing: border-box; }
+#venos-game-stats [hidden] { display: none !important; }
+#venos-game-stats .ven-shell { color-scheme: dark; --ink: #edf7fa; --sub: #acc0c9; --line: #28404d; --panel: #13232d; --accent: #7fdfeb; max-width: 445px; margin: auto; border: 1px solid #304751; border-radius: 28px; background: linear-gradient(165deg, #16303f, #0b151d 40%); color: var(--ink); padding: 19px 15px 16px; overflow: hidden; }
+#venos-game-stats h2, #venos-game-stats h3 { margin: 0; color: inherit; font: 650 16px/1.35 system-ui, sans-serif; }
+#venos-game-stats small { font-size: 12px; color: var(--sub); }
+#venos-game-stats button, #venos-game-stats select { font: inherit; color: inherit; }
+#venos-game-stats button { border: 0; background: transparent; min-height: 44px; }
+#venos-game-stats button:focus-visible, #venos-game-stats select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#venos-game-stats svg { height: 16px; width: 16px; vertical-align: middle; }
+#venos-game-stats .ven-header, #venos-game-stats .ven-home-top, #venos-game-stats .ven-chart-title, #venos-game-stats .ven-rank-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#venos-game-stats .ven-header b { font-size: 23px; letter-spacing: -.04em; display: block; }
+#venos-game-stats .ven-header b span, #venos-game-stats .ven-home-link { color: var(--accent); }
+#venos-game-stats .ven-demo { color: var(--sub); font-size: 11px; }
+#venos-game-stats .ven-nav, #venos-game-stats .ven-segment { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 3px; padding: 3px; border-radius: 14px; background: #0d1b24; border: 1px solid var(--line); }
+#venos-game-stats .ven-nav { margin: 15px 0; }
+#venos-game-stats .ven-nav button, #venos-game-stats .ven-segment button { padding: 0 4px; border-radius: 10px; color: var(--sub); white-space: nowrap; font-size: 13px; transition: color 160ms, background 160ms; }
+#venos-game-stats button[aria-current="page"], #venos-game-stats .ven-segment button[aria-pressed="true"] { color: var(--ink); background: #24414f; }
+#venos-game-stats .ven-deck { position: relative; }
+#venos-game-stats .ven-screen { display: grid; align-content: start; gap: 12px; }
+#venos-game-stats .ven-screen[data-leaving] { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+#venos-game-stats .ven-hero { min-height: 128px; border: 1px solid #365462; border-radius: 20px; padding: 15px; display: grid; align-content: end; gap: 2px; background: radial-gradient(ellipse at 90% 0%, #34566a, transparent 68%), linear-gradient(135deg,#223541,#14212c); }
+#venos-game-stats .ven-hero span { color: var(--accent); font-size: 12px; }
+#venos-game-stats .ven-hero strong { font-size: 21px; }
+#venos-game-stats .ven-home-card, #venos-game-stats .ven-summary, #venos-game-stats .ven-chart-card { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 13px; }
+#venos-game-stats .ven-home-card { display: grid; gap: 3px; text-align: left; transition: transform 150ms; }
+#venos-game-stats .ven-home-card:active { transform: scale(.985); }
+#venos-game-stats .ven-home-top { color: var(--accent); }
+#venos-game-stats .ven-home-top svg { margin-right: 3px; }
+#venos-game-stats .ven-home-card strong, #venos-game-stats .ven-total strong { font-size: clamp(24px,8vw,33px); line-height: 1.2; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+#venos-game-stats .ven-home-link { margin-top: 6px; font-size: 12px; }
+#venos-game-stats .ven-library { display: grid; gap: 6px; padding: 2px 1px 8px; }
+#venos-game-stats [data-library] { display: flex; flex-wrap: wrap; gap: 5px; }
+#venos-game-stats [data-library] span { color: var(--sub); background: #1a2b36; border-radius: 7px; padding: 4px 7px; font-size: 11px; }
+#venos-game-stats .ven-stats { display: grid; gap: 9px; }
+#venos-game-stats .ven-total, #venos-game-stats .ven-facts { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 9px; }
+#venos-game-stats .ven-total span, #venos-game-stats .ven-facts { color: var(--sub); font-size: 12px; }
+#venos-game-stats .ven-facts { margin-top: 7px; gap: 4px 12px; }
+#venos-game-stats .ven-chart-title { align-items: baseline; flex-wrap: wrap; }
+#venos-game-stats .ven-chart { display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; gap: 3px; margin-top: 6px; }
+#venos-game-stats .ven-chart button { display: grid; grid-template-rows: 48px auto; align-items: end; justify-items: center; gap: 5px; padding: 3px 0; border-radius: 6px; min-width: 0; }
+#venos-game-stats .ven-chart button[aria-pressed="true"] { background: #243d49; }
+#venos-game-stats .ven-chart i { display: block; width: 48%; background: #6cc8d9; border-radius: 4px 4px 1px 1px; transition: height 180ms ease; }
+#venos-game-stats .ven-chart span { color: var(--sub); font-size: 11px; white-space: nowrap; }
+#venos-game-stats .ven-rank-title { margin-top: 3px; flex-wrap: wrap; }
+#venos-game-stats .ven-rank-title select { max-width: 100%; min-height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 12px; }
+#venos-game-stats details { border-top: 1px solid var(--line); }
+#venos-game-stats details:last-child { border-bottom: 1px solid var(--line); }
+#venos-game-stats summary { min-height: 46px; display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; list-style: none; }
+#venos-game-stats summary::-webkit-details-marker { display: none; }
+#venos-game-stats summary::after { content: "›"; color: var(--accent); font-size: 19px; transition: transform 160ms; }
+#venos-game-stats details[open] summary::after { transform: rotate(90deg); }
+#venos-game-stats summary strong { font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#venos-game-stats .ven-sessions { margin: 0 0 9px; padding: 0 15px 0 0; list-style: none; }
+#venos-game-stats .ven-sessions li { display: flex; justify-content: space-between; flex-wrap: wrap; column-gap: 6px; color: var(--sub); font-size: 12px; padding: 4px 0; }
+@media (prefers-reduced-motion: reduce) { #venos-game-stats * { transition: none !important; } }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('venos-game-stats');
+  const find = (selector) => root.querySelector(selector);
+  const games = ['Genshin Impact', 'Wuthering Waves', 'Fate/Grand Order'];
+  const today = new Date(2026, 11, 17, 12);
+  const dateAt = (offset) => new Date(2026, 11, 17 - offset, 12);
+  const shortDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' });
+  const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'short' });
+  const duration = (minutes) => minutes >= 60
+    ? Math.floor(minutes / 60) + ' j' + (minutes % 60 ? ' ' + minutes % 60 + ' m' : '')
+    : minutes + ' m';
+  const sessions = [
+    { day: 0, start: 525, game: 2, minutes: 18 },
+    { day: 0, start: 745, game: 0, minutes: 28 },
+    { day: 0, start: 1140, game: 0, minutes: 38 },
+    { day: 0, start: 1245, game: 1, minutes: 21 },
+  ];
+  for (let day = 1; day < 30; day++) {
+    if (day % 6 === 5) continue;
+    const game = day % 7 < 3 ? 0 : (day % 7 === 3 ? 1 : 2);
+    sessions.push({ day, start: 720 + (day % 4) * 20, game, minutes: 15 + (day * 17) % 70 });
+    if (day % 2 === 0 || day > 8) {
+      sessions.push({ day, start: 1155 + (day % 3) * 30, game: day > 8 ? 1 : (game + 1) % 3, minutes: 14 + (day * 23) % 69 });
+    }
+    if (day > 8 && day % 3 === 0) {
+      sessions.push({ day, start: 1310, game: 1, minutes: 17 + day % 28 });
+    }
+  }
+  const sum = (rows) => rows.reduce((total, session) => total + session.minutes, 0);
+  const breakdown = (rows) => games.map((name, index) => {
+    const history = rows.filter((row) => row.game === index).sort((a, b) => a.day - b.day || b.start - a.start);
+    return { name, index, minutes: sum(history), count: history.length, history };
+  }).filter((game) => game.count);
+  const current = sessions.filter((session) => session.day === 0);
+  const first = breakdown(current).sort((a, b) => b.minutes - a.minutes)[0];
+  find('[data-today]').textContent = duration(sum(current));
+  find('[data-home-top]').textContent = first.name + ' paling lama · ' + duration(first.minutes);
+  find('[data-library]').innerHTML = games.map((game) => '<span>' + game + '</span>').join('');
+
+  let period = 1;
+  let selectedPoint = null;
+  let screen = 'home';
+  let panelMotion = [];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const elements = { home: find('[data-screen="home"]'), games: find('[data-screen="games"]') };
+
+  function changeScreen(destination, jumpToStats) {
+    if (destination === screen) return;
+    for (const animation of panelMotion) animation.cancel();
+    const old = elements[screen];
+    const next = elements[destination];
+    const direction = destination === 'games' ? 1 : -1;
+    old.inert = true;
+    next.hidden = false;
+    next.inert = false;
+    old.setAttribute('data-leaving', '');
+    next.removeAttribute('data-leaving');
+    screen = destination;
+    for (const button of root.querySelectorAll('.ven-nav button')) {
+      if (button.dataset.go === screen) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    const finish = () => {
+      old.hidden = true;
+      old.removeAttribute('data-leaving');
+      if (jumpToStats) {
+        find('[data-period="1"]').focus({ preventScroll: true });
+        find('[data-heading]').scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
+      }
+    };
+    if (reduced.matches || !next.animate) {
+      finish();
+    } else {
+      const options = { duration: 230, easing: 'cubic-bezier(.2,.7,.2,1)' };
+      panelMotion = [
+        old.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(' + (-direction * 24) + 'px)', opacity: 0 }], options),
+        next.animate([{ transform: 'translateX(' + (direction * 24) + 'px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], options),
+      ];
+      panelMotion[1].finished.then(finish, () => {});
+    }
+  }
+
+  function renderStats() {
+    const rows = sessions.filter((session) => session.day < period);
+    const sort = find('[data-sort]').value;
+    const ranking = breakdown(rows).sort((a, b) => b[sort] - a[sort] || b.minutes - a.minutes || a.index - b.index);
+    const longest = Math.max(...rows.map((row) => row.minutes));
+    const end = shortDate.format(today);
+    find('[data-range]').textContent = period === 1 ? end : shortDate.format(dateAt(period - 1)) + ' – ' + end;
+    find('[data-total]').textContent = duration(sum(rows));
+    find('[data-count]').textContent = rows.length + ' sesi · ' + ranking.length + ' game';
+    find('[data-longest]').textContent = 'Sesi terlama ' + duration(longest);
+    renderChart(rows);
+    renderRanking(ranking);
+  }
+
+  function renderChart(rows) {
+    const points = period === 1
+      ? Array.from({ length: 6 }, (_, i) => ({
+          label: String(i * 4).padStart(2, '0'),
+          caption: String(i * 4).padStart(2, '0') + '.00–' + String((i + 1) * 4).padStart(2, '0') + '.00',
+          minutes: sum(rows.map((row) => ({
+            minutes: Math.max(0, Math.min(row.start + row.minutes, (i + 1) * 240) - Math.max(row.start, i * 240)),
+          }))),
+        }))
+      : Array.from({ length: period === 7 ? 7 : 6 }, (_, i) => {
+          const size = period === 7 ? 1 : 5;
+          const oldest = period - 1 - i * size;
+          const newest = oldest - size + 1;
+          return {
+            label: size === 1 ? weekday.format(dateAt(oldest)) : String(dateAt(oldest).getDate()),
+            caption: shortDate.format(dateAt(oldest)) + (size === 1 ? '' : ' – ' + shortDate.format(dateAt(newest))),
+            minutes: sum(rows.filter((row) => row.day >= newest && row.day <= oldest)),
+          };
+        });
+    const max = Math.max(1, ...points.map((point) => point.minutes));
+    const chart = find('[data-chart]');
+    const title = period === 1 ? 'Per 4 jam' : period === 7 ? 'Per hari' : 'Per 5 hari';
+    find('[data-chart-title]').textContent = title;
+    chart.setAttribute('aria-label', 'Durasi bermain ' + title.toLowerCase());
+    if (selectedPoint === null) selectedPoint = points.findIndex((point) => point.minutes === max);
+    chart.innerHTML = points.map((point, index) => '<button class="cursor-interaction" aria-pressed="false" data-point-index="' + index +
+      '" aria-label="' + point.caption + ', ' + duration(point.minutes) + '"><i aria-hidden="true" style="height:' +
+      Math.round(point.minutes * 48 / max) + 'px"></i><span>' + point.label + '</span></button>').join('');
+    const selectPoint = (index) => {
+      selectedPoint = index;
+      for (const button of chart.children) button.setAttribute('aria-pressed', String(Number(button.dataset.pointIndex) === index));
+      const point = points[index];
+      find('[data-point]').textContent = point.caption + ' · ' + duration(point.minutes);
+    };
+    for (const button of chart.children) button.onclick = () => selectPoint(Number(button.dataset.pointIndex));
+    selectPoint(Math.max(0, selectedPoint));
+  }
+
+  function renderRanking(ranking) {
+    const list = find('[data-ranking]');
+    const expanded = [...list.querySelectorAll('details[open]')].map((row) => Number(row.dataset.game));
+    const sort = find('[data-sort]').value;
+    list.innerHTML = ranking.map((game) => {
+      const rows = game.history.slice(0, 3).map((row) => {
+        const time = String(Math.floor(row.start / 60)).padStart(2, '0') + '.' + String(row.start % 60).padStart(2, '0');
+        return '<li><span>' + shortDate.format(dateAt(row.day)) + ' · ' + time + '</span><span>' + duration(row.minutes) + '</span></li>';
+      }).join('');
+      const count = game.count + ' sesi';
+      const minutes = duration(game.minutes);
+      return '<details data-game="' + game.index + '"' + (expanded.includes(game.index) ? ' open' : '') +
+        '><summary class="cursor-interaction"><span>' + game.name + '</span><strong>' +
+        (sort === 'minutes' ? minutes + ' · ' + count : count + ' · ' + minutes) +
+        '</strong></summary><small>Sesi terakhir</small><ul class="ven-sessions">' + rows + '</ul></details>';
+    }).join('');
+  }
+
+  for (const button of root.querySelectorAll('[data-go]')) {
+    button.onclick = () => changeScreen(button.dataset.go === 'home' ? 'home' : 'games', button.dataset.go === 'stats');
+  }
+  for (const button of root.querySelectorAll('[data-period]')) {
+    button.onclick = () => {
+      period = Number(button.dataset.period);
+      selectedPoint = null;
+      for (const option of root.querySelectorAll('[data-period]')) option.setAttribute('aria-pressed', String(option === button));
+      renderStats();
+      if (!reduced.matches) find('.ven-summary').animate([{ transform: 'translateY(4px)', opacity: .72 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 170 });
+    };
+  }
+  find('[data-sort]').onchange = renderStats;
+  renderStats();
+})();
+</script>

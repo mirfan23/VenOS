@@ -1,0 +1,291 @@
+<div id="venos-ent-stat-preview" class="viz-dotted-background">
+  <div class="ve-phone" aria-label="Pratinjau VenOS Entertainment Mode">
+    <header class="ve-brand"><div><b>Ven<span>OS</span></b><span>Entertainment Mode</span></div><small>Data contoh</small></header>
+    <div class="ve-stage"></div>
+    <nav class="ve-nav" aria-label="Tab Entertainment"></nav>
+  </div>
+</div>
+<style>
+#venos-ent-stat-preview{padding:14px 8px;font:14px/1.45 system-ui,sans-serif}
+#venos-ent-stat-preview *{box-sizing:border-box}
+#venos-ent-stat-preview .ve-phone{color-scheme:dark;--ve-ink:#eef7ff;--ve-muted:#acbecb;--ve-accent:#b9d9ff;--ve-edge:#344957;--ve-panel:#22323f;--ve-video:#9fcbf7;--ve-music:#c2b8ee;--ve-games:#91d3c2;--ve-other:#e6ba99;max-width:444px;margin:auto;border:1px solid #415866;border-radius:28px;background:linear-gradient(155deg,#394953 0%,#15232d 115px,#121e27 250px);color:var(--ve-ink);overflow:hidden;padding:16px}
+#venos-ent-stat-preview .ve-brand,#venos-ent-stat-preview .ve-brand>div,#venos-ent-stat-preview .ve-title,#venos-ent-stat-preview .ve-between,#venos-ent-stat-preview .ve-track,#venos-ent-stat-preview .ve-app{display:flex;align-items:center;gap:9px}
+#venos-ent-stat-preview .ve-brand,#venos-ent-stat-preview .ve-between{justify-content:space-between}
+#venos-ent-stat-preview .ve-brand div{flex-wrap:wrap;column-gap:7px;row-gap:0}
+#venos-ent-stat-preview .ve-brand b{font-size:20px;letter-spacing:-.05em}
+#venos-ent-stat-preview .ve-brand b span,#venos-ent-stat-preview .ve-link{color:var(--ve-accent)}
+#venos-ent-stat-preview .ve-brand b+span{border-inline-start:1px solid var(--ve-edge);padding-inline-start:7px}
+#venos-ent-stat-preview small,#venos-ent-stat-preview .ve-muted,#venos-ent-stat-preview .ve-brand b+span{color:var(--ve-muted);font-size:12px}
+#venos-ent-stat-preview .ve-brand small{white-space:nowrap;font-size:11px}
+#venos-ent-stat-preview .ve-stage{position:relative;margin:13px 0;overflow:hidden}
+#venos-ent-stat-preview .ve-screen{display:grid;gap:10px;align-content:start}
+#venos-ent-stat-preview .ve-old{position:absolute;inset:0;width:100%;pointer-events:none}
+#venos-ent-stat-preview h2,#venos-ent-stat-preview h3,#venos-ent-stat-preview p{margin:0}
+#venos-ent-stat-preview h2{font-size:21px;letter-spacing:-.02em}
+#venos-ent-stat-preview h3{font-size:14px;font-weight:650}
+#venos-ent-stat-preview button{color:inherit;font:inherit;background:transparent;border:0;min-height:44px}
+#venos-ent-stat-preview button:focus-visible{outline:2px solid var(--ve-accent);outline-offset:-2px}
+#venos-ent-stat-preview button:active{transform:scale(.98)}
+#venos-ent-stat-preview .ve-round{display:grid;place-content:center;width:44px;min-width:44px;border-radius:13px;background:var(--ve-panel);border:1px solid var(--ve-edge);color:var(--ve-accent);font-size:18px}
+#venos-ent-stat-preview .ve-title h2{flex:1;min-width:0}
+#venos-ent-stat-preview .ve-title .ve-round{font-size:16px}
+#venos-ent-stat-preview .ve-title .ve-well{font-size:12px;color:var(--ve-accent);border-radius:10px;padding:0 7px;background:var(--ve-panel)}
+#venos-ent-stat-preview .ve-panel,#venos-ent-stat-preview .ve-summary{background:var(--ve-panel);border:1px solid var(--ve-edge);border-radius:16px;padding:12px}
+#venos-ent-stat-preview .ve-panel{display:grid;gap:8px}
+#venos-ent-stat-preview button.ve-summary{display:grid;gap:5px;text-align:start;width:100%;padding:12px;background:linear-gradient(112deg,#263847,#21313f)}
+#venos-ent-stat-preview .ve-time{font-size:32px;font-weight:700;letter-spacing:-.06em;line-height:1.16;font-variant-numeric:tabular-nums}
+#venos-ent-stat-preview .ve-link{font-size:12px;font-weight:600}
+#venos-ent-stat-preview .ve-home-categories{display:flex;flex-wrap:wrap;gap:4px 13px;color:var(--ve-muted);font-size:12px}
+#venos-ent-stat-preview .ve-home-categories span{display:flex;align-items:center;gap:4px}
+#venos-ent-stat-preview .ve-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ve-color);flex:none}
+#venos-ent-stat-preview .ve-panel.ve-track{display:flex;min-width:0}
+#venos-ent-stat-preview .ve-art,#venos-ent-stat-preview .ve-short-icon{border-radius:10px;flex:none;display:grid;place-content:center;font-size:17px}
+#venos-ent-stat-preview .ve-art{width:42px;height:42px;background:radial-gradient(circle at 64% 18%,#8d7eac 0%,#493e67 42%,#292d45 72%);color:#f4e8ff}
+#venos-ent-stat-preview .ve-track>div:nth-child(2){flex:1;min-width:0}
+#venos-ent-stat-preview .ve-continue{min-height:88px;display:grid;align-content:end;gap:2px;background:radial-gradient(ellipse at 89% -19%,#426e70 0%,transparent 71%),linear-gradient(145deg,#233f48,#202e3d)}
+#venos-ent-stat-preview .ve-continue strong{font-size:17px}
+#venos-ent-stat-preview .ve-nav,#venos-ent-stat-preview .ve-period{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border:1px solid var(--ve-edge);border-radius:14px;background:#1b2a36}
+#venos-ent-stat-preview .ve-nav button,#venos-ent-stat-preview .ve-period button{font-size:12px;color:var(--ve-muted);border-radius:10px;padding:2px 4px;transition:background 160ms,color 160ms}
+#venos-ent-stat-preview .ve-nav button[aria-current],#venos-ent-stat-preview .ve-period button[aria-pressed=true]{background:#405769;color:var(--ve-ink)}
+#venos-ent-stat-preview .ve-nav button span{display:block;font-size:14px;line-height:1.3}
+#venos-ent-stat-preview .ve-chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+#venos-ent-stat-preview .ve-chart button{display:grid;grid-template-rows:43px auto;gap:4px;min-width:0;align-items:end;justify-items:center;padding:4px 0;border-radius:6px}
+#venos-ent-stat-preview .ve-chart button[aria-pressed=true]{background:#364c5b}
+#venos-ent-stat-preview .ve-plot{height:43px;width:100%;display:flex;align-items:end;justify-content:center;border-bottom:1px solid #425462}
+#venos-ent-stat-preview .ve-stack{width:49%;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+#venos-ent-stat-preview .ve-stack span{display:block;background:var(--ve-color)}
+#venos-ent-stat-preview .ve-chart small{font-size:11px}
+#venos-ent-stat-preview .ve-categories{display:grid;gap:5px}
+#venos-ent-stat-preview .ve-group{background:#202f3b;border-radius:12px;padding:0 8px}
+#venos-ent-stat-preview .ve-group>button{display:grid;align-items:center;grid-template-columns:auto 1fr auto auto;gap:7px;width:100%;text-align:start;padding:0 4px}
+#venos-ent-stat-preview .ve-group>button .ve-arrow{color:var(--ve-accent);transition:transform 180ms}
+#venos-ent-stat-preview .ve-group>button[aria-expanded=true] .ve-arrow{transform:rotate(90deg)}
+#venos-ent-stat-preview .ve-group-detail{border-top:1px solid var(--ve-edge);padding:2px 4px 4px}
+#venos-ent-stat-preview .ve-group-detail .ve-link{display:block;padding:0}
+#venos-ent-stat-preview .ve-app{min-height:34px;justify-content:space-between;font-size:13px}
+#venos-ent-stat-preview .ve-app+.ve-app{border-top:1px solid var(--ve-edge)}
+#venos-ent-stat-preview .ve-app>div{min-width:0}
+#venos-ent-stat-preview .ve-app strong{font-size:13px;white-space:nowrap}
+#venos-ent-stat-preview .ve-app small{display:block;font-size:11px}
+#venos-ent-stat-preview .ve-shortcuts{display:flex;gap:5px}
+#venos-ent-stat-preview .ve-shortcuts button{flex:1;min-width:0;font-size:12px;background:#21323f;border:1px solid var(--ve-edge);border-radius:12px;padding:0 3px}
+#venos-ent-stat-preview .ve-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){#venos-ent-stat-preview *{transition:none!important}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('venos-ent-stat-preview');
+  const stage = root.querySelector('.ve-stage');
+  const nav = root.querySelector('.ve-nav');
+  const reportDate = new Date(2026, 11, 17, 12);
+  const dateAt = (ago) => new Date(2026, 11, 17 - ago, 12);
+  const dateLabel = new Intl.DateTimeFormat('id', { day: 'numeric', month: 'short' });
+  const weekday = new Intl.DateTimeFormat('id', { weekday: 'short' });
+  const labels = {home:'Entertainment', stats:'Statistik Entertainment', music:'Music', games:'Games', wellbeing:'Digital Wellbeing'};
+  const periods = ['Today','7 days','30 days'];
+  const categories = [
+    {name:'Video', color:'video', apps:['YouTube','Netflix']},
+    {name:'Music', color:'music', apps:['YouTube Music']},
+    {name:'Games', color:'games', apps:['Genshin Impact','Uma Musume','Wuthering Waves']},
+    {name:'Lainnya', color:'other', apps:['Chrome']},
+  ];
+  const tracks = [
+    {name:'Night Drive', artist:'Lumen', rate:29},
+    {name:'After the Rain', artist:'Nara Atlas', rate:18},
+    {name:'City Lights', artist:'Lumen', rate:12},
+  ];
+  const entries = [
+    {day:0, hour:8, name:'YouTube', minutes:20}, {day:0, hour:12, name:'YouTube Music', minutes:30},
+    {day:0, hour:15, name:'Chrome', minutes:10}, {day:0, hour:17, name:'YouTube', minutes:35},
+    {day:0, hour:19, name:'Genshin Impact', minutes:36}, {day:0, hour:20, name:'Uma Musume', minutes:14},
+    {day:0, hour:21, name:'Netflix', minutes:18},
+  ];
+  for (let day = 1; day < 30; day++) {
+    for (const [index, name] of categories.flatMap(group => group.apps).entries()) {
+      if ((day + index * 2) % (index % 3 + 3) !== 0) {
+        entries.push({day, hour: 10 + index, name, minutes: (day * 11 + index * 13) % 56 + 5});
+      }
+    }
+  }
+  const listening = tracks.flatMap((track, index) => Array.from({length:30}, (_, day) => ({
+    day, track, minutes: day === 0 ? track.rate : (day * 9 + track.rate) % (35 + index) + 4,
+    plays: day === 0 ? [7,4,3][index] : (day * 2 + track.rate) % 8 + 1
+  })));
+  const state = { view:'home', stack:[], period:{stats:0,music:0,games:0}, expanded:null, point:null };
+  const dayCount = (period) => [1,7,30][period];
+  const sum = (rows) => rows.reduce((total, row) => total + row.minutes, 0);
+  const duration = (m) => m < 60 ? m + ' m' : Math.floor(m / 60) + ' j' + (m % 60 ? ' ' + m % 60 + ' m' : '');
+  const rowsFor = (period, names) => entries.filter(row => row.day < dayCount(period) && (!names || names.includes(row.name)));
+  const color = (name) => 'style="--ve-color:var(--ve-' + name + ')"';
+  const dot = (name) => '<span class="ve-dot" aria-hidden="true" ' + color(name) + '></span>';
+  const button = (action, caption, className = '') => '<button type="button" class="cursor-interaction ' + className + '" data-action="' + action + '">' + caption + '</button>';
+  const appRow = (name, value, context = '') => '<div class="ve-app"><div>' + name + (context ? '<small>' + context + '</small>' : '') + '</div><strong>' + value + '</strong></div>';
+  const dateSpan = (period) => period === 0 ? dateLabel.format(reportDate) :
+    dateLabel.format(dateAt(dayCount(period) - 1)) + ' – ' + dateLabel.format(reportDate);
+
+  function headline(view) {
+    const subpage = view === 'stats' || view === 'wellbeing' || state.stack.length > 0;
+    return '<div class="ve-title">' +
+      (subpage ? '<button type="button" class="ve-round cursor-interaction" data-action="back" aria-label="Kembali">‹</button>' : '') +
+      '<h2>' + labels[view] + '</h2>' +
+      (view === 'stats' ? button('open:wellbeing','Digital Wellbeing','ve-well') : '') + '</div>';
+  }
+  function selectPeriod(view) {
+    return '<div class="ve-period" role="group" aria-label="Periode">' + periods.map((period, index) =>
+      '<button type="button" class="cursor-interaction" data-action="period:' + index + '" aria-pressed="' +
+      (state.period[view] === index) + '">' + period + '</button>').join('') + '</div>';
+  }
+  function player() {
+    return '<div class="ve-panel ve-track"><div class="ve-art" aria-hidden="true">♫</div><div><h3>Night Drive</h3><small>Lumen · YouTube Music</small></div>' +
+      (state.view === 'home' ? button('tab:music','Music ›','ve-link') : '') + '</div>';
+  }
+  function home() {
+    const rows = rowsFor(0);
+    const leading = categories.map(group => ({...group, total:sum(rows.filter(row => group.apps.includes(row.name)))}))
+      .sort((a, b) => b.total - a.total).slice(0, 3);
+    return player() + '<div class="ve-shortcuts">' + button('open:category:0','Video') + button('tab:music','Music') + button('tab:games','Games') + '</div>' +
+      '<div class="ve-panel ve-continue"><small>Lanjutkan · terakhir dimainkan</small><strong>Genshin Impact</strong></div>' +
+      button('open:stats','<span class="ve-between"><strong>Hiburan hari ini</strong><span class="ve-link">View stats ›</span></span>' +
+        '<span class="ve-time">' + duration(sum(rows)) + '</span><span class="ve-home-categories">' +
+        leading.map(group => '<span>' + dot(group.color) + group.name + ' ' + duration(group.total) + '</span>').join('') + '</span>','ve-summary');
+  }
+  function chart(rows, period) {
+    const points = Array.from({length:period === 1 ? 7 : 6}, (_, index) => {
+      if (period === 0) {
+        const hour = index * 4;
+        const pad = (value) => String(value).padStart(2,'0');
+        return {label:pad(hour),caption:pad(hour) + ':00–' + pad(hour + 4) + ':00', rows:rows.filter(row => row.hour >= hour && row.hour < hour + 4)};
+      }
+      const step = period === 1 ? 1 : 5;
+      const oldest = dayCount(period) - 1 - index * step;
+      return {label:step === 1 ? weekday.format(dateAt(oldest)) : String(dateAt(oldest).getDate()),
+        caption:dateLabel.format(dateAt(oldest)) + (step === 1 ? '' : ' – ' + dateLabel.format(dateAt(oldest - 4))),
+        rows:rows.filter(row => row.day <= oldest && row.day > oldest - step)};
+    });
+    const max = Math.max(1, ...points.map(point => sum(point.rows)));
+    const selected = state.point ?? points.findIndex(point => sum(point.rows) === max);
+    const point = points[Math.max(selected, 0)];
+    return '<div class="ve-between"><h3>Aktivitas</h3><small data-point-summary>' + point.caption + ' · ' +
+      duration(sum(point.rows)) + '</small></div><div class="ve-chart" role="group" aria-label="Durasi aktivitas per rentang waktu">' +
+      points.map((item, index) => '<button type="button" class="cursor-interaction" data-action="point:' + index +
+        '" aria-pressed="' + (points.indexOf(point) === index) + '" aria-label="' + item.caption + ', ' + duration(sum(item.rows)) +
+        '"><span class="ve-plot" aria-hidden="true"><span class="ve-stack">' + categories.map(group => {
+          const minutes = sum(item.rows.filter(row => group.apps.includes(row.name)));
+          return '<span style="--ve-color:var(--ve-' + group.color + ');height:' + (43 * minutes / max) + 'px"></span>';
+        }).join('') + '</span></span><small>' + item.label + '</small></button>').join('') + '</div>';
+  }
+  function stats() {
+    const period = state.period.stats;
+    const rows = rowsFor(period);
+    return selectPeriod('stats') + '<div class="ve-panel"><div class="ve-between"><h3>Waktu di aplikasi</h3><small>' + dateSpan(period) +
+      '</small></div><div class="ve-time" data-stats-total>' + duration(sum(rows)) + '</div>' + chart(rows, period) +
+      '</div><h3>Rincian kategori</h3><div class="ve-categories">' +
+      categories.map((group, index) => {
+        const open = state.expanded === index;
+        return '<section class="ve-group"><button type="button" class="cursor-interaction" data-action="category:' + index +
+          '" aria-expanded="' + open + '" aria-controls="ve-category-' + index + '">' + dot(group.color) + '<span>' + group.name +
+          '</span><strong>' + duration(sum(rows.filter(row => group.apps.includes(row.name)))) +
+          '</strong><span class="ve-arrow" aria-hidden="true">›</span></button>' +
+          '<div class="ve-group-detail" id="ve-category-' + index + '"' + (open ? '' : ' hidden') + '>' +
+          group.apps.map(name => appRow(name, duration(sum(rows.filter(row => row.name === name))))).join('') +
+          (group.name === 'Music' ? button('open:music','Lihat statistik Music ›','ve-link') :
+           group.name === 'Games' ? button('open:games','Lihat statistik Games ›','ve-link') : '') + '</div></section>';
+      }).join('') + '</div>';
+  }
+  function music() {
+    const period = state.period.music;
+    const played = listening.filter(row => row.day < dayCount(period));
+    const ranking = tracks.map(track => {
+      const history = played.filter(row => row.track === track);
+      return {...track, time:sum(history), plays:history.reduce((total, row) => total + row.plays, 0)};
+    }).sort((a,b) => b.plays - a.plays);
+    return player() + selectPeriod('music') + '<div class="ve-panel"><div class="ve-between"><h3>Waktu mendengarkan</h3><small>' +
+      dateSpan(period) + '</small></div><div class="ve-time" data-music-total>' + duration(sum(played)) +
+      '</div><small>Termasuk pemutaran di latar belakang</small></div><div class="ve-panel"><h3>Lagu teratas</h3>' +
+      ranking.map(track => appRow(track.name, track.plays + ' putar', track.artist + ' · ' + duration(track.time))).join('') + '</div>';
+  }
+  function games() {
+    const period = state.period.games;
+    const rows = rowsFor(period, categories[2].apps);
+    const ranked = categories[2].apps.map(name => ({name,time:sum(rows.filter(row => row.name === name))})).sort((a,b) => b.time - a.time);
+    return selectPeriod('games') + '<div class="ve-panel"><div class="ve-between"><h3>Total waktu bermain</h3><small>' + dateSpan(period) +
+      '</small></div><div class="ve-time">' + duration(sum(rows)) + '</div></div><div class="ve-panel"><h3>Peringkat game</h3>' +
+      ranked.map(game => appRow(game.name, duration(game.time))).join('') + '</div>';
+  }
+  function wellbeing() {
+    const apps = categories.flatMap(group => group.apps).map(name => ({
+      name, time:sum(rowsFor(0,[name])),
+    })).concat([{name:'Maps',time:24},{name:'WhatsApp',time:29}]).sort((a,b) => b.time - a.time);
+    return '<div class="ve-panel"><h3>Waktu layar perangkat · ' + dateSpan(0) + '</h3><div class="ve-time">' +
+      duration(apps.reduce((n, app) => n + app.time, 0)) + '</div>' +
+      apps.map(app => appRow(app.name, duration(app.time))).join('') + '</div>';
+  }
+  const screens = {home,stats,music,games,wellbeing};
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function render({travel = 0, focus = ''} = {}) {
+    const previous = stage.querySelector('.ve-screen:not(.ve-old)');
+    stage.querySelectorAll('.ve-old').forEach(node => node.remove());
+    const next = document.createElement('section');
+    next.className = 've-screen';
+    next.dataset.view = state.view;
+    next.setAttribute('aria-label', labels[state.view]);
+    next.innerHTML = headline(state.view) + screens[state.view]();
+    stage.append(next);
+    if (previous) {
+      if (travel && !reduced.matches && next.animate) {
+        previous.classList.add('ve-old');
+        previous.inert = true;
+        previous.setAttribute('aria-hidden','true');
+        const motion = {duration:230,easing:'cubic-bezier(.2,.7,.2,1)'};
+        previous.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(' + -travel * 24 + 'px)',opacity:0}],motion);
+        next.animate([{transform:'translateX(' + travel * 24 + 'px)',opacity:0},{transform:'translateX(0)',opacity:1}],motion)
+          .finished.then(() => previous.remove(),() => previous.remove());
+      } else previous.remove();
+    }
+    if (travel || !nav.children.length) {
+      const active = state.view === 'stats' || state.view === 'wellbeing' ? 'home' : state.view;
+      nav.innerHTML = ['home','music','games'].map((view,index) =>
+        '<button type="button" class="cursor-interaction" data-action="tab:' + view + '"' +
+        (view === active ? ' aria-current="page"' : '') + '><span aria-hidden="true">' + ['⌂','♫','◈'][index] +
+        '</span>' + (view === 'home' ? 'Home' : labels[view]) + '</button>').join('');
+    }
+    if (focus) root.querySelector('.ve-screen:not(.ve-old) [data-action="' + focus + '"]')?.focus({preventScroll:true});
+    if (travel && !focus) next.querySelector('h2')?.setAttribute('aria-live','polite');
+  }
+  root.addEventListener('click', (event) => {
+    const action = event.target.closest('button[data-action]')?.dataset.action;
+    if (!action) return;
+    const [verb, value, detail] = action.split(':');
+    if (verb === 'back') {
+      const previous = state.stack.pop();
+      if (!previous) return;
+      state.view = previous.view;
+      render({travel:-1,focus:previous.focus});
+    } else if (verb === 'tab') {
+      const order = ['home','music','games'];
+      if (state.view === value && !state.stack.length) return;
+      const direction = order.indexOf(value) >= order.indexOf(state.view) ? 1 : -1;
+      state.stack = [];
+      state.view = value;
+      render({travel:direction});
+    } else if (verb === 'open') {
+      state.stack.push({view:state.view,focus:action});
+      if (state.view === 'stats' && (value === 'music' || value === 'games')) state.period[value] = state.period.stats;
+      state.view = value === 'category' ? 'stats' : value;
+      if (value === 'category') state.expanded = Number(detail);
+      render({travel:1});
+    } else if (verb === 'period') {
+      state.period[state.view] = Number(value);
+      if (state.view === 'stats') state.point = null;
+      render({focus:action});
+    } else if (verb === 'category') {
+      state.expanded = state.expanded === Number(value) ? null : Number(value);
+      render({focus:action});
+    } else if (verb === 'point') {
+      state.point = Number(value);
+      render({focus:action});
+    }
+  });
+  render();
+})();
+</script>

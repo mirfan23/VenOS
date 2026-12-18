@@ -1,0 +1,36 @@
+<resources>
+    <string name="game_usage_title">Statistik game</string>
+    <string name="game_usage_today_title">Main hari ini</string>
+    <string name="game_usage_view">Lihat statistik</string>
+    <string name="game_usage_today">Hari ini</string>
+    <string name="game_usage_week">7 hari</string>
+    <string name="game_usage_month">30 hari</string>
+    <string name="game_usage_top_duration">%1$s · %2$s dimainkan</string>
+    <string name="game_usage_empty_today">Belum ada waktu bermain hari ini</string>
+    <string name="game_usage_empty_period">Belum ada waktu bermain pada periode ini.</string>
+    <string name="game_usage_permission_short">Perlu Akses penggunaan</string>
+    <string name="game_usage_permission_body">Izinkan Akses penggunaan untuk VenOS agar durasi game yang terbuka di layar bisa diperkirakan. Riwayat game tersimpan di perangkat ini.</string>
+    <string name="game_usage_permission_action">Buka Akses penggunaan</string>
+    <string name="game_usage_unavailable">Aktivitas bermain sedang tidak tersedia.</string>
+    <string name="game_usage_loading">Memuat aktivitas bermain…</string>
+    <string name="game_usage_estimated_total">Perkiraan total bermain</string>
+    <string name="game_usage_estimated_older">Termasuk %1$s dari ringkasan lama Android</string>
+    <string name="game_usage_recorded_details">Grafik, peringkat, dan jumlah sesi memakai catatan sesi.</string>
+    <string name="game_usage_total">Total bermain</string>
+    <string name="game_usage_longest_session">Sesi terlama · %1$s</string>
+    <string name="game_usage_chart_hours">Aktivitas per 4 jam</string>
+    <string name="game_usage_chart_days">Aktivitas harian</string>
+    <string name="game_usage_chart_five_days">Aktivitas per 5 hari</string>
+    <string name="game_usage_rankings">Peringkat game</string>
+    <string name="game_usage_duration">Durasi</string>
+    <string name="game_usage_session_sort">Jumlah sesi</string>
+    <string name="game_usage_recent_sessions">Sesi terakhir</string>
+    <string name="game_usage_subsecond">&lt;1 dtk</string>
+    <string name="game_usage_seconds">%1$d dtk</string>
+    <string name="game_usage_minutes">%1$d mnt</string>
+    <string name="game_usage_hours">%1$d j %2$d mnt</string>
+    <plurals name="game_usage_session_count"><item quantity="other">%d sesi</item></plurals>
+    <plurals name="game_usage_game_count"><item quantity="other">%d game</item></plurals>
+    <string name="game_usage_expanded">Terbuka</string>
+    <string name="game_usage_collapsed">Tertutup</string>
+</resources>

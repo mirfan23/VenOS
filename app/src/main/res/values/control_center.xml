@@ -1,0 +1,18 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="id">
+    <string name="cc_title">Pusat kontrol VenOS</string>
+    <string name="cc_shortcut">Kontrol</string>
+    <string name="cc_volume">Volume media</string>
+    <string name="cc_brightness">Kecerahan layar</string>
+    <string name="cc_auto">Otomatis</string>
+    <string name="cc_brightness_permission">Izinkan kontrol kecerahan</string>
+    <string name="cc_internet">Internet</string>
+    <string name="cc_cellular">Data seluler</string>
+    <string name="cc_connected">Terhubung</string>
+    <string name="cc_disconnected">Tidak terhubung</string>
+    <string name="cc_flashlight">Senter</string>
+    <string name="cc_nfc" translatable="false">NFC</string>
+    <string name="cc_on">Aktif</string>
+    <string name="cc_off">Nonaktif</string>
+    <string name="cc_unavailable">Tidak tersedia</string>
+    <string name="cc_unavailable_action">Kontrol ini tidak dapat diubah sekarang.</string>
+</resources>

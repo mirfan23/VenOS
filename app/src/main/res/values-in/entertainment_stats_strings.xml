@@ -1,0 +1,33 @@
+<resources>
+    <string name="ent_stats_back">Kembali dari statistik</string>
+    <string name="ent_stats_today">Hiburan hari ini</string>
+    <string name="ent_stats_title">Statistik hiburan</string>
+    <string name="ent_stats_video">Video</string>
+    <string name="ent_stats_other">Lainnya</string>
+    <string name="ent_stats_empty">Belum ada penggunaan yang tercatat pada periode ini.</string>
+    <string name="ent_stats_breakdown">Penggunaan per kategori</string>
+    <string name="ent_stats_other_hint">Pilih aplikasi tambahan seperti Chrome atau WhatsApp untuk dimasukkan ke kategori Lainnya.</string>
+    <string name="ent_stats_edit_apps">Pilih aplikasi tambahan</string>
+    <string name="ent_stats_apps_empty">Tidak ada aplikasi yang cocok.</string>
+    <string name="ent_stats_done">Selesai</string>
+    <string name="ent_stats_foreground">Total waktu di layar</string>
+    <string name="ent_stats_coverage">Berdasarkan catatan aktivitas aplikasi yang tersedia.</string>
+    <string name="ent_stats_music">Statistik musik</string>
+    <string name="ent_stats_music_background">Perkiraan aktivitas latar belakang</string>
+    <string name="ent_stats_music_background_unavailable">Aktivitas latar belakang sedang tidak tersedia.</string>
+    <string name="ent_stats_music_background_first">Catatan latar belakang paling awal · %1$s</string>
+    <string name="ent_stats_music_background_source">Berdasarkan durasi layanan aplikasi musik berjalan di latar belakang.</string>
+    <string name="ent_stats_listening">Waktu mendengarkan</string>
+    <string name="ent_stats_music_coverage">VenOS mencatat pemutaran yang terpantau, termasuk di latar belakang. Riwayat sebelum pemantauan tidak tersedia.</string>
+    <string name="ent_stats_music_first_record">Catatan paling awal · %1$s</string>
+    <string name="ent_stats_music_access">Izinkan akses sesi media</string>
+    <string name="ent_stats_music_empty">Belum ada waktu mendengarkan yang tercatat pada periode ini.</string>
+    <string name="ent_stats_music_no_metadata">Informasi lagu atau artis tidak tersedia.</string>
+    <string name="ent_stats_tracks">Lagu teratas</string>
+    <string name="ent_stats_artists">Artis teratas</string>
+    <string name="ent_stats_unavailable">Aktivitas hiburan sedang tidak tersedia.</string>
+    <string name="ent_stats_loading">Memuat aktivitas…</string>
+    <plurals name="ent_stats_plays">
+        <item quantity="other">%d pemutaran tercatat</item>
+    </plurals>
+</resources>

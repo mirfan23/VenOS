@@ -1,0 +1,36 @@
+<resources>
+    <string name="studio_edit_hint">Drag widgets or icons in the Home preview to move them.</string>
+    <string name="studio_add_quick_controls">Add Quick Controls</string>
+    <string name="studio_home_quick_controls">Quick Controls on VenOS Home</string>
+    <string name="studio_panel_transparency">Panel transparency</string>
+    <string name="studio_preview_drawer">Preview app drawer</string>
+    <string name="studio_preview_smart">Preview Smart Space</string>
+    <string name="studio_short_up">Short upward swipe closes the app drawer</string>
+    <string name="studio_grid_settings">Home grid settings</string>
+    <string name="studio_preview_home">Preview Home</string>
+    <string name="studio_compact_clock">Compact clock</string>
+    <string name="studio_summary_widgets">Weather, media and device widgets on Home</string>
+    <string name="studio_dock_always">Always visible</string>
+    <string name="studio_dock_auto">Auto-hide</string>
+    <string name="studio_grid_title">Home grid</string>
+    <string name="studio_grid_hint">Touch and hold an app in the app drawer to pin it to the grid.</string>
+    <string name="studio_cleanup_shortcuts">Remove unavailable shortcuts</string>
+    <string name="studio_location_use">Use location</string>
+    <string name="studio_city_choose">Choose city</string>
+    <string name="studio_location_disable">Disable automatic location</string>
+    <string name="studio_city_remove">Remove manual city</string>
+    <string name="studio_weather_source_info">Indonesian forecasts use BMKG when the area code matches. Open-Meteo is available as a fallback.</string>
+    <string name="studio_gesture_hint">Start swiping on an empty area of Home.</string>
+    <string name="studio_back">Back</string>
+    <string name="studio_return">Back to Studio</string>
+    <string name="studio_apply">Apply</string>
+    <string name="studio_reference_pick">Choose reference photo</string>
+    <string name="studio_reference_remove">Remove reference</string>
+    <string name="studio_custom_hex">Custom color (RRGGBB)</string>
+    <string name="studio_location_required">Location permission is required for automatic weather.</string>
+    <string name="studio_location_unavailable">Location is unavailable.</string>
+    <string name="studio_location_enable">Use location for automatic weather.</string>
+    <string name="studio_columns">%1$d columns</string>
+    <string name="studio_preview_slots">%1$d columns · %2$d shortcuts on the grid</string>
+    <string name="studio_preview_drawer_overlay">Preview app drawer</string>
+</resources>

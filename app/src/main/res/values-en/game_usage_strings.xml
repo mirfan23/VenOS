@@ -1,0 +1,42 @@
+<resources>
+    <string name="game_usage_title">Game statistics</string>
+    <string name="game_usage_today_title">Play time today</string>
+    <string name="game_usage_view">View stats</string>
+    <string name="game_usage_today">Today</string>
+    <string name="game_usage_week">7 days</string>
+    <string name="game_usage_month">30 days</string>
+    <string name="game_usage_top_duration">%1$s · %2$s played</string>
+    <string name="game_usage_empty_today">No play time recorded today</string>
+    <string name="game_usage_empty_period">No play time recorded for this period.</string>
+    <string name="game_usage_permission_short">Usage access is needed</string>
+    <string name="game_usage_permission_body">Allow Usage access for VenOS to estimate how long games are open on screen. Your game history stays on this device.</string>
+    <string name="game_usage_permission_action">Open Usage access</string>
+    <string name="game_usage_unavailable">Game activity is temporarily unavailable.</string>
+    <string name="game_usage_loading">Loading game activity…</string>
+    <string name="game_usage_estimated_total">Estimated total play time</string>
+    <string name="game_usage_estimated_older">Includes %1$s from older Android records</string>
+    <string name="game_usage_recorded_details">The chart, rankings, and session counts use recorded sessions.</string>
+    <string name="game_usage_total">Total play time</string>
+    <string name="game_usage_longest_session">Longest session · %1$s</string>
+    <string name="game_usage_chart_hours">Activity by 4-hour block</string>
+    <string name="game_usage_chart_days">Daily activity</string>
+    <string name="game_usage_chart_five_days">Activity by 5-day block</string>
+    <string name="game_usage_rankings">Game rankings</string>
+    <string name="game_usage_duration">Play time</string>
+    <string name="game_usage_session_sort">Session count</string>
+    <string name="game_usage_recent_sessions">Recent sessions</string>
+    <string name="game_usage_subsecond">&lt;1 s</string>
+    <string name="game_usage_seconds">%1$d s</string>
+    <string name="game_usage_minutes">%1$d m</string>
+    <string name="game_usage_hours">%1$d h %2$d m</string>
+    <plurals name="game_usage_session_count">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <plurals name="game_usage_game_count">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <string name="game_usage_expanded">Expanded</string>
+    <string name="game_usage_collapsed">Collapsed</string>
+</resources>

@@ -1,0 +1,107 @@
+package com.vendsar.venos.widgets
+
+import android.graphics.drawable.GradientDrawable
+import android.media.session.MediaController
+import android.view.KeyEvent
+import android.view.View
+import android.widget.ImageView
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+import com.vendsar.venos.R
+import com.vendsar.venos.VenOSWidget
+import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.media.SmartTrack
+import com.vendsar.venos.media.track
+import com.vendsar.venos.weather.CurrentWeather
+
+@Composable
+internal fun HomeDeviceWidget(
+    weather: CurrentWeather?,
+    location: String?,
+    track: SmartTrack?,
+    session: MediaController?,
+    active: Boolean,
+    openWeather: () -> Unit,
+    openMedia: () -> Unit,
+    refresh: () -> Unit,
+    mediaControl: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalLauncherPalette.current
+    var refreshCount by remember { mutableIntStateOf(0) }
+    LaunchedEffect(active) {
+        if (!active) return@LaunchedEffect
+        while (true) {
+            refreshCount++
+            delay(30_000)
+        }
+    }
+
+    AndroidView(
+        factory = { context -> VenOSWidget.render(context, weather, location, session, track).apply(context, null) },
+        modifier = modifier,
+        update = { view ->
+            // Reading the counter here refreshes battery and storage without rebuilding the Home layout.
+            refreshCount
+            VenOSWidget.render(view.context, weather, location, session, track).reapply(view.context, view)
+            val stroke = lerp(palette.panel, palette.accent, .26f)
+            view.findViewById<View>(R.id.widget_surface)
+                .setHomeWidgetBackground(palette.scrim.copy(alpha = .94f), stroke, 22)
+            view.findViewById<View>(R.id.widget_weather_card)
+                .setHomeWidgetBackground(lerp(palette.panel, palette.accent, .13f), stroke, 15)
+            view.findViewById<View>(R.id.widget_media_card).setHomeWidgetBackground(
+                if (track?.playing == true) lerp(palette.panel, palette.accent, .13f) else palette.panel,
+                stroke, 15,
+            )
+            for (card in listOf(R.id.widget_battery_card, R.id.widget_ram_card, R.id.widget_storage_card)) {
+                view.findViewById<View>(card).setHomeWidgetBackground(palette.panel, stroke, 15)
+            }
+            for (icon in listOf(R.id.widget_weather_icon, R.id.widget_refresh, R.id.widget_toggle)) {
+                view.findViewById<ImageView>(icon).setColorFilter(palette.accent.toArgb())
+            }
+            view.findViewById<View>(R.id.widget_weather_card).setOnClickListener { openWeather() }
+            view.findViewById<View>(R.id.widget_media_header).setOnClickListener { openMedia() }
+            view.findViewById<View>(R.id.widget_refresh).setOnClickListener {
+                refreshCount++
+                refresh()
+            }
+            view.findViewById<View>(R.id.widget_previous).setOnClickListener {
+                mediaControl(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            }
+            view.findViewById<View>(R.id.widget_toggle).setOnClickListener {
+                mediaControl(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+            }
+            view.findViewById<View>(R.id.widget_next).setOnClickListener {
+                mediaControl(KeyEvent.KEYCODE_MEDIA_NEXT)
+            }
+        },
+    )
+}
+
+
+internal fun View.setHomeWidgetBackground(fill: Color, stroke: Color, radiusDp: Int) {
+    val density = resources.displayMetrics.density
+    val drawable = GradientDrawable().apply {
+        cornerRadius = radiusDp * density
+        setColor(fill.toArgb())
+        setStroke(density.roundToInt().coerceAtLeast(1), stroke.toArgb())
+    }
+    // Keep the XML spacing when replacing the background drawable.
+    val start = paddingStart
+    val top = paddingTop
+    val end = paddingEnd
+    val bottom = paddingBottom
+    background = drawable
+    setPaddingRelative(start, top, end, bottom)
+}

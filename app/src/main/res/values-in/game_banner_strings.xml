@@ -1,0 +1,11 @@
+<resources>
+    <string name="game_banner_edit">Edit banner</string>
+    <string name="game_banner_edit_for">Edit banner %1$s</string>
+    <string name="game_banner_link">Tempel tautan HTTPS</string>
+    <string name="game_banner_use_link">Pakai tautan</string>
+    <string name="game_banner_loading">Memuat gambar…</string>
+    <string name="game_banner_pick">Pilih gambar</string>
+    <string name="game_banner_reset">Gunakan banner bawaan</string>
+    <string name="game_banner_error">Gambar gagal dimuat atau disimpan. Coba tautan lain atau pilih gambar.</string>
+    <string name="game_banner_link_error">Masukkan tautan HTTPS ke gambar atau halaman game.</string>
+</resources>

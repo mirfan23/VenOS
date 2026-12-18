@@ -1,0 +1,15 @@
+# VenOS
+
+Every user-visible transition must have an animation. This applies to opening and closing panels, folders and dialogs, changing screens or Studio pages, and moving between Home pages when supported. Use existing VenOS motion or the platform transition where it already provides one.
+
+Use direction-aware motion for push and back, keep gesture-driven transitions attached to the finger, and honor Android's animator duration setting. Keep outgoing content mounted until its exit finishes. When changing navigation, verify entry and exit, including Back and interrupted transitions.
+
+## Device installation
+
+When the user asks to install or update VenOS on a phone over ADB, run `bash scripts/install-debug.sh` from the repository root. Pass the device serial as the first argument if multiple devices are connected. The script builds the current debug APK, installs it while preserving app data, then grants `WRITE_SECURE_SETTINGS` to VenOS after installation succeeds. If the script fails, report the failing step and its error.
+
+## Development status
+
+Start with `docs/DEVELOPMENT_STATUS.md` for current priorities, verification, and pending checks. Read the relevant linked sections when a task needs history or diagnostic details.
+
+Update `docs/DEVELOPMENT_STATUS.md` as part of every VenOS change. Keep current outcomes and pending checks concise. Record dated changes and detailed verification in `docs/CHANGELOG.md` where applicable.

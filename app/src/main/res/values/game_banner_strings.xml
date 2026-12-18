@@ -1,0 +1,11 @@
+<resources>
+    <string name="game_banner_edit">Edit banner</string>
+    <string name="game_banner_edit_for">Edit banner for %1$s</string>
+    <string name="game_banner_link">Paste an HTTPS link</string>
+    <string name="game_banner_use_link">Use link</string>
+    <string name="game_banner_loading">Loading image…</string>
+    <string name="game_banner_pick">Choose image</string>
+    <string name="game_banner_reset">Use default banner</string>
+    <string name="game_banner_error">Couldn’t load or save the image. Try another link or choose a photo.</string>
+    <string name="game_banner_link_error">Enter a valid HTTPS link to an image or game page.</string>
+</resources>

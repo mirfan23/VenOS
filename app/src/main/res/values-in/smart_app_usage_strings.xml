@@ -1,0 +1,7 @@
+<resources>
+    <string name="smart_app_usage_today">Penggunaan aplikasi hari ini</string>
+    <string name="smart_app_usage_loading">Memuat penggunaan aplikasi…</string>
+    <string name="smart_app_usage_unavailable">Data penggunaan aplikasi sedang tidak tersedia.</string>
+    <string name="smart_app_usage_permission">Izinkan Akses penggunaan untuk VenOS agar total waktu memakai aplikasi hari ini bisa ditampilkan.</string>
+    <string name="usage_open_digital_wellbeing">Buka Kesehatan Digital</string>
+</resources>

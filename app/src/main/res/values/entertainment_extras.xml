@@ -1,0 +1,19 @@
+<resources>
+    <string name="ent_profiles">Atmosphere profiles</string>
+    <string name="ent_profiles_short">Profiles</string>
+    <string name="ent_profile_original">Original</string>
+    <string name="ent_profile_follow_venos">VenOS Pallete</string>
+    <string name="ent_profile_follow_venos_hint">Use the current Home theme colors</string>
+    <string name="ent_profile_night">Night</string>
+    <string name="ent_profile_relaxed">Relaxed</string>
+    <string name="ent_profile_original_hint">Blue charcoal with VenOS accents</string>
+    <string name="ent_profile_night_hint">Soft violet on deep indigo</string>
+    <string name="ent_profile_relaxed_hint">Mint accents on forest green</string>
+    <string name="ent_profile_custom">Custom</string>
+    <string name="ent_profile_custom_hint">Choose your own atmosphere color</string>
+    <string name="ent_profile_pick_color">Choose a color</string>
+    <string name="ent_profile_hue">Hue</string>
+    <string name="ent_profile_saturation">Saturation</string>
+    <string name="ent_profile_color_value">Lightness</string>
+    <string name="ent_profile_apply_color">Apply color</string>
+</resources>

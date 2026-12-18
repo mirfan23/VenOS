@@ -1,0 +1,8 @@
+<resources>
+    <string name="quick_controls_widget_name">VenOS · Quick Controls</string>
+    <string name="control_wifi">Wi-Fi</string>
+    <string name="control_bluetooth">Bluetooth</string>
+    <string name="control_developer">Developer mode</string>
+    <string name="control_usb">USB debugging</string>
+    <string name="control_accessibility">VenOS Accessibility</string>
+</resources>

@@ -1,0 +1,165 @@
+<div id="venos-entertainment-preview" class="viz-dotted-background">
+  <div class="ve-state" role="group" aria-label="Kondisi musik">
+    <button type="button" data-state="idle" aria-pressed="true">Belum ada lagu</button>
+    <button type="button" data-state="track" aria-pressed="false">Ada lagu</button>
+  </div>
+  <section class="ve-device" aria-label="VenOS Entertainment">
+    <header class="ve-header">
+      <div class="ve-brand"><span>Ven<span class="ve-blue">OS</span></span><span class="ve-mode">Entertainment Mode</span></div>
+      <div class="ve-title"><span class="ve-playmark"><i data-lucide="play" aria-hidden="true"></i></span><h2>Entertainment</h2></div>
+    </header>
+    <div class="ve-content">
+      <section aria-label="YouTube Music" class="ve-player" data-playing="false">
+        <div class="ve-idle">
+          <div class="ve-note"><i data-lucide="music-2" aria-hidden="true"></i></div>
+          <div class="ve-meta"><strong>YouTube Music</strong><span>Belum ada lagu</span></div>
+          <button type="button" class="ve-play-button" data-action="start" aria-label="Putar lagu demo"><i data-lucide="play" aria-hidden="true"></i></button>
+        </div>
+        <div class="ve-active">
+          <div class="ve-media-label"><i data-lucide="music-2" aria-hidden="true"></i> YouTube Music</div>
+          <div class="ve-track">
+            <img src="data:image/jpeg;base64,/9j//gAQTGF2YzYxLjE5LjEwMQD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcHCAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xACzAAACAwEBAQAAAAAAAAAAAAAGBQQABwMCAQEAAgMBAQAAAAAAAAAAAAAAAwQFAAIBBhAAAgECBAIHAwcKBwEBAAAAAQIDBBEhABIFMRNBcSIGUWEygXMUUjUzI6GzsXXBkbRCYkPRNgfCFaLhU4KDJHIRAAIBAwICBwMJBgUFAQEAAAECAwQAERIhMQUTUWFxMkEisXIUc2KB8JFCsjMGs6HB0VI0woIkknTSo/GDIxVj/8AAEQgAQQBCAwESAAISAAMSAP/aAAwDAQACEQMRAD8Ac7Lsmw7TTLFtlJTRIBi4VWmfzkkYGRiem56sj5ffdmltZ5VHXfOnkdj6yc9R/hbxio6lcghTeliWIYC6fr13hasqDrwQOOfL7bJNyMaRqSq/tdA8swod0kqKMS1sJj+RqwLeOUUBY2U0+iTSjauvs/jZo2CnfFgabWNSIwHlq21e6Dv9oGbX7Rpl73RPYWFHVDgPlx5ibrvJp6tZtoEQqkhlCiTBHVmTUCfHwz1YjHTVjf1NSj/b0n87YpaSQ6xKNcTNDrAOGXGr1D+Vk5nMslRylBxVq1v+0gteUpVGHM5o54viOidkDplkHpYdR6xwsw0p8lf0D+WQ9O/e7QwIaqjQSmREbRICNJvqbytbMdJnT/mX8QuWk5NSMfRI+nyyu+cjFsi41OYcyUlG+DlZT40l0hk8zpbcN1b4stqUQ00/ZX6KToHyT5ZF272b7V1IhgpqdKZtQkleQFtBBuQB0+GGY2L8xPeX23INy2lhjDZd5crhfCo38zi3awf6Op+Rl/AbTSetrmlEk9LS0wSQHGZ5pBpOy4KqpPbwsAn2GsWdWEL4nUOycQTfOqwLQTUcRWmU6Y0/ZGFlHTmRZ4ipOV4nquDJnV2Bc7s3n23jl3Mo5Y1jYFXCrx8/SNxbD9CmGSIYVV0nA2AAxv3WwoI0bbqQMiH/AOaC4KqR9GvG4yk3fdt3QpBBTOqMo5ZA7JW2H2deQynEr++3ttmmpYHy7yDjvnrtsYIHcLwtWF0goVcjbVghu1SCQe7Y9lr/AO4PcjYq+jmrNvjho9xiUyaYAqQ1YGJSRFsgkI9DqAb4NfMug2DctxdZKuRgpPDgMjppZdQBBZe3y7rYkqaanGIwCbs1JrUso0n7M3wyyynzPsvKc9t5hWm3fcYV9MVZUxr1JKyj8M2+A6gD172tfWGGI7Teo7V38o6yKcy/XvALO5iMBMtrsnLJeMIrdkMk0pv6wufPfemG20uigp5IRX1bGq+CijXXdCXlqC1lC3ALONLE2BOOY0pzKnRHeF+gk/LkYqx6tbyRgRkE+RSFhwCNbUSz1Dxrq1iHdVeTo1AyAF2VtXEkAjy4XILDTyOwDrrU+ocSO4Hf68bx6cOwUByAC/dnc4IPDbrFw9872UG80siwygBbAhtUUkTY31K6q4/dNtJ8ciaQvLVBCeavS2jS+n96NcT1pceeXOVUkuFdo2XPusD3FGZT9uR53JUiiKAHT0Z6tWVz2HJH2/Za9ZUx0uoviRMeEAknHHbjnsuL/UNauk7+seZboznsk8OrqEmCfK59Dt9W8uMkjqFLc2Q9qzH0LbgOnpzO23bpqaleaOVxF6UiYNJECDja9nS/RbDyOeM0ca8ATsDw3x5nhY5p0eQIVGriTkBsew3F86/U0cyEQa4QJSEQMzMo07ksxzvw0+WLRq1+OjMssYZgSolAVZXO2NZHpbHWdz13yloooAOcxxYLfE4nqvljHRVNQEYRm2LKeKsQDgpHT5cc7EzNwFrvLGmRq7+sd9hiqqipc9FlmCsx3x6Rx3JF9g5HzGdcxR5DAgajoO3kQf8Ax22raKaC7RMyAdJP+HPrczWAtFy2gPDtrqn6xFwXrkI//OWAySbMAfr13iHQfVkMPmnA/wB3/SPpslJzOohI0SsD1A5H0+V2mo4aWTFTl3TxJkxRDsaRhqbuiU+9cmi7z1DQcuacQNawViBGbeBwPsxyMVELR1Da9Ra/8Q65beZsFUeNgAPHIqjlyBtQUuPm7n6R9Rb6nVHgekEfc2/fnOfpv0nLeYfGlo9XTkYbDgqqjuHp+km1aSq1Qp0agpw0x5hps92S8jd5YnqvTKPvbtIp6WBpFkbkdrSVNtCqOJIWxx7V8LZDNhO4qTV08cqiIHU8I1zsThaG4KcwfKPNYC/DPl60VFPMQIiSWI059Qzw2ALfQFLHyBt3nVOqgpGukn7xfoyc8csfWB2IIxnrv0dMYakMEdWCgeoKTH2qGxgkdmbV5SKuokEs0h6JRhYVAjjA+bGo1E/OkbPzBZHF38nq96pKXbYmq1O4R0dZAqaVpUfH4jXIiTuioGJ+qSPUDaRhgWe4UdNQNtktNDHBJU7vSGokjW0k945heZ/VIfNicxzUnMUkXph0L6RJhjhJI2J4INelhjGqSVGOc9Dm9TyyTJFrcuBp0jOVXHkO424WgVfQdQ1FSw+6R1kHSATt37Xl0UaQoxiZDttuZBk/Tvm8i7w/P+7/AJQrPv3ze8X9Qbv+UK3798vR/lp7o9l1PAvcPZaknjb3j7br+NvePtsm7yVfeGKolhg3GqrUnctLTVH1ksZP/E/SnguFslTw122zyLWCk+Ee6o4jVJE8CXtdvMEnyzuHkFDPOtbTp8FNt0jxu3w1QP8A+kZJ0yfOH03n/TyASQtUdKPEhdmQ9ycB9Au8v/ULJH8DXGJwNklKqlQvZIq41e+ue0CxU0tTDUGGspqFVORFUIGWU9XSM7EH6MWBd3YKhKhRVO4K/sN0W6GDY3GZ/enbDRVD1qSO6P2gcQBfgRiGzMdEsFOET1fO/leOWVIniCFNBHkeP0jcXG/rCsikgT4dUbOQZV1au4EbY6wd+y3OZRzR1Sxa0ZJHUbIrcfJjjSwPzgbfwyxy0GErakJsoIsQejUBq6r6h5ZFNs74VdNPyFdVHZHM0jW4I6SS1vPTa+VnVln8Iw3n5/YdvsxchPy6KRQ5BPHbOw+vbfm4EE3K8B31wFiY9hse4Bh2cRc9U/puSChkqaPXFIS2uAaWQaWIIT0K2/Hffys0pjQw0kUj1yxFn5bKH0OrOLKWs69lfUeBIGBGR6oO3VywyOjAvLEzaHIBOkj7cDmKl6ZpWUQlsDOcZBA3ONjueAt5RPFqUEHAYDIzYuQPTQUEcslV+ZjCswzHxycncgYOT2He0oaiKPQpi6No6aUMANvFMWAB4E263EUleKqaidDFTSLA8kfZVpDYlRiWY43OINvHMKGph5FfTQIIofj5JAv/AIxAXPG+HHKdOZIujSUHU4LBTuQBwPUP32dom1xSOdT9Cq5/zNfP1FHFVCWuhQvHGY1WZsqj6iR/8kYeoZ31m0ua17SQU1PEGSA5mRSckKSVVd+IGCe82o3WlgBOpypvcNgAvUALDr4+eeLU/wDmG78tiZ1VtKRuSRj/ANrEg/KHtyeCQ44DHVegRBT6hhTjJP1GfssvK6ypDL0aB87FN26TsO+T2Dh2W3R1ElPy6NII/hpZdINRCo1nJxjw6lBzuUYd1yKeo3ZduePbVqKqaMxvHUquqni7WOrTZRYccXJ8Bky2hU7ubQ6j6yoKM8UDLo1N0AAYEA8dJOYzm3JI+YOVNR8LHNtJkkTYHHo8nz8sae+1q2b/APRruiIeFdlabBK46w/AN1BsHsuf5dzyHldPqq6UUskY1iABpmIPAsFyVz1OVsVBA/I+UPUSk1bbyaFA1Ox+6QMt3scm4vdKmrTDFJuVfU18omSps7FaeGRAQvLjHCwYg+PhmZt2y7huKpU105gnNiOQixobn+InBuvj55FNRcp5bGtHSU6QonmxZ6iVjxd2J3Js0klJRjoYUMyLtqmdpJPodvV/CzUnNuY83qGrJE6KNhiOEIqxovEMxABZz9g4b2GCPmvNFE8ki8uz6khp1PR/+1ZGYk9ZBW8p386t93U+NfWH9M75+b2jR71uSMQxWtqlJ4XImcXt556ngXuHsvoIIBAIB4DqthvE3ebyAyjDEFhsSNgT5m9xqqWnnS8saSFQSusBtJ8QDhfzz0ktpN/DKkUjofSxXPHHneV4i2qiGKRCzorFQSpIzpPWO29vjSw7DY13w2eOr7u1U6i5WAt+jLLbaKeioJKad/ikklkwkHZWJz6LXuR1+OZDlVW0dekZ2BfH22rUSiWqM0eYyEQAD+pR4u+0eYxpFy0VC7legkz/AJ1vVHTfCcqp6KQ9PvIJWkOrKu5IUDyAXAxnjeQp3e3yolLQ0NQY1VDzGQonpHBmsD7L51pIENE8dU0VOiSSx01jZUiXFdSscSo8DwGfSLzOAHRrVh2EHfO4778tC80NVUaD0kepJAoB1hnQGXceTSZKjG2bbhkdYS0q9GuuQevYnDngDuR2gYvMGuajgebHTOsgY42VUldY8ZJ36MLqJ4m85o/jaWmlgmjPMR4tOPDsg/abjJPXUFKtSOao1cyI8yxUSAS2WwYAjUSAAc+mklgdgwcY9Snv+pvz0tVWPEWj1AfFx+k8VU6Ac4JBxuTi4Pm3LhUczhkgU9G8c/SYXjrdx7LmQ9PFVpA/H4d2B4g51+200HxsvOEcTRhpX5rWJ7fA/wCkDJtslJsiGSgDQ86QfFCEsObynABcA421XF8czbS04+9qKbAfv/jcFPNNKX1LLjOGYK4TPVrA0hseWQb83H+layq+HZ8BUiRFBxkKCc7D5xY7m/VQERJG6acEekbEcSfD1WLd0toL75GWU6VZrkjpBByU0dDLTbtUssSRw07LHTKuq7oUUu8jMSWYv0+WZWurc08mP6Rj94uGo5J2gnadtUs1RLkcFSONtMKoPL0DLdZNovyuKkWlh05wIwcjqwbb5izGopseBIlcbDOt2cSKccVACaR5b2wkhhapjhdVdeWTpYBlwIxsfsOeVLSTDdamsklkZZI1RIz6YwONiP5Z2kjaHYEg6gMja+iQLRpBgahIzFzjLZO3Dq4XmWGMyQIVDBlfKncbY8rGKZzzh6zW5jNMkSx5yisDlmH9Odtscc73OjVUsFwAthx/3z4mqYKSCWpndY4oUaWRycFRBqYnqAyMg33BOwtoAAYAu5AGbw/vD8/7t+UKz7988dxnau3CsqwABUVE04B6OZIz2+3LaeBe4ey+qMKB1AC038bd59t8Y5YnrJN70OBzRwOUfvC794W59w3fuG47/R+38+a/0ft/Pkg8V0eKwHwDvF0+Ad4tdH84v7tvxGbH84v7tvxGeUfirf8AkJ+yW7R+Kt/5CfslskX9lTdz/tDdi/sqbuf9obgd5PTt3vqT9cTN7yenbvfUn64mczeN/em/Z3ZvG/vTfs7A39zD8l/F7rf3MPyX8XtpsnT7mm/F83ZOn3NN+L5LJxk+Vf8AAl2TjJ8q/wCBL3TflQ/JD8bXab8qH5Ifja5h+lf2Zp+lf2ZFF973jdi+97xslVxi+T/xXarjF8n/AIr70/pObT+k5r8Lr8L7F4jdi8RtH/cf+id79zH9/Hm/3H/one/cx/fx53Tfmp9fK7Tfmp9fK7Uflydwu1H5cncLx7Ny1dtW7f8A/9k=" alt="" width="60" height="60">
+            <div class="ve-meta"><strong>アンビバレント · Ambivalent</strong><span>Uru</span></div>
+          </div>
+          <div class="ve-progress">
+            <span data-elapsed>0:51</span><input type="range" min="0" max="242" value="51" aria-label="Posisi lagu"><span>4:02</span>
+          </div>
+          <div class="ve-controls" aria-label="Kontrol pemutaran">
+            <button type="button" data-action="rewind" aria-label="Mundur 10 detik"><i data-lucide="rotate-ccw" aria-hidden="true"></i></button>
+            <button type="button" data-action="toggle" class="ve-play-button" aria-label="Jeda lagu">
+              <span class="ve-pause"><i data-lucide="pause" aria-hidden="true"></i></span><span class="ve-resume"><i data-lucide="play" aria-hidden="true"></i></span>
+            </button>
+            <button type="button" data-action="forward" aria-label="Maju 10 detik"><i data-lucide="rotate-cw" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </section>
+      <section class="ve-section" aria-labelledby="ve-resume-heading">
+        <h3 id="ve-resume-heading">Lanjutkan</h3>
+        <div class="ve-banner">
+          <div><span>Terakhir dimainkan</span><strong>Fate/Grand Order</strong></div>
+        </div>
+      </section>
+      <section class="ve-section" aria-labelledby="ve-favorites-heading">
+        <h3 id="ve-favorites-heading">Aplikasi favorit</h3>
+        <ul class="ve-favorites">
+          <li><i data-lucide="globe" aria-hidden="true"></i>Chrome</li>
+          <li><i data-lucide="images" aria-hidden="true"></i>Foto</li>
+          <li><i data-lucide="camera" aria-hidden="true"></i>Kamera</li>
+          <li><i data-lucide="messages-square" aria-hidden="true"></i>Sosial</li>
+        </ul>
+      </section>
+    </div>
+  </section>
+</div>
+<style>
+#venos-entertainment-preview{
+  --ve-bg:#090e14;--ve-surface:#131e29;--ve-border:#273946;--ve-text:#f0f6f9;--ve-dim:#acc0cc;--ve-cyan:#79e1ef;
+  display:grid;justify-items:center;gap:16px;padding:16px 8px 20px;color-scheme:dark;font:400 14px system-ui,sans-serif
+}
+#venos-entertainment-preview *,#venos-entertainment-preview *::before{box-sizing:border-box}
+#venos-entertainment-preview button{font:inherit}
+#venos-entertainment-preview .ve-state{display:flex;align-items:center;gap:3px;background:#121b23;border:1px solid #273946;border-radius:14px;padding:3px}
+#venos-entertainment-preview .ve-state button{min-height:44px;padding:0 13px;border:0;border-radius:10px;background:transparent;color:var(--ve-dim)}
+#venos-entertainment-preview .ve-state button[aria-pressed=true]{background:#254857;color:#eafcfe}
+#venos-entertainment-preview .ve-device{width:min(100%,368px);color:var(--ve-text);background:radial-gradient(ellipse at 5% 1%,#18333d 0%,#0d161e 45%,var(--ve-bg) 79%);border:1px solid var(--ve-border);border-radius:26px;overflow:hidden}
+#venos-entertainment-preview .ve-header{display:grid;gap:14px;padding:18px 16px 13px}
+#venos-entertainment-preview .ve-brand,#venos-entertainment-preview .ve-title{display:flex;align-items:center;gap:9px}
+#venos-entertainment-preview .ve-brand>span:first-child{font-weight:650;font-size:17px;letter-spacing:-.025em}
+#venos-entertainment-preview .ve-blue,#venos-entertainment-preview .ve-media-label svg{color:var(--ve-cyan)}
+#venos-entertainment-preview .ve-mode{font-size:12px;color:var(--ve-dim);border-inline-start:1px solid var(--ve-border);padding-inline-start:9px}
+#venos-entertainment-preview h2,#venos-entertainment-preview h3{color:inherit;line-height:1.25;margin:0}
+#venos-entertainment-preview h2{font-size:19px;letter-spacing:-.025em;font-weight:650}
+#venos-entertainment-preview h2::after{content:"";display:block;width:27px;height:2px;margin-top:5px;border-radius:2px;background:var(--ve-cyan)}
+#venos-entertainment-preview h3{font-size:13px;font-weight:600}
+#venos-entertainment-preview svg{width:17px;height:17px;vertical-align:middle}
+#venos-entertainment-preview .ve-playmark,#venos-entertainment-preview .ve-note{display:grid;place-items:center;background:#10232f;color:var(--ve-cyan)}
+#venos-entertainment-preview .ve-playmark{width:32px;height:32px;border-radius:50%;border:1px solid #285163}
+#venos-entertainment-preview .ve-content{display:grid;gap:13px;padding:0 16px 17px}
+#venos-entertainment-preview .ve-player{display:grid;grid-template-rows:1fr 0fr;background:#172837;border:1px solid #2f495e;border-radius:17px;overflow:hidden;transition:grid-template-rows .28s ease,background .28s ease}
+#venos-entertainment-preview[data-session="track"] .ve-player{grid-template-rows:0fr 1fr;background:linear-gradient(134deg,#233e5e,#22284a)}
+#venos-entertainment-preview .ve-idle,#venos-entertainment-preview .ve-active{min-height:0;overflow:hidden}
+#venos-entertainment-preview .ve-idle{display:flex;align-items:center;gap:10px;padding:11px}
+#venos-entertainment-preview .ve-active{display:grid;gap:10px;padding:0 12px;visibility:hidden}
+#venos-entertainment-preview[data-session="track"] .ve-idle{padding-block:0;visibility:hidden}
+#venos-entertainment-preview[data-session="track"] .ve-active{padding-block:12px;visibility:visible}
+#venos-entertainment-preview .ve-note{flex:0 0 40px;height:40px;border-radius:11px}
+#venos-entertainment-preview .ve-meta{display:grid;gap:3px;flex:1;min-width:0}
+#venos-entertainment-preview .ve-meta strong{font-size:14px;font-weight:650}
+#venos-entertainment-preview .ve-meta span,#venos-entertainment-preview .ve-banner span{font-size:12px;color:var(--ve-dim)}
+#venos-entertainment-preview .ve-play-button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ve-cyan);color:#091c27}
+#venos-entertainment-preview .ve-media-label{display:flex;align-items:center;gap:7px;font-size:12px}
+#venos-entertainment-preview .ve-track{display:flex;align-items:center;gap:11px}
+#venos-entertainment-preview .ve-track img{border-radius:10px;object-fit:cover}
+#venos-entertainment-preview .ve-progress{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;align-items:center;color:var(--ve-dim);font-size:11px;font-variant-numeric:tabular-nums}
+#venos-entertainment-preview .ve-progress input{width:100%;margin:0;accent-color:var(--ve-cyan)}
+#venos-entertainment-preview .ve-controls{display:flex;justify-content:center;gap:14px;align-items:center}
+#venos-entertainment-preview .ve-controls button:not(.ve-play-button){width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--ve-text)}
+#venos-entertainment-preview [data-playing="false"] .ve-pause,#venos-entertainment-preview [data-playing="true"] .ve-resume{display:none}
+#venos-entertainment-preview .ve-section{display:grid;gap:7px}
+#venos-entertainment-preview .ve-banner{display:grid;align-items:end;min-height:116px;padding:13px;border:1px solid #344756;border-radius:16px;background:linear-gradient(91deg,#112030 7%,#112030db 36%,#0f162717 100%),url("data:image/jpeg;base64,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UpTgQkp2Es04U/OLvCjSI921bv5lgX1rF2gBqg0RtSrvYiL48LBwrNLFzxuox6lKthpxQ2x3PsNftK+xLprBTje05jG83qBk3l0D1PIdQGsPVNaj4V6ufmbfuvvda7vH1CutRpiAKjSVQTlCULAk0njwfO262+4h42oR809Aeb+H0W934j9iRAJ6I83b3XiP2JABPRHm7e68WXsSFAKNNA5U210+RvsSAD0650vZjObS25WISVDHr1z1DW+MFgl7+20tp0IAAXtawTjnxstuTkqECwwLXqif8AL5P6bqtbF3YyvEl7EjFUZiQtKH8PNY2tpRp3bGNzclTSEYIob23uYgoC3TaotMQkIUyYuVuTePyauq3KTkqYgWAJFXqVeqTZIMc4T+m49uL2qkIOtgbWN1z3EkspSycc87y6XI0SJpMY3qlyVrevH5qfHGlGPzf+TImfEpu22UX1uoVq9KnSIQQhlCc5RxfLldF6R8xOMm6WTMmXGpJLOCi4NbVp6etQQhtqkBE8dyYTEYxxxwum65OWXI03WOxIoRXGml17jLPxNSEvD9X9t1297EFgdL/mnqGO2nphT4ITjKP55Xyvm2tifcZS5ZLsSdfT98+qab2KWl+YVOf95fIs0SVaANybk2xHdH94HWRUKhov8ABV++vhWdQHdiO8H7wushlp9C35hV++vg227ENzbEehX7yuuL/L6D7Ot99fnrKAAPRr953Xl/l+n/AGdb7+/OWUAAFlgAAWWAABZYAAFlgAAWWAABZYAAX9N1VHQ9R0mqr6Sjr6VCvSq1NJXZKjqQAk3RqMPFtNYOLosAAPb/ANKfc3+q3uv9o/8ASX4i3a7CHa7CPb/0p9zf6re6/wBo/wDSX4i3a7CHa7COt3v7xdK7x67T6jp3d3p3dunSoekdDQERBXLey9U5AFuSe1QOWbd8mxgDALLAAAssAACywAALLAAAssAACywAALLAAAssAACywAALLAAAssAACywAALLAAD//2Q==") right center / auto 100% no-repeat,#112030}
+#venos-entertainment-preview .ve-banner>div{display:grid;gap:3px}
+#venos-entertainment-preview .ve-banner strong{font-weight:650;font-size:16px}
+#venos-entertainment-preview .ve-favorites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;list-style:none;margin:0;padding:0}
+#venos-entertainment-preview .ve-favorites li{display:grid;justify-items:center;gap:5px;background:#131d27;border-radius:10px;padding:8px 0;color:var(--ve-dim);font-size:11px}
+#venos-entertainment-preview .ve-favorites svg{color:#d0e4ed}
+@media(prefers-reduced-motion:reduce){#venos-entertainment-preview .ve-player{transition:none}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('venos-entertainment-preview');
+  const stateButtons = root.querySelectorAll('[data-state]');
+  const player = root.querySelector('.ve-player');
+  const idle = root.querySelector('.ve-idle');
+  const active = root.querySelector('.ve-active');
+  const toggle = root.querySelector('[data-action="toggle"]');
+  const seek = root.querySelector('input');
+  const elapsed = root.querySelector('[data-elapsed]');
+
+  function setPosition(seconds) {
+    const position = Math.min(Number(seek.max), Math.max(0, seconds));
+    seek.value = String(position);
+    elapsed.textContent = Math.floor(position / 60) + ':' + String(position % 60).padStart(2, '0');
+  }
+
+  function setPlaying(playing) {
+    player.dataset.playing = String(playing);
+    toggle.setAttribute('aria-label', playing ? 'Jeda lagu' : 'Lanjutkan lagu');
+  }
+
+  function setSession(session) {
+    const hasTrack = session === 'track';
+    root.dataset.session = session;
+    idle.inert = hasTrack;
+    active.inert = !hasTrack;
+    for (const button of stateButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.state === session));
+    }
+    setPlaying(hasTrack);
+  }
+
+  for (const button of stateButtons) {
+    button.addEventListener('click', () => {
+      if (button.dataset.state !== root.dataset.session) setSession(button.dataset.state);
+    });
+  }
+  root.querySelector('[data-action="start"]').addEventListener('click', () => {
+    setSession('track');
+    toggle.focus({preventScroll:true});
+  });
+  toggle.addEventListener('click', () => {
+    const wasPlaying = player.dataset.playing === 'true';
+    if (!wasPlaying && seek.value === seek.max) setPosition(0);
+    setPlaying(!wasPlaying);
+  });
+  for (const [action, step] of [['rewind', -10], ['forward', 10]]) {
+    root.querySelector('[data-action="' + action + '"]').addEventListener('click', () => setPosition(Number(seek.value) + step));
+  }
+  seek.addEventListener('input', () => setPosition(Number(seek.value)));
+  setSession('idle');
+  window.setInterval(() => {
+    if (player.dataset.playing !== 'true') return;
+    setPosition(Number(seek.value) + 1);
+    if (seek.value === seek.max) setPlaying(false);
+  }, 1000);
+})();
+</script>

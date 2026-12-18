@@ -1,0 +1,196 @@
+<style>
+  #venos-sliders { font-family: system-ui, sans-serif; }
+  #venos-sliders .ven-stage {
+    box-sizing: border-box; min-height: 460px; display: grid; place-items: center; padding: 14px 8px;
+  }
+  #venos-sliders .ven-stage[hidden] { display: none; }
+  #venos-sliders .ven-slide {
+    --ven-panel: #151a22; --ven-surface: #1d2632; --ven-track: #303d4e;
+    --ven-text: #f1f6fd; --ven-muted: #a9b8c9; --ven-cyan: #61dcfa;
+    --ven-ink: #092632; --ven-soft: #25394a;
+    box-sizing: border-box; width: min(100%, 396px); min-height: 420px;
+    padding: 11px 16px 17px; border-radius: 26px; background: var(--ven-panel);
+    color: var(--ven-text); box-shadow: 0 14px 36px #07132038;
+    font-size: 14px; color-scheme: dark;
+  }
+  #venos-sliders .ven-handle {
+    display: block; width: 31px; height: 3px; border-radius: 9px;
+    margin: 1px auto 15px; background: var(--ven-muted);
+  }
+  #venos-sliders .ven-slide h2 {
+    margin: 0 0 13px; font-size: 18px; font-weight: 650; color: var(--ven-text);
+  }
+  #venos-sliders .ven-controls {
+    box-sizing: border-box; min-height: 235px; display: grid; align-content: center; gap: 8px;
+    border-radius: 21px; padding: 10px 12px; background: var(--ven-surface);
+  }
+  #venos-sliders .ven-row {
+    display: flex; align-items: center; gap: 7px; min-height: 44px;
+  }
+  #venos-sliders .ven-row label {
+    display: flex; gap: 7px; align-items: center; flex: 1; min-width: 0;
+  }
+  #venos-sliders .ven-row i, #venos-sliders .ven-tile i { color: var(--ven-cyan); }
+  #venos-sliders output {
+    margin-inline-start: auto; min-width: 3ch; text-align: end;
+    font-variant-numeric: tabular-nums; font-weight: 620;
+  }
+  #venos-sliders .ven-auto {
+    min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px;
+    background: var(--ven-soft); color: var(--ven-text); font: inherit; font-size: 12px;
+    white-space: nowrap;
+  }
+  #venos-sliders .ven-auto[aria-pressed="true"] {
+    background: var(--ven-cyan); color: var(--ven-ink);
+  }
+  #venos-sliders .ven-range {
+    position: relative; display: grid; align-items: center; height: 44px;
+    --value: 0%; --track-height: 32px;
+  }
+  #venos-sliders .ven-fill {
+    pointer-events: none; position: absolute; inset-inline: 0; height: var(--track-height);
+    border-radius: 999px; overflow: hidden; background: var(--ven-track);
+  }
+  #venos-sliders .ven-fill::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: var(--value);
+    border-radius: inherit; background: var(--ven-cyan);
+  }
+  #venos-sliders .ven-range input {
+    position: relative; appearance: none; -webkit-appearance: none; box-sizing: border-box;
+    width: 100%; height: 44px; margin: 0; background: transparent; border-radius: 999px;
+  }
+  #venos-sliders .ven-range input::-webkit-slider-runnable-track { background: transparent; }
+  #venos-sliders .ven-range input::-moz-range-track { background: transparent; }
+  #venos-sliders .ven-range input::-webkit-slider-thumb {
+    appearance: none; -webkit-appearance: none; width: 2px; height: 22px; border: 0; background: transparent;
+  }
+  #venos-sliders .ven-range input::-moz-range-thumb {
+    width: 2px; height: 22px; border: 0; background: transparent;
+  }
+  #venos-sliders .ven-minimal .ven-range { --track-height: 6px; }
+  #venos-sliders .ven-minimal .ven-fill { margin-inline: 10px; }
+  #venos-sliders .ven-minimal input::-webkit-slider-thumb {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--ven-cyan);
+    transition: scale 120ms ease;
+  }
+  #venos-sliders .ven-minimal input::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--ven-cyan);
+    transition: scale 120ms ease;
+  }
+  #venos-sliders .ven-minimal input:active::-webkit-slider-thumb { scale: 1.18; }
+  #venos-sliders .ven-minimal input:active::-moz-range-thumb { scale: 1.18; }
+  #venos-sliders .ven-range:has(input:disabled) { opacity: .48; }
+  #venos-sliders .ven-vertical .ven-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
+    gap: 10px; padding: 9px;
+  }
+  #venos-sliders .ven-channel {
+    display: grid; justify-items: center; align-content: start; gap: 5px;
+    border-radius: 17px; background: var(--ven-soft); padding: 8px 5px; min-height: 217px;
+  }
+  #venos-sliders .ven-channel label { text-align: center; }
+  #venos-sliders .ven-channel output { margin: 0; text-align: center; }
+  #venos-sliders .ven-channel .ven-auto { min-width: 80px; background: var(--ven-track); }
+  #venos-sliders .ven-channel .ven-auto[aria-pressed="true"] { background: var(--ven-cyan); }
+  #venos-sliders .ven-vertical .ven-range {
+    justify-items: center; width: 54px; height: 102px; margin-block: 1px 2px;
+  }
+  #venos-sliders .ven-vertical .ven-fill { width: 44px; height: 100%; inset: 0 auto; }
+  #venos-sliders .ven-vertical .ven-fill::before {
+    inset: auto 0 0; width: 100%; height: var(--value);
+  }
+  #venos-sliders .ven-vertical input {
+    writing-mode: vertical-lr; direction: rtl; width: 54px; height: 102px;
+  }
+  #venos-sliders .ven-vertical input::-webkit-slider-thumb { width: 22px; height: 2px; }
+  #venos-sliders .ven-vertical input::-moz-range-thumb { width: 22px; height: 2px; }
+  #venos-sliders .ven-tiles {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px;
+  }
+  #venos-sliders .ven-tile {
+    background: var(--ven-surface); display: flex; align-items: center; gap: 7px;
+    border-radius: 14px; min-height: 43px; padding: 0 10px; color: var(--ven-muted); font-size: 12px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #venos-sliders .ven-minimal input::-webkit-slider-thumb { transition: none; }
+    #venos-sliders .ven-minimal input::-moz-range-thumb { transition: none; }
+  }
+</style>
+<div id="venos-sliders" class="viz-carousel viz-dotted-background"
+  aria-label="Desain slider Pusat kontrol VenOS" data-previous-label="Desain sebelumnya" data-next-label="Desain berikutnya">
+  <section class="ven-stage" data-variant="Kapsul penuh" aria-label="Slider kapsul penuh">
+    <div class="ven-slide">
+      <span class="ven-handle" aria-hidden="true"></span>
+      <h2>Pusat kontrol VenOS</h2>
+      <div class="ven-controls">
+        <div class="ven-setting">
+          <div class="ven-row"><label for="ven-a-volume"><i data-lucide="volume-2" aria-hidden="true"></i>Volume media</label><output for="ven-a-volume">42%</output></div>
+          <div class="ven-range" style="--value:42%"><span class="ven-fill"></span><input id="ven-a-volume" type="range" min="0" max="100" value="42"></div>
+        </div>
+        <div class="ven-setting">
+          <div class="ven-row"><label for="ven-a-brightness"><i data-lucide="sun" aria-hidden="true"></i>Kecerahan</label><button class="ven-auto cursor-interaction" type="button" aria-pressed="false">Otomatis</button><output for="ven-a-brightness">68%</output></div>
+          <div class="ven-range" style="--value:68%"><span class="ven-fill"></span><input id="ven-a-brightness" type="range" min="0" max="100" value="68"></div>
+        </div>
+      </div>
+      <div class="ven-tiles"><span class="ven-tile"><i data-lucide="wifi" aria-hidden="true"></i>Internet</span><span class="ven-tile"><i data-lucide="bluetooth" aria-hidden="true"></i>Bluetooth</span><span class="ven-tile"><i data-lucide="flashlight" aria-hidden="true"></i>Senter</span><span class="ven-tile"><i data-lucide="nfc" aria-hidden="true"></i>NFC</span></div>
+    </div>
+  </section>
+  <section class="ven-stage" data-variant="Garis tipis" aria-label="Slider garis tipis dengan thumb bulat" hidden>
+    <div class="ven-slide ven-minimal">
+      <span class="ven-handle" aria-hidden="true"></span>
+      <h2>Pusat kontrol VenOS</h2>
+      <div class="ven-controls">
+        <div class="ven-setting">
+          <div class="ven-row"><label for="ven-b-volume"><i data-lucide="volume-2" aria-hidden="true"></i>Volume media</label><output for="ven-b-volume">42%</output></div>
+          <div class="ven-range" style="--value:42%"><span class="ven-fill"></span><input id="ven-b-volume" type="range" min="0" max="100" value="42"></div>
+        </div>
+        <div class="ven-setting">
+          <div class="ven-row"><label for="ven-b-brightness"><i data-lucide="sun" aria-hidden="true"></i>Kecerahan</label><button class="ven-auto cursor-interaction" type="button" aria-pressed="false">Otomatis</button><output for="ven-b-brightness">68%</output></div>
+          <div class="ven-range" style="--value:68%"><span class="ven-fill"></span><input id="ven-b-brightness" type="range" min="0" max="100" value="68"></div>
+        </div>
+      </div>
+      <div class="ven-tiles"><span class="ven-tile"><i data-lucide="wifi" aria-hidden="true"></i>Internet</span><span class="ven-tile"><i data-lucide="bluetooth" aria-hidden="true"></i>Bluetooth</span><span class="ven-tile"><i data-lucide="flashlight" aria-hidden="true"></i>Senter</span><span class="ven-tile"><i data-lucide="nfc" aria-hidden="true"></i>NFC</span></div>
+    </div>
+  </section>
+  <section class="ven-stage" data-variant="Vertikal" aria-label="Slider vertikal berdampingan" hidden>
+    <div class="ven-slide ven-vertical">
+      <span class="ven-handle" aria-hidden="true"></span>
+      <h2>Pusat kontrol VenOS</h2>
+      <div class="ven-controls">
+        <div class="ven-setting ven-channel">
+          <output for="ven-c-brightness">68%</output>
+          <div class="ven-range" style="--value:68%"><span class="ven-fill"></span><input id="ven-c-brightness" type="range" min="0" max="100" value="68" aria-orientation="vertical"></div>
+          <label for="ven-c-brightness">Kecerahan</label>
+          <button class="ven-auto cursor-interaction" type="button" aria-pressed="false">Otomatis</button>
+        </div>
+        <div class="ven-setting ven-channel">
+          <output for="ven-c-volume">42%</output>
+          <div class="ven-range" style="--value:42%"><span class="ven-fill"></span><input id="ven-c-volume" type="range" min="0" max="100" value="42" aria-orientation="vertical"></div>
+          <label for="ven-c-volume">Volume media</label>
+        </div>
+      </div>
+      <div class="ven-tiles"><span class="ven-tile"><i data-lucide="wifi" aria-hidden="true"></i>Internet</span><span class="ven-tile"><i data-lucide="bluetooth" aria-hidden="true"></i>Bluetooth</span><span class="ven-tile"><i data-lucide="flashlight" aria-hidden="true"></i>Senter</span><span class="ven-tile"><i data-lucide="nfc" aria-hidden="true"></i>NFC</span></div>
+    </div>
+  </section>
+</div>
+<script>
+  (() => {
+    const root = document.getElementById("venos-sliders");
+    for (const setting of root.querySelectorAll(".ven-setting")) {
+      const range = setting.querySelector("input");
+      const track = setting.querySelector(".ven-range");
+      const output = setting.querySelector("output");
+      const auto = setting.querySelector(".ven-auto");
+      range.addEventListener("input", () => {
+        const percent = range.value + "%";
+        track.style.setProperty("--value", percent);
+        output.value = percent;
+      });
+      auto?.addEventListener("click", () => {
+        const automatic = auto.getAttribute("aria-pressed") !== "true";
+        auto.setAttribute("aria-pressed", String(automatic));
+        range.disabled = automatic;
+      });
+    }
+  })();
+</script>

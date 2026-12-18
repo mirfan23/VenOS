@@ -1,0 +1,186 @@
+<div id="venos-music-stage" class="viz-dotted-background">
+  <main class="vm-screen" aria-label="Konsep pemutar layar penuh VenOS">
+    <section class="vm-page vm-library" aria-label="Tab Musik VenOS">
+      <div class="vm-brand"><strong>Ven<span>OS</span></strong><span>Entertainment Mode</span></div>
+      <h2>Musik</h2>
+      <button type="button" class="vm-cover cursor-interaction" data-expand aria-haspopup="dialog">
+        <span class="vm-art vm-art-cover" aria-hidden="true"></span>
+        <span class="vm-expand-icon"><i data-lucide="maximize-2" aria-hidden="true"></i></span>
+        <span class="vm-cover-title"><small>YouTube Music</small><strong data-cover-title>Midnight Drive</strong><span>Buka pemutar layar penuh</span></span>
+      </button>
+    </section>
+
+    <section class="vm-page vm-stage" role="dialog" aria-modal="true" aria-label="Pemutar layar penuh" aria-hidden="true" inert>
+      <header class="vm-stage-bar">
+        <button type="button" class="vm-round cursor-interaction" data-close aria-label="Kembali ke Musik"><i data-lucide="arrow-left" aria-hidden="true"></i></button>
+        <span>YouTube Music</span>
+      </header>
+      <div class="vm-player">
+        <div class="vm-albums" aria-hidden="true">
+          <div class="vm-art vm-active" data-art="0"></div>
+          <div class="vm-art vm-gold" data-art="1"></div>
+          <div class="vm-art vm-blue" data-art="2"></div>
+        </div>
+        <div class="vm-now">
+          <div aria-live="polite"><h2 data-title>Midnight Drive</h2><p data-artist>Night Transit</p></div>
+          <input type="range" min="0" max="222" value="83" aria-label="Posisi lagu">
+          <div class="vm-time" aria-hidden="true"><span data-elapsed>1:23</span><span data-length>3:42</span></div>
+          <div class="vm-controls">
+            <button type="button" class="vm-round cursor-interaction" data-step="-1" aria-label="Lagu sebelumnya"><i data-lucide="skip-back" aria-hidden="true"></i></button>
+            <button type="button" class="vm-round vm-play cursor-interaction" data-toggle aria-label="Jeda"><span class="vm-pause-icon"><i data-lucide="pause" aria-hidden="true"></i></span><span class="vm-play-icon"><i data-lucide="play" aria-hidden="true"></i></span></button>
+            <button type="button" class="vm-round cursor-interaction" data-step="1" aria-label="Lagu berikutnya"><i data-lucide="skip-forward" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<style>
+#venos-music-stage{display:grid;justify-items:center;padding:12px 0;font:14px/1.4 system-ui,sans-serif}
+#venos-music-stage *{box-sizing:border-box}
+#venos-music-stage .vm-screen{--surface:#1b1b31;--ink:#faf2fc;--muted:#d0c1de;--fill:#37304d;--accent:#ecd0fe;--back:#171626;position:relative;width:min(100%,610px);min-height:334px;border-radius:26px;border:1px solid #433954;overflow:hidden;isolation:isolate;background:var(--surface);color:var(--ink)}
+#venos-music-stage :is(h2,p){margin:0;color:inherit}
+#venos-music-stage button{font:inherit;color:inherit;border:0;background:transparent;min-height:44px;transition:transform .15s ease,background-color .18s}
+#venos-music-stage button:active{transform:scale(.96)}
+#venos-music-stage :is(i[data-lucide],svg){width:19px;height:19px;flex:none}
+#venos-music-stage .vm-page{position:absolute;inset:0;padding:14px 15px}
+#venos-music-stage .vm-library{background:radial-gradient(ellipse at 100% 0,#392b4a,transparent 65%),var(--surface);transition:transform .28s,opacity .23s}
+#venos-music-stage .vm-screen.vm-open .vm-library{opacity:0;transform:scale(.97) translateX(-14px)}
+#venos-music-stage .vm-brand{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+#venos-music-stage .vm-brand strong{font-size:20px;color:var(--ink);letter-spacing:-.055em}
+#venos-music-stage .vm-brand strong span{color:var(--accent)}
+#venos-music-stage .vm-library h2{font-size:25px;font-weight:600;letter-spacing:-.035em;margin:9px 0 8px}
+#venos-music-stage .vm-cover{display:flex;align-items:flex-end;position:relative;width:100%;height:220px;border-radius:17px;text-align:left;overflow:hidden}
+#venos-music-stage .vm-art{--sky1:#4d397a;--sky2:#bb7eac;--sun:#ffd4b5;--ridge:#3b264f;position:absolute;inset:0;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 2% 7%,#e3d3fd65 0 1px,transparent 2px),linear-gradient(160deg,var(--sky1),var(--sky2) 76%)}
+#venos-music-stage .vm-art::before{content:"";position:absolute;left:57%;top:16%;width:clamp(52px,11vw,102px);aspect-ratio:1;border-radius:50%;background:var(--sun);box-shadow:0 0 34px var(--sun)}
+#venos-music-stage .vm-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--ridge),#1a172a);clip-path:polygon(0 66%,15% 54%,22% 63%,35% 48%,44% 70%,55% 63%,68% 81%,81% 59%,87% 66%,100% 52%,100% 100%,0 100%)}
+#venos-music-stage .vm-gold{--sky1:#72405f;--sky2:#de9372;--sun:#ffeeaa;--ridge:#674451}
+#venos-music-stage .vm-blue{--sky1:#293963;--sky2:#7f9ed0;--sun:#d0eefb;--ridge:#31456a}
+#venos-music-stage .vm-expand-icon{position:absolute;right:10px;top:10px;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#271f39c9;color:var(--ink);z-index:1}
+#venos-music-stage .vm-cover-title{position:relative;display:grid;gap:2px;z-index:1;padding:15px 12px;width:100%;background:linear-gradient(90deg,#161326d9,transparent)}
+#venos-music-stage .vm-cover-title :is(small,span){font-size:12px;color:#ebd9f2}
+#venos-music-stage .vm-cover-title strong{font-size:23px;line-height:1.14;font-weight:600;letter-spacing:-.045em}
+#venos-music-stage .vm-stage{background:radial-gradient(ellipse at 14% 85%,#3e2a54,transparent 67%),var(--back);visibility:hidden;opacity:0;transform:translateX(18px) scale(.985);transition:transform .28s,opacity .23s,visibility 0s .28s}
+#venos-music-stage .vm-screen.vm-open .vm-stage{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+#venos-music-stage .vm-stage-bar{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+#venos-music-stage .vm-round{display:grid;place-items:center;width:44px;min-width:44px;border-radius:100px;background:var(--fill);color:var(--ink)}
+#venos-music-stage .vm-player{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:clamp(12px,4vw,26px);margin-top:14px}
+#venos-music-stage .vm-albums{height:232px;position:relative;border-radius:17px;overflow:hidden;isolation:isolate;touch-action:pan-y;background:#28233d}
+#venos-music-stage .vm-albums .vm-art{opacity:0;visibility:hidden;transform:translateX(var(--exit,-18px));transition:opacity .22s,transform .24s,visibility 0s .24s}
+#venos-music-stage .vm-albums .vm-art.vm-incoming{transform:translateX(var(--entry,18px))}
+#venos-music-stage .vm-albums .vm-art.vm-active{z-index:1;opacity:1;visibility:visible;transform:translateX(var(--drag,0px));transition-delay:0s}
+#venos-music-stage .vm-albums.vm-dragging .vm-art.vm-active{transition:none}
+#venos-music-stage .vm-now{min-width:0}
+#venos-music-stage .vm-now h2{font-size:clamp(18px,4.9vw,32px);font-weight:600;line-height:1.08;letter-spacing:-.05em}
+#venos-music-stage .vm-now p{font-size:12px;color:var(--muted);margin-top:4px}
+#venos-music-stage input[type=range]{width:100%;margin:13px 0 0;display:block;accent-color:var(--accent)}
+#venos-music-stage .vm-time{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#venos-music-stage .vm-controls{display:flex;justify-content:center;gap:3px;margin-top:10px}
+#venos-music-stage .vm-controls .vm-round{background:transparent}
+#venos-music-stage .vm-controls .vm-play{background:var(--accent);color:#2a1d40}
+#venos-music-stage .vm-play-icon,#venos-music-stage .vm-screen.vm-paused .vm-pause-icon{display:none}
+#venos-music-stage .vm-pause-icon,#venos-music-stage .vm-screen.vm-paused .vm-play-icon{display:grid}
+@media(max-width:385px){#venos-music-stage .vm-page{padding:13px 11px}#venos-music-stage .vm-player{grid-template-columns:minmax(0,.9fr) minmax(132px,1fr);gap:9px}#venos-music-stage .vm-controls{gap:0}}
+@media(prefers-reduced-motion:reduce){#venos-music-stage *{transition:none!important}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('venos-music-stage');
+  const screen = root.querySelector('.vm-screen');
+  const library = root.querySelector('.vm-library');
+  const stage = root.querySelector('.vm-stage');
+  const expand = root.querySelector('[data-expand]');
+  const close = root.querySelector('[data-close]');
+  const albums = root.querySelector('.vm-albums');
+  const arts = Array.from(root.querySelectorAll('[data-art]'));
+  const cover = root.querySelector('.vm-art-cover');
+  const seek = root.querySelector('input');
+  const toggle = root.querySelector('[data-toggle]');
+  const tracks = [
+    {title:'Midnight Drive', artist:'Night Transit', length:222, art:''},
+    {title:'Afterglow', artist:'Night Transit', length:197, art:'vm-gold'},
+    {title:'Blue Hour', artist:'Common Skies', length:246, art:'vm-blue'},
+  ];
+  let index = 0;
+  let seconds = 83;
+  let playing = true;
+  let gesture = null;
+
+  function formatTime(value) {
+    return Math.floor(value / 60) + ':' + String(value % 60).padStart(2, '0');
+  }
+  function renderTime() {
+    seek.value = seconds;
+    root.querySelector('[data-elapsed]').textContent = formatTime(seconds);
+  }
+  function renderTrack() {
+    const track = tracks[index];
+    root.querySelector('[data-title]').textContent = track.title;
+    root.querySelector('[data-cover-title]').textContent = track.title;
+    root.querySelector('[data-artist]').textContent = track.artist;
+    root.querySelector('[data-length]').textContent = formatTime(track.length);
+    cover.className = ['vm-art', 'vm-art-cover', track.art].filter(Boolean).join(' ');
+    seek.max = track.length;
+    renderTime();
+  }
+  function step(direction) {
+    const next = (index + direction + tracks.length) % tracks.length;
+    albums.style.setProperty('--exit', direction === 1 ? '-18px' : '18px');
+    albums.style.setProperty('--entry', direction === 1 ? '18px' : '-18px');
+    arts[next].classList.add('vm-incoming');
+    arts[next].getBoundingClientRect();
+    arts[index].classList.remove('vm-active', 'vm-incoming');
+    arts[next].classList.add('vm-active');
+    index = next;
+    seconds = 0;
+    renderTrack();
+  }
+  function showStage(visible) {
+    stage.setAttribute('aria-hidden', String(!visible));
+    library.setAttribute('aria-hidden', String(visible));
+    stage.inert = !visible;
+    library.inert = visible;
+    screen.classList.toggle('vm-open', visible);
+    (visible ? close : expand).focus();
+  }
+
+  expand.addEventListener('click', () => showStage(true));
+  close.addEventListener('click', () => showStage(false));
+  stage.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.stopPropagation(); showStage(false); }
+  });
+  root.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => step(Number(button.dataset.step))));
+  toggle.addEventListener('click', () => {
+    playing = !playing;
+    toggle.setAttribute('aria-label', playing ? 'Jeda' : 'Putar');
+    screen.classList.toggle('vm-paused', !playing);
+  });
+  seek.addEventListener('input', () => { seconds = Number(seek.value); renderTime(); });
+  albums.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    gesture = {id:event.pointerId, x:event.clientX};
+    albums.setPointerCapture(event.pointerId);
+    albums.classList.add('vm-dragging');
+  });
+  albums.addEventListener('pointermove', event => {
+    if (gesture?.id !== event.pointerId) return;
+    albums.style.setProperty('--drag', Math.max(-65, Math.min(65, event.clientX - gesture.x)) + 'px');
+  });
+  function finishGesture(event, commit) {
+    if (gesture?.id !== event.pointerId) return;
+    const distance = event.clientX - gesture.x;
+    gesture = null;
+    albums.classList.remove('vm-dragging');
+    albums.style.removeProperty('--drag');
+    if (commit && Math.abs(distance) >= 42) step(distance < 0 ? 1 : -1);
+  }
+  albums.addEventListener('pointerup', event => finishGesture(event, true));
+  albums.addEventListener('pointercancel', event => finishGesture(event, false));
+  albums.addEventListener('lostpointercapture', event => finishGesture(event, false));
+  setInterval(() => {
+    if (!playing || !root.isConnected) return;
+    if (seconds >= tracks[index].length) step(1);
+    else { seconds += 1; renderTime(); }
+  }, 1000);
+})();
+</script>

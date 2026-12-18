@@ -1,0 +1,4 @@
+<resources>
+    <string name="banking_pause_failed">Aksesibilitas VenOS belum dapat dijeda. Matikan melalui Pengaturan sebelum membuka aplikasi bank.</string>
+    <string name="banking_resume_failed">Aksesibilitas VenOS belum dapat dipulihkan. Aktifkan melalui Kontrol Cepat.</string>
+</resources>

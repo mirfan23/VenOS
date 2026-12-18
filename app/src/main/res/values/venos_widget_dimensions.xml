@@ -1,0 +1,9 @@
+<resources>
+    <dimen name="venos_summary_padding">10dp</dimen>
+    <dimen name="venos_summary_weather_height">44dp</dimen>
+    <dimen name="venos_summary_section_gap">6dp</dimen>
+    <dimen name="venos_summary_media_top">6dp</dimen>
+    <dimen name="venos_summary_media_controls_height">34dp</dimen>
+    <dimen name="venos_summary_stats_height">54dp</dimen>
+    <dimen name="venos_quick_controls_height">56dp</dimen>
+</resources>

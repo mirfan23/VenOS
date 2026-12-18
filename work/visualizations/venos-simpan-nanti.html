@@ -1,0 +1,128 @@
+<div id="venos-save-later" class="viz-dotted-background">
+  <main class="vl-phone" aria-label="Konsep Simpan Nanti di VenOS">
+    <header class="vl-brand"><strong>Ven<span>OS</span></strong><span>Entertainment Mode</span></header>
+    <div class="vl-heading"><div><h2>Simpan Nanti</h2><p data-count>2 tautan tersimpan</p></div><span class="vl-heading-icon"><i data-lucide="bookmark" aria-hidden="true"></i></span></div>
+    <ul class="vl-list" aria-label="Tautan tersimpan">
+      <li class="vl-new" data-item="natlan" hidden>
+        <button type="button" class="vl-item cursor-interaction" data-open="natlan"><span class="vl-art vl-natlan" aria-hidden="true"><i data-lucide="play" aria-hidden="true"></i></span><span><small>YouTube</small><strong>Jelajah Natlan</strong></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
+      </li>
+      <li data-item="toram">
+        <button type="button" class="vl-item cursor-interaction" data-open="toram"><span class="vl-art vl-toram" aria-hidden="true"><i data-lucide="map" aria-hidden="true"></i></span><span><small>Guide web</small><strong>Rute farm spina Toram</strong></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
+      </li>
+      <li data-item="genshin">
+        <button type="button" class="vl-item cursor-interaction" data-open="genshin"><span class="vl-art vl-hiisi" aria-hidden="true"><i data-lucide="play" aria-hidden="true"></i></span><span><small>YouTube</small><strong>Eksplorasi Hiisi Island</strong></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
+      </li>
+    </ul>
+    <p class="vl-status" role="status"></p>
+
+    <div class="vl-overlay" data-overlay aria-hidden="true" inert>
+      <section class="vl-sheet" role="dialog" aria-modal="true" aria-labelledby="vl-sheet-title">
+        <div class="vl-handle" aria-hidden="true"></div>
+        <header class="vl-sheet-header"><h3 id="vl-sheet-title" data-title>Simpan ke VenOS</h3><button type="button" class="vl-close cursor-interaction" data-close aria-label="Tutup"><i data-lucide="x" aria-hidden="true"></i></button></header>
+        <div class="vl-link-preview"><span class="vl-art vl-natlan" data-thumb aria-hidden="true"><i data-lucide="link-2" aria-hidden="true"></i></span><span><small data-source>YouTube</small><strong data-name>Jelajah Natlan</strong></span></div>
+        <button type="button" class="vl-primary cursor-interaction" data-action>Simpan tautan</button>
+      </section>
+    </div>
+  </main>
+  <button type="button" class="vl-demo cursor-interaction" data-share><i data-lucide="share-2" aria-hidden="true"></i><span data-share-label>Simulasikan Bagikan dari YouTube</span></button>
+</div>
+<style>
+#venos-save-later{color-scheme:light dark;display:grid;justify-items:center;gap:10px;padding:12px 0;font:14px/1.4 system-ui,sans-serif}
+#venos-save-later .vl-phone{--surface:light-dark(#f4edf0,#221a24);--panel:light-dark(#fff8f9,#302531);--border:light-dark(#e1cdd7,#4a3949);--ink:light-dark(#2c2332,#fff2f7);--muted:light-dark(#685665,#d1bacb);--accent:light-dark(#8a3d58,#ffbdd0);--fill:light-dark(#f6dcea,#503043);--button-ink:light-dark(#fff,#3a1428);position:relative;width:min(100%,376px);padding:15px;border-radius:24px;border:1px solid var(--border);background:radial-gradient(ellipse at top right,var(--fill),transparent 60%),var(--surface);color:var(--ink);overflow:hidden;box-sizing:border-box}
+#venos-save-later *{box-sizing:border-box}
+#venos-save-later :is(h2,h3,p,ul){margin:0;color:inherit}
+#venos-save-later [hidden]{display:none!important}
+#venos-save-later :is(i[data-lucide],svg){width:17px;height:17px;flex:none}
+#venos-save-later button{font:inherit;color:inherit;border:0;background:transparent;min-height:44px;transition:background-color .18s,transform .15s}
+#venos-save-later button:active{transform:scale(.97)}
+#venos-save-later .vl-brand{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+#venos-save-later .vl-brand strong{color:var(--ink);font-size:18px;letter-spacing:-.055em}
+#venos-save-later .vl-brand strong span{color:var(--accent)}
+#venos-save-later :is(.vl-heading,.vl-sheet-header){display:flex;justify-content:space-between;align-items:center}
+#venos-save-later .vl-heading{margin:18px 0 12px}
+#venos-save-later .vl-heading h2{font-size:25px;line-height:1.05;letter-spacing:-.045em;font-weight:600}
+#venos-save-later .vl-heading p{font-size:12px;color:var(--muted);margin-top:4px}
+#venos-save-later .vl-heading-icon{display:grid;place-items:center;width:42px;height:42px;background:var(--fill);border-radius:13px;color:var(--accent)}
+#venos-save-later .vl-list{list-style:none;padding:0;display:grid;gap:7px}
+#venos-save-later .vl-item,#venos-save-later .vl-link-preview{display:grid;grid-template-columns:55px minmax(0,1fr) auto;align-items:center;gap:9px;padding:7px 9px 7px 7px;background:var(--panel);border-radius:13px;width:100%;text-align:left}
+#venos-save-later .vl-item > svg{color:var(--muted)}
+#venos-save-later :is(.vl-item,.vl-link-preview) small{display:block;font-size:11px;color:var(--muted)}
+#venos-save-later :is(.vl-item,.vl-link-preview) strong{display:block;font-size:13px;font-weight:600}
+#venos-save-later .vl-art{display:grid;position:relative;isolation:isolate;overflow:hidden;place-items:center;width:55px;height:52px;border-radius:9px;color:#fff5dc;background:linear-gradient(145deg,#537878,#213b49)}
+#venos-save-later .vl-art::after{position:absolute;content:"";inset:0;z-index:-1;background:#18293578;clip-path:polygon(0 72%,22% 42%,46% 65%,65% 37%,100% 67%,100% 100%,0 100%)}
+#venos-save-later .vl-hiisi{background:radial-gradient(circle at 70% 19%,#f0dcff 0 9%,transparent 10%),linear-gradient(#796baa,#344371)}
+#venos-save-later .vl-natlan{background:radial-gradient(circle at 72% 24%,#ffdb94 0 12%,transparent 13%),linear-gradient(#c26d5e,#78435a)}
+#venos-save-later .vl-new:not([hidden]){animation:vl-entry .25s ease both}
+@keyframes vl-entry{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+#venos-save-later .vl-status{min-height:17px;margin-top:8px;color:var(--muted);font-size:11px}
+#venos-save-later .vl-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;background:#20172778;visibility:hidden;opacity:0;transition:opacity .22s,visibility 0s .24s}
+#venos-save-later .vl-overlay[aria-hidden=false]{visibility:visible;opacity:1;transition-delay:0s}
+#venos-save-later .vl-sheet{width:100%;padding:12px 14px 15px;border-radius:20px 20px 0 0;background:var(--panel);transform:translateY(100%);transition:transform .24s cubic-bezier(.2,.8,.25,1)}
+#venos-save-later .vl-overlay[aria-hidden=false] .vl-sheet{transform:none}
+#venos-save-later .vl-handle{width:32px;height:4px;margin:auto;border-radius:5px;background:var(--border)}
+#venos-save-later .vl-sheet-header h3{font-size:17px;font-weight:600}
+#venos-save-later .vl-close{width:44px;display:grid;place-items:center}
+#venos-save-later .vl-link-preview{background:var(--surface)}
+#venos-save-later .vl-primary{margin-top:9px;width:100%;background:var(--accent);color:var(--button-ink);border-radius:12px;font-weight:600}
+#venos-save-later .vl-demo{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border-radius:13px;background:light-dark(#f5e6ed,#392835);color:light-dark(#652f49,#ffcee0);max-width:100%;text-align:center;font-size:13px}
+@media(prefers-reduced-motion:reduce){#venos-save-later *{animation:none!important;transition:none!important}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('venos-save-later');
+  const overlay = root.querySelector('[data-overlay]');
+  const share = root.querySelector('[data-share]');
+  const close = root.querySelector('[data-close]');
+  const action = root.querySelector('[data-action]');
+  const status = root.querySelector('.vl-status');
+  const newItem = root.querySelector('[data-item="natlan"]');
+  const items = {
+    natlan: {name: 'Jelajah Natlan', source: 'YouTube', app: 'YouTube', art: 'vl-natlan'},
+    toram: {name: 'Rute farm spina Toram', source: 'Guide web', app: 'browser', art: 'vl-toram'},
+    genshin: {name: 'Eksplorasi Hiisi Island', source: 'YouTube', app: 'YouTube', art: 'vl-hiisi'},
+  };
+  let mode = 'save';
+  let selected = 'natlan';
+  let trigger = share;
+
+  function setOverlay(visible) {
+    overlay.setAttribute('aria-hidden', String(!visible));
+    overlay.inert = !visible;
+    (visible ? close : trigger).focus();
+  }
+  function showDialog(key, purpose, sourceButton) {
+    const item = items[key];
+    selected = key;
+    mode = purpose;
+    trigger = sourceButton;
+    root.querySelector('[data-title]').textContent = purpose === 'save' ? 'Simpan ke VenOS' : 'Buka tautan';
+    root.querySelector('[data-name]').textContent = item.name;
+    root.querySelector('[data-source]').textContent = item.source;
+    root.querySelector('[data-thumb]').className = 'vl-art ' + item.art;
+    action.textContent = purpose === 'save' ? 'Simpan tautan' : 'Buka di ' + item.app;
+    setOverlay(true);
+  }
+  share.addEventListener('click', () => showDialog('natlan', newItem.hidden ? 'save' : 'open', share));
+  close.addEventListener('click', () => setOverlay(false));
+  root.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => showDialog(button.dataset.open, 'open', button)));
+  overlay.addEventListener('click', event => { if (event.target === overlay) setOverlay(false); });
+  overlay.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.stopPropagation(); setOverlay(false); }
+    if (event.key === 'Tab' && ((event.shiftKey && document.activeElement === close) || (!event.shiftKey && document.activeElement === action))) {
+      event.preventDefault();
+      (event.shiftKey ? action : close).focus();
+    }
+  });
+  action.addEventListener('click', () => {
+    if (mode === 'save') {
+      newItem.hidden = false;
+      root.querySelector('[data-count]').textContent = '3 tautan tersimpan';
+      root.querySelector('[data-share-label]').textContent = 'Lihat tautan yang baru disimpan';
+      status.textContent = 'Jelajah Natlan tersimpan';
+    } else {
+      status.textContent = 'Simulasi · membuka ' + items[selected].name + ' di ' + items[selected].app;
+    }
+    setOverlay(false);
+  });
+})();
+</script>

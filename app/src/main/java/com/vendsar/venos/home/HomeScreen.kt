@@ -1,0 +1,932 @@
+package com.vendsar.venos.home
+
+import android.content.res.Configuration
+import android.widget.TextClock
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.constrainHeight
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.vendsar.venos.NavigationService
+import com.vendsar.venos.R
+import com.vendsar.venos.appearance.AtmosphereState
+import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.WeatherEffect
+import com.vendsar.venos.controls.HomeQuickControls
+import com.vendsar.venos.drawer.trackSurfaceDrag
+import com.vendsar.venos.launcher.AppTile
+import com.vendsar.venos.launcher.LauncherApp
+import com.vendsar.venos.launcher.LauncherContextMenu
+import com.vendsar.venos.launcher.LauncherIcons
+import com.vendsar.venos.launcher.LauncherMenuAction
+import com.vendsar.venos.launcher.ShortcutDrag
+import com.vendsar.venos.launcher.dragShortcut
+import com.vendsar.venos.media.SmartTrack
+import com.vendsar.venos.media.track
+import com.vendsar.venos.weather.CurrentWeather
+import com.vendsar.venos.weather.HomeAtmosphereBackdrop
+import com.vendsar.venos.weather.HomeRainSurfaces
+import com.vendsar.venos.weather.hasRain
+import com.vendsar.venos.weather.previewLabel
+import com.vendsar.venos.widgets.HomeDeviceWidget
+
+internal fun defaultDock(apps: List<LauncherApp>): List<LauncherApp> = listOf(
+    listOf("com.google.android.dialer", "com.android.contacts", "com.android.dialer"),
+    listOf("com.google.android.apps.messaging", "com.android.mms"),
+    listOf("com.android.chrome", "com.mi.globalbrowser", "com.android.browser"),
+    listOf("com.android.camera", "com.android.camera2", "com.google.android.GoogleCamera"),
+).mapNotNull { packages ->
+    packages.firstNotNullOfOrNull { name -> apps.find { it.component.packageName == name && it.profileSerial == null } }
+}
+
+@Composable
+internal fun HomeScreen(
+    footerHeight: androidx.compose.ui.unit.Dp,
+    slots: List<LauncherApp?>,
+    folderSlots: List<HomeFolder?>,
+    appsByKey: Map<String, LauncherApp>,
+    renameFolder: (Int, String) -> Unit,
+    saveFolder: (Int, HomeFolder) -> Unit,
+    incomingWidget: HomeBlock?,
+    reorderFolder: (Int, List<String>) -> Unit,
+    moveFromFolder: (LauncherApp) -> Unit,
+    highlightedSlot: Int?,
+    isDragging: Boolean,
+    reportGridBounds: (androidx.compose.ui.geometry.Rect) -> Unit,
+    gridColumns: Int,
+    slotCount: Int,
+    placement: HomeGridPlacement,
+    atmosphere: AtmosphereState,
+    atmosphereVisible: Boolean,
+    onBackgroundLongPress: (() -> Unit)?,
+    onBackgroundTap: () -> Unit,
+    lockOnDoubleTap: Boolean,
+    weather: CurrentWeather?,
+    weatherCity: String?,
+    weatherOffline: Boolean,
+    compactHomeClock: Boolean,
+    blockOrder: List<HomeBlock>,
+    hostedWidgetAdded: Boolean,
+    editBoard: HomeEditBoard?,
+    directWidgetBoard: HomeEditBoard?,
+    widgetActions: (HomeBlock) -> List<LauncherMenuAction>,
+    pickAppWidget: (LauncherApp) -> Unit,
+    canPickAppWidget: (LauncherApp) -> Boolean,
+    moveEditItem: (HomeEditTarget, HomeEditTarget) -> Unit,
+    openClock: () -> Unit,
+    openClockMode: () -> Unit,
+    openEntertainment: () -> Unit,
+    openControlCenter: () -> Unit,
+    openCalendar: () -> Unit,
+    atmospherePreview: WeatherEffect?,
+    weatherNeedsLocation: Boolean,
+    showSummary: Boolean,
+    hostedWidget: @Composable () -> Unit,
+    showQuickControls: Boolean,
+    summaryTrack: SmartTrack?,
+    summaryMediaSession: android.media.session.MediaController?,
+    openSummaryMedia: () -> Unit,
+    refreshSummary: () -> Unit,
+    controlSummaryMedia: (Int) -> Unit,
+    openWeatherFromHome: () -> Unit,
+    icons: LauncherIcons,
+    launch: (LauncherApp) -> Unit,
+    toggleGrid: (LauncherApp) -> Unit,
+    updateDrag: (ShortcutDrag?) -> Unit,
+    finishDrag: (ShortcutDrag) -> Unit,
+) {
+    val palette = LocalLauncherPalette.current
+    var openFolderSlot by rememberSaveable { mutableStateOf<Int?>(null) }
+    var editFolderSlot by rememberSaveable { mutableStateOf<Int?>(null) }
+    val folderBounds = remember { mutableMapOf<Int, androidx.compose.ui.geometry.Rect>() }
+    var folderAnchor by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    var gridSelection by remember { mutableStateOf<LauncherApp?>(null) }
+    var widgetSelection by remember { mutableStateOf<HomeBlock?>(null) }
+    val folderDragBoard = remember { HomeEditBoard() }
+    val rainSurfaces = remember { HomeRainSurfaces() }
+    val showRainImpacts = atmosphereVisible && atmosphere.effect.hasRain &&
+        editBoard == null && !isDragging && directWidgetBoard?.drag == null && folderDragBoard.drag == null &&
+        gridSelection == null && widgetSelection == null && openFolderSlot == null && editFolderSlot == null
+    val occupied = remember { mutableMapOf<String, LayoutCoordinates>() }
+    @Composable
+    fun Modifier.occupiedBy(key: String): Modifier {
+        val registration = remember(key) { arrayOfNulls<LayoutCoordinates>(1) }
+        DisposableEffect(key) {
+            onDispose {
+                if (occupied[key] === registration[0]) occupied.remove(key)
+            }
+        }
+        return onGloballyPositioned {
+            registration[0] = it
+            occupied[key] = it
+        }
+    }
+    val openStudio = onBackgroundLongPress.takeIf {
+        !isDragging && openFolderSlot == null && editFolderSlot == null && gridSelection == null && widgetSelection == null
+    }
+    Box(
+        Modifier.fillMaxSize().testTag("venos-home")
+            .then(if (openStudio != null) Modifier.semantics {
+                onLongClick("Edit Home") { openStudio(); true }
+            } else Modifier)
+            .background(
+                Brush.verticalGradient(
+                    0f to palette.scrim.copy(alpha = .63f),
+                    .43f to Color.Transparent,
+                    .60f to Color.Transparent,
+                    1f to palette.scrim.copy(alpha = .77f),
+                ),
+            )
+            .then(
+                if (editBoard == null) Modifier
+                    .homeBackgroundGestures(occupied, lockOnDoubleTap, openStudio, onBackgroundTap)
+                else Modifier,
+            ),
+    ) {
+        HomeAtmosphereBackdrop(
+            atmosphere, atmosphereVisible && gridSelection == null,
+            Modifier.matchParentSize(),
+        )
+        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val header: @Composable () -> Unit = {
+            Row(
+                Modifier.fillMaxWidth().occupiedBy("header"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(Modifier.weight(1f).padding(top = if (landscape) 2.dp else 10.dp)) {
+                    Clock(
+                        date = true, compact = landscape || compactHomeClock,
+                        open = openCalendar.takeIf { editBoard == null },
+                    )
+                    Clock(date = false, compact = landscape || compactHomeClock, open = openClock.takeIf { editBoard == null })
+                    val summary = when {
+                        atmospherePreview != null -> stringResource(
+                            R.string.atmosphere_preview_condition, stringResource(atmospherePreview.previewLabel),
+                        )
+                        weather != null -> listOfNotNull("${weather.temperature.roundToInt()}°", weatherCity).joinToString(" · ")
+                        weatherCity != null -> "Cuaca belum tersedia · $weatherCity"
+                        weatherNeedsLocation -> "Gunakan lokasi saat ini"
+                        else -> "Cuaca belum tersedia"
+                    }
+                    val icon = when (atmosphere.effect) {
+                        WeatherEffect.Clear -> if (atmospherePreview != null || atmosphere.daylight) R.drawable.ss_sun else R.drawable.ss_cloud
+                        WeatherEffect.Rain, WeatherEffect.Storm -> R.drawable.ss_rain
+                        else -> R.drawable.ss_cloud
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color.Transparent,
+                        onClick = { if (editBoard == null) openWeatherFromHome() },
+                        modifier = Modifier.padding(top = 4.dp),
+                    ) {
+                        Row(
+                            Modifier.padding(vertical = if (landscape) 2.dp else 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Image(
+                                painterResource(icon), weather?.description,
+                                Modifier.size(22.dp),
+                                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
+                                    if (weather?.effect == WeatherEffect.Clear && weather.daylight) Color(0xFFFFD172)
+                                    else Color(0xFFDEF1FF),
+                                ),
+                            )
+                            Column {
+                                Text(summary, color = Color.White, style = MaterialTheme.typography.bodyLarge,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                weather?.let {
+                                    Text(
+                                        if (weatherOffline) "${it.source} · Data tersimpan" else it.source,
+                                        color = Color.White.copy(alpha = .82f),
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Row(
+                    Modifier.padding(top = if (landscape) 2.dp else 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (editBoard == null) {
+                        Surface(onClick = openClockMode, shape = RoundedCornerShape(18.dp), color = palette.glass) {
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painterResource(R.drawable.clock_mode),
+                                    contentDescription = stringResource(R.string.clock_mode_title),
+                                    modifier = Modifier.size(24.dp), tint = palette.accent,
+                                )
+                            }
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Surface(onClick = openEntertainment, shape = RoundedCornerShape(18.dp), color = palette.glass) {
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                Icon(painterResource(R.drawable.entertainment_badge), contentDescription = stringResource(R.string.ent_open),
+                                    modifier = Modifier.size(26.dp), tint = palette.accent)
+                            }
+                        }
+                        if (editBoard == null) {
+                            val controlTitle = stringResource(R.string.cc_title)
+                            Surface(onClick = openControlCenter, shape = RoundedCornerShape(18.dp), color = palette.glass) {
+                                Column(
+                                    Modifier.size(48.dp).semantics { contentDescription = controlTitle },
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    Icon(painterResource(R.drawable.ss_settings), contentDescription = null,
+                                        modifier = Modifier.size(21.dp), tint = palette.accent)
+                                    Text(
+                                        stringResource(R.string.cc_shortcut),
+                                        modifier = Modifier.clearAndSetSemantics {},
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+        val visibleBlocks = blockOrder.filter {
+            when (it) {
+                HomeBlock.Summary -> showSummary
+                HomeBlock.Controls -> showQuickControls
+                HomeBlock.Android -> hostedWidgetAdded
+                HomeBlock.Apps -> true
+            }
+        }
+        val widget: @Composable (HomeBlock) -> Unit = { block ->
+            val target = HomeEditTarget.Block(block)
+            val moving = directWidgetBoard?.drag?.source == target
+            Box(
+                Modifier.fillMaxWidth().occupiedBy("widget-${block.name}")
+                    .testTag("home-widget-${block.name}")
+                    .homeEditTarget(editBoard ?: directWidgetBoard, target, showIdleBorder = editBoard != null)
+                    .then(if (directWidgetBoard != null) {
+                        Modifier.homeHoldDrag(directWidgetBoard, target, block.label, moveEditItem) { widgetSelection = block }
+                    } else Modifier)
+                    .zIndex(if (moving) 1f else 0f)
+                    .padding(top = if (landscape) 4.dp else 8.dp),
+            ) {
+                Box(Modifier.fillMaxWidth().then(rainSurfaces.edge("widget-${block.name}", showRainImpacts)).graphicsLayer {
+                    val move = directWidgetBoard?.drag?.takeIf { it.source == target }
+                    if (move != null) {
+                        translationX = move.position.x - move.origin.x
+                        translationY = move.position.y - move.origin.y
+                        alpha = .82f
+                    } else {
+                        translationX = 0f
+                        translationY = 0f
+                        alpha = 1f
+                    }
+                }) {
+                    when (block) {
+                        HomeBlock.Summary -> HomeDeviceWidget(
+                            weather = weather, location = weatherCity, track = summaryTrack,
+                            session = summaryMediaSession,
+                            active = atmosphereVisible, openWeather = openWeatherFromHome, openMedia = openSummaryMedia,
+                            refresh = refreshSummary, mediaControl = controlSummaryMedia, modifier = Modifier.fillMaxWidth(),
+                        )
+                        HomeBlock.Controls -> HomeQuickControls(active = atmosphereVisible, modifier = Modifier.fillMaxWidth())
+                        HomeBlock.Android -> hostedWidget()
+                        HomeBlock.Apps -> Unit
+                    }
+                }
+                if (editBoard != null) {
+                    Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, block.label, moveEditItem))
+                }
+                LauncherContextMenu(widgetSelection == block, { widgetSelection = null }, widgetActions(block))
+            }
+        }
+        val widgetDropPreview: @Composable () -> Unit = {
+            androidx.compose.animation.AnimatedVisibility(incomingWidget != null) {
+                Text(
+                    incomingWidget?.label.orEmpty(),
+                    Modifier.fillMaxWidth().testTag("home-widget-drop-preview").padding(vertical = 5.dp)
+                        .background(palette.glass, RoundedCornerShape(14.dp))
+                        .border(2.dp, palette.accent, RoundedCornerShape(14.dp)).padding(10.dp),
+                    color = palette.accent,
+                )
+            }
+        }
+        val shortcuts: @Composable (Modifier) -> Unit = { modifier ->
+            val rows = (slotCount + gridColumns - 1) / gridColumns
+            val gridCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
+            BoxWithConstraints(
+                modifier.fillMaxWidth().homeEditTarget(
+                    (editBoard ?: directWidgetBoard).takeUnless { landscape }, HomeEditTarget.Block(HomeBlock.Apps),
+                    showIdleBorder = editBoard != null,
+                )
+                    .onGloballyPositioned {
+                        gridCoordinates[0] = it
+                        reportGridBounds(it.boundsInRoot())
+                    },
+            ) {
+                val compactGrid = landscape || maxHeight / rows < 84.dp
+                val cellWidth = maxWidth / gridColumns
+                val cellHeight = maxHeight / rows
+                val cardLimit = if (compactGrid) 96.dp else 112.dp
+                val wideSize = minOf(cardLimit, cellWidth * 2 - 8.dp, cellHeight * 2 - 20.dp).coerceAtLeast(36.dp)
+                val gridEditBoard = editBoard ?: folderDragBoard
+
+                @Composable
+                fun FolderAt(index: Int, folder: HomeFolder, spanSize: androidx.compose.ui.unit.Dp? = null) {
+                    val source = HomeEditTarget.Grid(index)
+                    val dragModifier = if (editBoard == null) {
+                        val edit = { editFolderSlot = index }
+                        Modifier.homeHoldDrag(folderDragBoard, source, folder.title, moveEditItem, edit)
+                            .semantics { onLongClick("Edit folder") { edit(); true } }
+                    } else Modifier
+                    HomeFolderTile(
+                        folder, folder.apps.mapNotNull(appsByKey::get), icons, compact = compactGrid,
+                        spanSize = spanSize,
+                        surfaceModifier = rainSurfaces.edge("folder-$index", showRainImpacts),
+                        launch = launch.takeIf { editBoard == null },
+                        modifier = dragModifier.graphicsLayer {
+                            alpha = if (folderDragBoard.drag?.source == source) .30f else 1f
+                        },
+                        reportBounds = { folderBounds[index] = it },
+                        open = {
+                            if (editBoard == null) {
+                                folderAnchor = folderBounds[index]
+                                openFolderSlot = index
+                            }
+                        },
+                    )
+                }
+                Column(Modifier.fillMaxSize()) {
+                    repeat(rows) { row ->
+                        Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            repeat(gridColumns) cell@{ column ->
+                                val index = row * gridColumns + column
+                                val app = slots.getOrNull(index)
+                                val folder = folderSlots.getOrNull(index)
+                                val reserved = index in placement.anchors || placement.coveredAnchor(index) != null
+                                if (reserved) {
+                                    Spacer(Modifier.weight(1f))
+                                    return@cell
+                                }
+                                val editTarget = HomeEditTarget.Grid(index)
+                                Box(
+                                    Modifier.weight(1f).fillMaxWidth().then(
+                                        if (app != null || folder != null) Modifier.occupiedBy("slot-$index")
+                                        else Modifier,
+                                    ).then(
+                                        if (index < slotCount) {
+                                            Modifier.fillMaxHeight()
+                                                .then(if (editBoard != null) Modifier.padding(2.dp) else Modifier)
+                                                .homeEditTarget(gridEditBoard, editTarget, showIdleBorder = editBoard != null,
+                                                    empty = app == null && folder == null)
+                                        } else Modifier,
+                                    ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    val active = index == highlightedSlot
+                                    val empty = app == null && folder == null
+                                    if (index < slotCount && isDragging && empty) {
+                                        val shape = RoundedCornerShape(15.dp)
+                                        Box(
+                                            Modifier.size(if (compactGrid) 43.dp else 54.dp)
+                                                .background(palette.scrim.copy(alpha = if (active) .67f else .48f), shape)
+                                                .border(
+                                                    if (active) 2.dp else 1.dp,
+                                                    palette.accent.copy(alpha = if (active) 1f else .64f), shape,
+                                                ),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Text("+", color = palette.accent, style = MaterialTheme.typography.titleMedium)
+                                        }
+                                    }
+                                    if (folder != null) FolderAt(index, folder.copy(expanded = false, xxl = false))
+                                    if (app != null) {
+                                        val options = { gridSelection = app }
+                                        AppTile(
+                                            app, icons,
+                                            Modifier.fillMaxWidth().then(
+                                                if (editBoard == null) Modifier
+                                                    .dragShortcut(app, updateDrag, finishDrag, options) { launch(app) }
+                                                    .semantics {
+                                                        onClick { launch(app); true }
+                                                        onLongClick("Kelola pintasan") { options(); true }
+                                                    }
+                                                else Modifier,
+                                            ),
+                                            launch = { launch(app) }, framed = true, handleClick = false, compact = compactGrid,
+                                            iconModifier = rainSurfaces.edge("app-$index", showRainImpacts),
+                                        )
+                                        LauncherContextMenu(
+                                            gridSelection == app, { gridSelection = null },
+                                            buildList {
+                                                if (canPickAppWidget(app)) add(LauncherMenuAction("Pilih widget", R.drawable.launcher_menu_widgets) { pickAppWidget(app) })
+                                                add(LauncherMenuAction("Lepas dari Home", R.drawable.launcher_menu_remove_home) { toggleGrid(app) })
+                                            },
+                                            app,
+                                        )
+                                    }
+                                    val editLabel = app?.label ?: folder?.title
+                                    if (editBoard != null && editLabel != null) {
+                                        Box(Modifier.matchParentSize().homeEditDrag(editBoard, editTarget, editLabel, moveEditItem))
+                                    }
+                                    if (isDragging && active && !empty) {
+                                        Box(Modifier.size(if (compactGrid) 50.dp else 62.dp).border(2.dp, palette.accent, RoundedCornerShape(17.dp)))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                placement.anchors.forEach { index ->
+                    val folder = folderSlots.getOrNull(index) ?: return@forEach
+                    val target = HomeEditTarget.Grid(index)
+                    Box(
+                        Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
+                            .size(cellWidth * 2, cellHeight * 2)
+                            .occupiedBy("slot-$index")
+                            .homeEditTarget(gridEditBoard, target, showIdleBorder = editBoard != null)
+                            .then(if (isDragging && highlightedSlot == index) {
+                                Modifier.border(2.dp, palette.accent, RoundedCornerShape(17.dp))
+                            } else Modifier),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        FolderAt(index, folder, wideSize)
+                        if (editBoard != null) {
+                            Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, folder.title, moveEditItem))
+                        }
+                    }
+                }
+                val draggedFolder = folderDragBoard.drag?.source as? HomeEditTarget.Grid
+                if (draggedFolder != null) {
+                    val index = draggedFolder.slot
+                    val folder = folderSlots.getOrNull(index)
+                    if (folder != null) {
+                        val span = wideSize.takeIf { index in placement.anchors }
+                        val iconSize = span ?: if (compactGrid) 44.dp else 56.dp
+                        Box(
+                            Modifier.offset {
+                                val rootPosition = folderDragBoard.drag?.position ?: Offset.Zero
+                                val local = gridCoordinates[0]?.takeIf { it.isAttached }?.let {
+                                    it.localPositionOf(it.findRootCoordinates(), rootPosition)
+                                } ?: Offset.Zero
+                                IntOffset((local.x - 64.dp.toPx()).roundToInt(), (local.y - iconSize.toPx() / 2).roundToInt())
+                            }.width(128.dp).clearAndSetSemantics { hideFromAccessibility() },
+                            contentAlignment = Alignment.TopCenter,
+                        ) {
+                            val preview = if (span == null) folder.copy(expanded = false, xxl = false) else folder
+                            HomeFolderTile(preview, folder.apps.mapNotNull(appsByKey::get), icons, compact = compactGrid,
+                                spanSize = span, launch = null, open = {})
+                        }
+                    }
+                }
+            }
+        }
+        val contentModifier = Modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+            .padding(horizontal = 22.dp, vertical = 8.dp)
+        if (landscape) {
+            Row(contentModifier, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(Modifier.weight(.9f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                    header()
+                    widgetDropPreview()
+                    visibleBlocks.filterNot { it == HomeBlock.Apps }.forEach { block ->
+                        androidx.compose.runtime.key(block) { widget(block) }
+                    }
+                }
+                Column(Modifier.weight(1.1f).fillMaxHeight()) {
+                    shortcuts(Modifier.weight(1f))
+                    Spacer(Modifier.height(footerHeight))
+                }
+            }
+        } else {
+            Column(contentModifier, verticalArrangement = Arrangement.SpaceBetween) {
+                header()
+                widgetDropPreview()
+                visibleBlocks.forEach { block ->
+                    androidx.compose.runtime.key(block) {
+                        if (block == HomeBlock.Apps) shortcuts(Modifier.weight(1f))
+                        else widget(block)
+                    }
+                }
+                Spacer(Modifier.height(footerHeight))
+            }
+        }
+        rainSurfaces.Overlay(showRainImpacts, Modifier.matchParentSize())
+    }
+
+    editFolderSlot?.let { slot ->
+        folderSlots.getOrNull(slot)?.let { folder ->
+            EditHomeFolder(folder, folder.apps.mapNotNull(appsByKey::get), icons,
+                close = { editFolderSlot = null }, save = { saveFolder(slot, it) })
+        }
+    }
+    openFolderSlot?.let { slot ->
+        folderSlots.getOrNull(slot)?.let { folder ->
+            HomeFolderDialog(
+                folder, folder.apps.mapNotNull(appsByKey::get), icons,
+                close = { openFolderSlot = null },
+                launch = launch,
+                rename = { renameFolder(slot, it) },
+                anchor = folderAnchor,
+                moveOut = moveFromFolder,
+                reorder = { ordered -> reorderFolder(slot, ordered) },
+            )
+        }
+    }
+
+}
+
+@Composable
+internal fun HomeFooter(
+    autoHideDock: Boolean,
+    dockRevealed: Boolean,
+    onDockReveal: (Boolean) -> Unit,
+    dockGestureEnabled: Boolean,
+    dock: List<LauncherApp>,
+    pageIndex: Int,
+    pageCount: Int,
+    icons: LauncherIcons,
+    editBoard: HomeEditBoard?,
+    widgetBoard: HomeEditBoard,
+    rainVisible: Boolean,
+    launch: (LauncherApp) -> Unit,
+    unpin: (LauncherApp) -> Unit,
+    pickAppWidget: (LauncherApp) -> Unit,
+    canPickAppWidget: (LauncherApp) -> Boolean,
+    reorderDock: (Int, Int) -> Unit,
+    reportHeight: (Int) -> Unit,
+) {
+    val palette = LocalLauncherPalette.current
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    var selected by remember { mutableStateOf<LauncherApp?>(null) }
+    val dockVisible = !autoHideDock || dockRevealed
+    val currentDockVisible by rememberUpdatedState(dockVisible)
+    val revealDock by rememberUpdatedState(onDockReveal)
+    var dockHeight by remember { mutableIntStateOf(0) }
+    var dockDrag by remember { mutableStateOf<Float?>(null) }
+    val dockProgress = animateFloatAsState(
+        dockDrag ?: if (dockVisible) 1f else 0f,
+        animationSpec = if (dockDrag == null) tween(230, easing = FastOutSlowInEasing) else snap(),
+        label = "Posisi Dock",
+    )
+    val revealThreshold = with(LocalDensity.current) { 24.dp.toPx() }
+    LaunchedEffect(dockVisible) {
+        if (!dockVisible) selected = null
+    }
+    val rainSurfaces = remember { HomeRainSurfaces() }
+    val showRainImpacts = rainVisible && dockVisible && editBoard == null && widgetBoard.drag == null && selected == null
+    val moveDock: (HomeEditTarget, HomeEditTarget) -> Unit = { source, target ->
+        if (source is HomeEditTarget.Dock) {
+            when (target) {
+                is HomeEditTarget.Dock -> reorderDock(source.slot, target.slot)
+                HomeEditTarget.Remove -> dock.getOrNull(source.slot)?.let(unpin)
+                else -> Unit
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+        .padding(horizontal = 22.dp, vertical = 8.dp)) {
+        val footer: @Composable (Modifier) -> Unit = { modifier ->
+            Column(modifier.onSizeChanged { reportHeight(it.height) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                if (pageCount > 1) {
+                    Row(
+                        Modifier.fillMaxWidth().height(24.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val movingWidget = widgetBoard.drag?.source is HomeEditTarget.Block
+                        if (movingWidget && pageIndex > 0) {
+                            Text("‹ Halaman $pageIndex", Modifier.homeEditTarget(widgetBoard, HomeEditTarget.Page(pageIndex - 1))
+                                .padding(horizontal = 8.dp, vertical = 3.dp), color = palette.accent,
+                                style = MaterialTheme.typography.labelSmall)
+                        }
+                        Row(
+                            Modifier.padding(horizontal = 8.dp)
+                                .semantics { contentDescription = "Halaman ${pageIndex + 1} dari $pageCount" },
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            repeat(pageCount) { index ->
+                                val color by animateColorAsState(
+                                    if (index == pageIndex) palette.accent else Color.White.copy(alpha = .40f),
+                                    label = "Titik halaman",
+                                )
+                                Box(Modifier.size(6.dp).background(color, RoundedCornerShape(50)))
+                            }
+                        }
+                        if (movingWidget && pageIndex < pageCount - 1) {
+                            Text("Halaman ${pageIndex + 2} ›", Modifier.homeEditTarget(widgetBoard, HomeEditTarget.Page(pageIndex + 1))
+                                .padding(horizontal = 8.dp, vertical = 3.dp), color = palette.accent,
+                                style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                if (dock.isNotEmpty()) {
+                    Box(
+                        Modifier.widthIn(max = 420.dp).fillMaxWidth().clipToBounds().then(
+                            if (dockGestureEnabled) Modifier.pointerInput(revealThreshold) {
+                                var startProgress = 0f
+                                var gestureStarted = false
+                                trackSurfaceDrag(
+                                    verticalOnly = true,
+                                    onMove = { distance ->
+                                        if (!gestureStarted) {
+                                            startProgress = dockProgress.value
+                                            gestureStarted = true
+                                        }
+                                        dockDrag = (startProgress - distance.y / dockHeight.coerceAtLeast(1))
+                                            .coerceIn(0f, 1f)
+                                    },
+                                    onRelease = { distance, _ ->
+                                        val travel = if (currentDockVisible) distance.y else -distance.y
+                                        if (travel >= revealThreshold) revealDock(!currentDockVisible)
+                                        gestureStarted = false
+                                        dockDrag = null
+                                    },
+                                    onCancel = {
+                                        gestureStarted = false
+                                        dockDrag = null
+                                    },
+                                )
+                            } else Modifier,
+                        ),
+                    ) {
+                        if (autoHideDock) {
+                            Box(
+                                Modifier.align(Alignment.Center).size(width = 70.dp, height = 44.dp)
+                                    .graphicsLayer { alpha = 1f - dockProgress.value }
+                                    .then(if (!dockRevealed && dockGestureEnabled) {
+                                        Modifier.clickable(role = Role.Button) { revealDock(true) }
+                                            .semantics { contentDescription = "Tampilkan Dock" }
+                                    } else Modifier),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Box(Modifier.size(30.dp, 4.dp).background(palette.accent, RoundedCornerShape(50)))
+                            }
+                        }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().layout { measurable, constraints ->
+                                val placeable = measurable.measure(constraints)
+                                val progress = dockProgress.value
+                                val collapsedHeight = if (autoHideDock) 44.dp.roundToPx() else placeable.height
+                                val height = constraints.constrainHeight(
+                                    (collapsedHeight + (placeable.height - collapsedHeight) * progress).roundToInt(),
+                                )
+                                layout(placeable.width, height) {
+                                    val offset = ((placeable.height + 8.dp.toPx()) * (1f - progress)).roundToInt()
+                                    placeable.placeRelative(0, height - placeable.height + offset)
+                                }
+                            }.onSizeChanged { dockHeight = it.height }
+                                .then(if (dockVisible) Modifier.testTag("home-dock")
+                                    else Modifier.clearAndSetSemantics { hideFromAccessibility() })
+                                .then(rainSurfaces.edge("dock", showRainImpacts))
+                                .border(1.dp, Color.White.copy(alpha = .14f), RoundedCornerShape(28.dp)),
+                            shape = RoundedCornerShape(28.dp),
+                            color = palette.glass,
+                        ) {
+                            Row(
+                                Modifier.padding(vertical = if (landscape) 3.dp else 8.dp, horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                            ) {
+                                dock.forEachIndexed { index, app ->
+                                    val target = HomeEditTarget.Dock(index)
+                                    Box(Modifier.weight(1f).homeEditTarget(editBoard, target)) {
+                                        AppTile(app, icons, Modifier.fillMaxWidth(), { launch(app) }, { selected = app },
+                                            compact = landscape, handleClick = editBoard == null && dockVisible)
+                                        if (editBoard != null) {
+                                            Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, app.label, moveDock))
+                                        }
+                                        LauncherContextMenu(
+                                            selected == app, { selected = null },
+                                            buildList {
+                                                if (canPickAppWidget(app)) add(LauncherMenuAction("Pilih widget", R.drawable.launcher_menu_widgets) { pickAppWidget(app) })
+                                                add(LauncherMenuAction("Lepas dari dock") { unpin(app) })
+                                            },
+                                            app,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (landscape) {
+            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Spacer(Modifier.weight(.9f))
+                footer(Modifier.weight(1.1f))
+            }
+        } else {
+            footer(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+        }
+        rainSurfaces.Overlay(showRainImpacts, Modifier.matchParentSize())
+    }
+}
+
+@Composable
+private fun Clock(date: Boolean, compact: Boolean, open: (() -> Unit)? = null) {
+    if (date && open != null) {
+        Box {
+            ClockText(date = true, compact = compact)
+            Box(
+                Modifier.matchParentSize()
+                    .semantics { contentDescription = "Buka Kalender" }
+                    .clickable(role = Role.Button, onClick = open),
+            )
+        }
+    } else {
+        ClockText(date, compact, open)
+    }
+}
+
+@Composable
+private fun ClockText(date: Boolean, compact: Boolean, open: (() -> Unit)? = null) {
+    val color = if (date) LocalLauncherPalette.current.accent else Color.White
+    AndroidView(factory = { context ->
+        TextClock(context).apply {
+            if (date) {
+                val pattern = android.text.format.DateFormat.getBestDateTimePattern(
+                    context.resources.configuration.locales[0], "EEEEdMMM",
+                )
+                format12Hour = pattern
+                format24Hour = pattern
+                setAllCaps(true)
+            } else {
+                fun clockPattern(pattern: String): CharSequence =
+                    android.text.SpannableString(pattern).apply {
+                        setSpan(android.text.style.TypefaceSpan(android.graphics.Typeface.create(
+                            "sans-serif-medium", android.graphics.Typeface.NORMAL,
+                        )), 0, pattern.indexOf(':'), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
+                format12Hour = clockPattern("h:mm")
+                format24Hour = clockPattern("HH:mm")
+            }
+            textSize = if (date) 13f else if (compact) 44f else 68f
+            letterSpacing = if (date) .12f else -.035f
+            maxLines = 1
+            typeface = android.graphics.Typeface.create(
+                if (date) "sans-serif-medium" else "sans-serif-light",
+                android.graphics.Typeface.NORMAL,
+            )
+            setShadowLayer(5f, 0f, 2f, android.graphics.Color.BLACK)
+            includeFontPadding = false
+        }
+    }, update = {
+        it.setTextColor(color.toArgb())
+        it.textSize = if (date) 13f else if (compact) 44f else 68f
+        it.setOnClickListener(if (open == null) null else android.view.View.OnClickListener { open() })
+        it.isClickable = open != null
+    })
+}
+
+@Composable
+private fun Modifier.homeBackgroundGestures(
+    occupied: Map<String, LayoutCoordinates>,
+    lockOnDoubleTap: Boolean,
+    onLongPress: (() -> Unit)?,
+    onTap: () -> Unit,
+): Modifier {
+    val tap by rememberUpdatedState(onTap)
+    val lockEnabled by rememberUpdatedState(lockOnDoubleTap)
+    val openStudio by rememberUpdatedState(onLongPress)
+    val homeCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
+
+    return onGloballyPositioned { homeCoordinates[0] = it }.pointerInput(occupied) {
+        var previousTapTime: Long? = null
+        var previousTapPosition = Offset.Zero
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
+            val earlierTapTime = previousTapTime
+            previousTapTime = null
+            val rootPosition = homeCoordinates[0]?.takeIf { it.isAttached }?.localToRoot(down.position)
+            if (openStudio == null || down.isConsumed || rootPosition == null || occupied.values.any {
+                    it.isAttached && it.boundsInRoot().contains(rootPosition)
+                }
+            ) return@awaitEachGesture
+
+            val release = withTimeoutOrNull(700L) {
+                var up: PointerInputChange? = null
+                while (up == null) {
+                    val change = awaitPointerEvent(PointerEventPass.Final).changes.singleOrNull()
+                        ?: return@withTimeoutOrNull HomeTapResult.Cancelled
+                    if (change.id != down.id || change.isConsumed ||
+                        (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+                    ) return@withTimeoutOrNull HomeTapResult.Cancelled
+                    if (change.changedToUpIgnoreConsumed()) up = change
+                }
+                HomeTapResult.Released(up.uptimeMillis)
+            }
+            if (release == null) {
+                openStudio?.invoke()
+            } else if (release is HomeTapResult.Released) {
+                tap()
+                if (!lockEnabled) return@awaitEachGesture
+                if (earlierTapTime != null &&
+                    down.uptimeMillis - earlierTapTime in
+                        viewConfiguration.doubleTapMinTimeMillis..viewConfiguration.doubleTapTimeoutMillis &&
+                    (down.position - previousTapPosition).getDistance() <= viewConfiguration.touchSlop * 2
+                ) {
+                    NavigationService.lockScreen()
+                } else {
+                    previousTapTime = release.time
+                    previousTapPosition = down.position
+                }
+            }
+        }
+    }
+}
+
+
+private sealed interface HomeTapResult {
+    data object Cancelled : HomeTapResult
+    data class Released(val time: Long) : HomeTapResult
+}

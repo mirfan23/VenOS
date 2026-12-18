@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">VenOS</string>
+    <string name="navigation_label">VenOS · Navigasi</string>
+    <string name="navigation_description">Menjalankan aksi Kembali, Home, Aplikasi terbaru, atau Pusat kontrol melalui pintasan Android. Layanan ini tidak membaca isi layar.</string>
+    <string name="media_access_label">VenOS · Informasi media</string>
+</resources>

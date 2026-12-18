@@ -1,0 +1,201 @@
+<div id="venos-favorite-session" class="viz-dotted-background">
+  <main class="vs-phone" aria-label="Konsep Sesi Favorit VenOS">
+    <header class="vs-brand"><strong>Ven<span>OS</span></strong><span>Entertainment Mode</span></header>
+    <div class="vs-heading">
+      <div><h2>Hiburan</h2><p>Sesi favorit</p></div>
+      <div class="vs-heading-icon"><i data-lucide="layers-2" aria-hidden="true"></i></div>
+    </div>
+
+    <div class="vs-sessions" aria-label="Pilih sesi">
+      <button type="button" class="vs-choice cursor-interaction" data-session="farm" aria-pressed="true"><i data-lucide="gamepad-2" aria-hidden="true"></i> Farm Santai</button>
+      <button type="button" class="vs-choice cursor-interaction" data-session="watch" aria-pressed="false"><i data-lucide="monitor-play" aria-hidden="true"></i> Nonton Malam</button>
+    </div>
+
+    <section class="vs-stage" aria-live="polite">
+      <div class="vs-hero vs-farm vs-current" data-preview="farm">
+        <div class="vs-scenery" aria-hidden="true"></div>
+        <div class="vs-hero-copy"><span>GAME + MUSIK</span><h3>Farm Santai</h3><p>Toram Online · Playlist lo-fi</p></div>
+      </div>
+      <div class="vs-hero vs-watch" data-preview="watch" aria-hidden="true">
+        <div class="vs-scenery" aria-hidden="true"></div>
+        <div class="vs-hero-copy"><span>VIDEO</span><h3>Nonton Malam</h3><p>YouTube · Tonton Nanti</p></div>
+      </div>
+    </section>
+
+    <section class="vs-details">
+      <div class="vs-row">
+        <span class="vs-row-icon"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+        <span><small>Buka</small><strong data-app>Toram Online</strong></span>
+      </div>
+      <div class="vs-row">
+        <span class="vs-row-icon"><i data-lucide="headphones" aria-hidden="true"></i></span>
+        <span><small data-secondary-label>Siapkan pintasan</small><strong data-secondary>Playlist lo-fi</strong></span>
+      </div>
+      <button type="button" class="vs-row vs-reminder cursor-interaction" data-open aria-controls="vs-reminder-panel" aria-expanded="false">
+        <span class="vs-row-icon"><i data-lucide="bell" aria-hidden="true"></i></span>
+        <span><small>Pengingat istirahat</small><strong data-duration>30 menit</strong></span>
+        <i data-lucide="chevron-right" aria-hidden="true"></i>
+      </button>
+    </section>
+
+    <button type="button" class="vs-primary cursor-interaction" data-start><i data-lucide="play" aria-hidden="true"></i><span data-start-label>Coba sesi</span></button>
+    <div class="vs-result" role="status" hidden></div>
+
+    <div class="vs-overlay" data-overlay aria-hidden="true" inert>
+      <section class="vs-sheet" id="vs-reminder-panel" role="dialog" aria-modal="true" aria-labelledby="vs-reminder-title">
+        <div class="vs-handle"></div>
+        <div class="vs-sheet-heading"><h3 id="vs-reminder-title">Pengingat istirahat</h3><button type="button" class="vs-close cursor-interaction" data-close aria-label="Tutup"><i data-lucide="x" aria-hidden="true"></i></button></div>
+        <div class="vs-times">
+          <button type="button" class="cursor-interaction" data-minutes="0" aria-pressed="false">Mati</button>
+          <button type="button" class="cursor-interaction" data-minutes="15" aria-pressed="false">15 m</button>
+          <button type="button" class="cursor-interaction" data-minutes="30" aria-pressed="true">30 m</button>
+          <button type="button" class="cursor-interaction" data-minutes="60" aria-pressed="false">60 m</button>
+        </div>
+        <p>VenOS mengingatkan saat waktunya istirahat.</p>
+      </section>
+    </div>
+  </main>
+</div>
+<style>
+#venos-favorite-session{color-scheme:light dark;display:grid;justify-items:center;padding:12px 0;font:14px/1.4 system-ui,sans-serif}
+#venos-favorite-session *{box-sizing:border-box}
+#venos-favorite-session .vs-phone{--shell:light-dark(#eeeef9,#17182a);--text:light-dark(#242139,#f4efff);--muted:light-dark(#605b74,#bcb5d0);--panel:light-dark(#faf8ff,#222338);--line:light-dark(#d7d5e8,#3b3a52);--tile:light-dark(#eae5fc,#383052);--accent:light-dark(#593d95,#e4caff);--ink:light-dark(#fff,#2a1842);position:relative;width:min(100%,374px);border:1px solid var(--line);border-radius:27px;background:var(--shell);color:var(--text);padding:16px;overflow:hidden}
+#venos-favorite-session :is(h2,h3,p){margin:0;color:inherit}
+#venos-favorite-session h2{font-size:25px;line-height:1.12;letter-spacing:-.04em;font-weight:600}
+#venos-favorite-session h3{font-size:22px;line-height:1.1;letter-spacing:-.035em;font-weight:600}
+#venos-favorite-session button{font:inherit;color:inherit;border:0;background:transparent;min-height:44px;transition:transform 140ms ease,background-color 180ms ease}
+#venos-favorite-session button:active{transform:scale(.96)}
+#venos-favorite-session :is(svg,i[data-lucide]){width:17px;height:17px;flex:none}
+#venos-favorite-session .vs-brand{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+#venos-favorite-session .vs-brand strong{font-size:18px;letter-spacing:-.05em;color:var(--text)}
+#venos-favorite-session .vs-brand strong span{color:var(--accent)}
+#venos-favorite-session :is(.vs-heading,.vs-sheet-heading){display:flex;align-items:center;justify-content:space-between}
+#venos-favorite-session .vs-heading{margin:17px 0 12px}
+#venos-favorite-session .vs-heading p{font-size:13px;color:var(--muted);margin-top:2px}
+#venos-favorite-session :is(.vs-heading-icon,.vs-row-icon){display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:var(--tile);color:var(--accent);flex:none}
+#venos-favorite-session .vs-sessions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+#venos-favorite-session .vs-choice{display:flex;justify-content:center;align-items:center;gap:6px;background:var(--panel);border-radius:12px;font-size:12px}
+#venos-favorite-session .vs-choice[aria-pressed=true]{background:var(--tile);color:var(--accent)}
+#venos-favorite-session .vs-stage{position:relative;height:150px;isolation:isolate;border-radius:18px;overflow:hidden}
+#venos-favorite-session .vs-hero{position:absolute;inset:0;display:flex;align-items:flex-end;visibility:hidden;opacity:0;transform:translateX(var(--out,-14px));transition:transform .25s,opacity .22s,visibility 0s .25s;color:#f7f1ff;background:#253744}
+#venos-favorite-session .vs-hero.vs-entering{transform:translateX(var(--in,14px))}
+#venos-favorite-session .vs-hero.vs-current{transform:none;opacity:1;visibility:visible;z-index:1;transition-delay:0s}
+#venos-favorite-session .vs-scenery{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 76% 24%,#e4e9b1 0 8%,transparent 8.4%),linear-gradient(155deg,#597d77,#2a4f57 60%,#244049)}
+#venos-favorite-session .vs-watch .vs-scenery{background:radial-gradient(circle at 76% 23%,#f7bdaa 0 9%,transparent 9.4%),linear-gradient(155deg,#866c9a,#533c69 60%,#2a2242)}
+#venos-favorite-session .vs-scenery::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,#14242b 81%),linear-gradient(145deg,#577570,#303e53);clip-path:polygon(0 62%,16% 37%,29% 53%,39% 33%,61% 67%,69% 52%,82% 68%,100% 47%,100% 100%,0 100%)}
+#venos-favorite-session .vs-watch .vs-scenery::after{background:linear-gradient(180deg,transparent,#20192e 81%),linear-gradient(145deg,#796087,#353151)}
+#venos-favorite-session .vs-hero-copy{z-index:1;position:relative;padding:15px;background:linear-gradient(90deg,#131926d9,transparent);width:100%}
+#venos-favorite-session .vs-hero-copy span{font-size:10px;letter-spacing:.12em;font-weight:600}
+#venos-favorite-session .vs-hero-copy p{font-size:12px;margin-top:4px}
+#venos-favorite-session .vs-details{margin:9px 0;background:var(--panel);border-radius:15px;padding:4px 9px}
+#venos-favorite-session .vs-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;min-height:51px;padding:4px 1px;text-align:left;width:100%}
+#venos-favorite-session .vs-row+.vs-row{border-top:1px solid var(--line)}
+#venos-favorite-session .vs-row small{display:block;color:var(--muted);font-size:11px}
+#venos-favorite-session .vs-row strong{display:block;font-size:13px;font-weight:550}
+#venos-favorite-session .vs-row-icon{width:34px;height:34px;border-radius:9px}
+#venos-favorite-session .vs-primary{width:100%;display:flex;justify-content:center;align-items:center;gap:7px;background:var(--accent);color:var(--ink);border-radius:13px;font-weight:600}
+#venos-favorite-session .vs-result{padding:9px 1px 1px;font-size:12px;color:var(--muted)}
+#venos-favorite-session .vs-overlay{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;background:#14132275;visibility:hidden;opacity:0;transition:opacity .22s ease,visibility 0s .24s}
+#venos-favorite-session .vs-overlay[aria-hidden=false]{visibility:visible;opacity:1;transition-delay:0s}
+#venos-favorite-session .vs-sheet{width:100%;padding:13px 16px 19px;background:var(--panel);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .24s cubic-bezier(.2,.75,.27,1)}
+#venos-favorite-session .vs-overlay[aria-hidden=false] .vs-sheet{transform:none}
+#venos-favorite-session .vs-handle{width:31px;height:4px;margin:0 auto 5px;border-radius:8px;background:var(--line)}
+#venos-favorite-session .vs-sheet h3{font-size:17px}
+#venos-favorite-session .vs-close{width:44px;display:grid;place-items:center}
+#venos-favorite-session .vs-times{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#venos-favorite-session .vs-times button{background:var(--shell);border-radius:10px;font-size:12px}
+#venos-favorite-session .vs-times button[aria-pressed=true]{background:var(--tile);color:var(--accent)}
+#venos-favorite-session .vs-sheet p{font-size:12px;color:var(--muted);margin-top:8px}
+@media(prefers-reduced-motion:reduce){#venos-favorite-session *{transition:none!important}}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('venos-favorite-session');
+  const stage = root.querySelector('.vs-stage');
+  const options = Array.from(root.querySelectorAll('[data-session]'));
+  const panels = Array.from(root.querySelectorAll('[data-preview]'));
+  const open = root.querySelector('[data-open]');
+  const overlay = root.querySelector('[data-overlay]');
+  const close = root.querySelector('[data-close]');
+  const start = root.querySelector('[data-start]');
+  const startLabel = root.querySelector('[data-start-label]');
+  const result = root.querySelector('.vs-result');
+  const reminderButtons = Array.from(root.querySelectorAll('[data-minutes]'));
+  const sessions = {
+    farm: {app: 'Toram Online', label: 'Siapkan pintasan', secondary: 'Playlist lo-fi', minutes: 30},
+    watch: {app: 'YouTube', label: 'Buka daftar', secondary: 'Tonton Nanti', minutes: 60},
+  };
+  let current = 'farm';
+  let active = false;
+
+  function updateDetails() {
+    const session = sessions[current];
+    root.querySelector('[data-app]').textContent = session.app;
+    root.querySelector('[data-secondary-label]').textContent = session.label;
+    root.querySelector('[data-secondary]').textContent = session.secondary;
+    root.querySelector('[data-duration]').textContent = session.minutes ? session.minutes + ' menit' : 'Mati';
+    reminderButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.minutes) === session.minutes)));
+    startLabel.textContent = active ? 'Akhiri simulasi' : 'Coba sesi';
+    result.hidden = !active;
+    result.textContent = active
+      ? 'Simulasi aktif · ' + (session.minutes ? 'Ingatkan setelah ' + session.minutes + ' menit' : 'Pengingat mati')
+      : '';
+  }
+
+  function selectSession(key) {
+    if (key === current) return;
+    const incoming = panels.find(panel => panel.dataset.preview === key);
+    const outgoing = panels.find(panel => panel.dataset.preview === current);
+    const forward = key === 'watch';
+    stage.style.setProperty('--in', forward ? '14px' : '-14px');
+    stage.style.setProperty('--out', forward ? '-14px' : '14px');
+    incoming.classList.add('vs-entering');
+    incoming.getBoundingClientRect();
+    outgoing.classList.remove('vs-current', 'vs-entering');
+    outgoing.setAttribute('aria-hidden', 'true');
+    incoming.classList.add('vs-current');
+    incoming.removeAttribute('aria-hidden');
+    current = key;
+    active = false;
+    options.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.session === key)));
+    updateDetails();
+  }
+
+  function setOverlay(visible) {
+    open.setAttribute('aria-expanded', String(visible));
+    overlay.setAttribute('aria-hidden', String(!visible));
+    overlay.inert = !visible;
+    (visible ? close : open).focus();
+  }
+
+  options.forEach(button => button.addEventListener('click', () => selectSession(button.dataset.session)));
+  open.addEventListener('click', () => setOverlay(true));
+  close.addEventListener('click', () => setOverlay(false));
+  overlay.addEventListener('click', event => { if (event.target === overlay) setOverlay(false); });
+  overlay.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      setOverlay(false);
+    }
+    if (event.key === 'Tab') {
+      const last = reminderButtons[reminderButtons.length - 1];
+      if (event.shiftKey && document.activeElement === close) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        close.focus();
+      }
+    }
+  });
+  reminderButtons.forEach(button => button.addEventListener('click', () => {
+    sessions[current].minutes = Number(button.dataset.minutes);
+    updateDetails();
+    setOverlay(false);
+  }));
+  start.addEventListener('click', () => {
+    active = !active;
+    updateDetails();
+  });
+})();
+</script>

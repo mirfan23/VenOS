@@ -1,0 +1,17 @@
+<resources>
+    <string name="cc_title">VenOS Control Center</string>
+    <string name="cc_shortcut">Controls</string>
+    <string name="cc_volume">Media volume</string>
+    <string name="cc_brightness">Screen brightness</string>
+    <string name="cc_auto">Auto</string>
+    <string name="cc_brightness_permission">Allow brightness control</string>
+    <string name="cc_internet">Internet</string>
+    <string name="cc_cellular">Mobile data</string>
+    <string name="cc_connected">Connected</string>
+    <string name="cc_disconnected">Disconnected</string>
+    <string name="cc_flashlight">Flashlight</string>
+    <string name="cc_on">On</string>
+    <string name="cc_off">Off</string>
+    <string name="cc_unavailable">Unavailable</string>
+    <string name="cc_unavailable_action">This control can’t be changed right now.</string>
+</resources>

@@ -1,0 +1,90 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <LinearLayout
+        android:id="@+id/widget_surface"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@drawable/widget_background"
+        android:padding="@dimen/venos_summary_padding">
+        <LinearLayout android:id="@+id/widget_weather_card" android:layout_width="match_parent" android:layout_height="@dimen/venos_summary_weather_height"
+            android:gravity="center_vertical" android:background="@drawable/widget_weather_card"
+            android:paddingHorizontal="10dp">
+            <ImageView android:id="@+id/widget_weather_icon" android:layout_width="25dp" android:layout_height="25dp"
+                android:layout_marginEnd="8dp" android:src="@drawable/ss_cloud" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/widget_weather" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:maxLines="2" android:ellipsize="end" android:textColor="#F4F7FB"
+                android:textSize="13sp" android:text="@string/ui_weather_pick_location" />
+            <ImageView android:id="@+id/widget_refresh" android:layout_width="38dp" android:layout_height="match_parent"
+                android:padding="9dp" android:src="@drawable/ss_refresh" android:contentDescription="@string/ui_weather_refresh" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/widget_media_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/venos_summary_section_gap" android:orientation="vertical" android:background="@drawable/widget_card"
+            android:paddingHorizontal="10dp" android:paddingTop="@dimen/venos_summary_media_top">
+            <LinearLayout android:id="@+id/widget_media_header" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:gravity="center_vertical">
+                <ImageView android:layout_width="19dp" android:layout_height="19dp" android:layout_marginEnd="8dp"
+                    android:src="@drawable/ss_music" android:importantForAccessibility="no" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/widget_media" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="1" android:ellipsize="end" android:textColor="#F4F7FB"
+                        android:text="@string/ui_media_permission" />
+                    <TextView android:id="@+id/widget_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="1" android:ellipsize="end" android:textColor="#C4CEDC"
+                        android:textSize="11sp" android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/venos_summary_media_controls_height">
+                <ImageView android:id="@+id/widget_previous" android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:padding="7dp" android:scaleType="fitCenter" android:src="@drawable/ss_previous"
+                    android:contentDescription="@string/ui_previous" />
+                <ImageView android:id="@+id/widget_toggle" android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:padding="7dp" android:scaleType="fitCenter" android:src="@drawable/ss_play_pause"
+                    android:contentDescription="@string/ui_play" />
+                <ImageView android:id="@+id/widget_next" android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:padding="7dp" android:scaleType="fitCenter" android:src="@drawable/ss_next"
+                    android:contentDescription="@string/ui_next" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="@dimen/venos_summary_stats_height"
+            android:layout_marginTop="@dimen/venos_summary_section_gap" android:orientation="horizontal" android:baselineAligned="false">
+            <LinearLayout android:id="@+id/widget_battery_card" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:layout_marginStart="0dp"
+                android:gravity="center" android:orientation="vertical" android:background="@drawable/widget_card">
+                <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ss_battery"
+                    android:importantForAccessibility="no" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/ui_battery" android:textColor="#C4CEDC" android:textSize="10sp" />
+                <TextView android:id="@+id/widget_battery" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:singleLine="true" android:ellipsize="end" android:paddingHorizontal="3dp"
+                    android:text="—" android:textColor="#F4F7FB" android:textSize="11sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/widget_ram_card" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:layout_marginStart="5dp"
+                android:gravity="center" android:orientation="vertical" android:background="@drawable/widget_card">
+                <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ss_ram"
+                    android:importantForAccessibility="no" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="RAM" android:textColor="#C4CEDC" android:textSize="10sp" />
+                <TextView android:id="@+id/widget_ram" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:singleLine="true" android:ellipsize="end" android:paddingHorizontal="3dp"
+                    android:text="—" android:textColor="#F4F7FB" android:textSize="11sp" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/widget_storage_card" android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:layout_marginStart="5dp"
+                android:gravity="center" android:orientation="vertical" android:background="@drawable/widget_card">
+                <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/ss_storage"
+                    android:importantForAccessibility="no" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/ui_free_storage" android:textColor="#C4CEDC" android:textSize="10sp" />
+                <TextView android:id="@+id/widget_storage" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:singleLine="true" android:ellipsize="end" android:paddingHorizontal="3dp"
+                    android:text="—" android:textColor="#F4F7FB" android:textSize="11sp" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,205 @@
+package com.vendsar.venos.studio
+
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import com.vendsar.venos.R
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.dp
+import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.home.EmptyHomeSlot
+import com.vendsar.venos.home.HomeBlock
+import com.vendsar.venos.home.HomeEditBoard
+import com.vendsar.venos.home.HomeEditTarget
+import com.vendsar.venos.home.HomeFolder
+import com.vendsar.venos.home.HomePage
+import com.vendsar.venos.home.MaxHomePages
+import com.vendsar.venos.home.gridPlacement
+import com.vendsar.venos.home.homeEditTarget
+import com.vendsar.venos.home.homeSlotCount
+import com.vendsar.venos.home.isWide
+import com.vendsar.venos.home.primaryPageId
+import com.vendsar.venos.home.wideCells
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun StudioHomePages(
+    pages: List<HomePage>,
+    selected: Int,
+    columns: Int,
+    folders: Map<String, HomeFolder> = emptyMap(),
+    board: HomeEditBoard?,
+    choose: (Int) -> Unit,
+    add: () -> Unit,
+    reorder: (Int) -> Unit,
+    remove: (String) -> Unit,
+    compact: Boolean = false,
+    primaryPageId: String = pages.first().id,
+    makePrimary: (String) -> Unit = {},
+) {
+    val palette = LocalLauncherPalette.current
+    var pendingRemoval by remember { mutableStateOf<String?>(null) }
+    val removing = pages.firstOrNull { it.id == pendingRemoval }
+    removing?.let { page ->
+        AlertDialog(
+            onDismissRequest = { pendingRemoval = null },
+            title = { Text("Hapus halaman ${pages.indexOf(page) + 1}?") },
+            text = {
+                Text(if (page.slots.any { it != EmptyHomeSlot }) {
+                    "Ikon dan folder pada halaman ini akan dilepas dari Home. Widget dipindahkan ke halaman terdekat."
+                } else "Widget yang ada akan dipindahkan ke halaman terdekat.")
+            },
+            confirmButton = { TextButton(onClick = { pendingRemoval = null; remove(page.id) }) { Text("Hapus") } },
+            dismissButton = { TextButton(onClick = { pendingRemoval = null }) { Text("Batal") } },
+        )
+    }
+    val pageContent: @Composable () -> Unit = {
+        Text(stringResource(if (compact) R.string.ui_pages_compact else R.string.ui_pages_title), style = MaterialTheme.typography.titleMedium)
+        if (!compact && pages.size > 1) Text("Seret ikon, folder, atau widget ke pratinjau halaman tujuan.")
+        val previews = rememberLazyListState()
+        LaunchedEffect(selected) {
+            if (previews.layoutInfo.visibleItemsInfo.none { it.index == selected }) previews.animateScrollToItem(selected)
+        }
+        LazyRow(state = previews, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            itemsIndexed(pages, key = { _, page -> page.id }) { index, page ->
+                val target = HomeEditTarget.Page(index)
+                val arriving = board?.drag?.takeIf { it.target == target }?.source
+                val placement = page.slots.gridPlacement(columns, folders)
+                val movingWide = arriving is HomeEditTarget.Grid &&
+                    folders[pages.getOrNull(selected)?.slots?.getOrNull(arriving.slot)]?.isWide == true
+                val freeSlot = if (arriving is HomeEditTarget.Grid) placement.firstFree(movingWide) else null
+                Box(Modifier.animateItem().padding(top = 7.dp, end = 7.dp)) {
+                    Column(
+                        Modifier
+                            .homeEditTarget(board.takeIf { index != selected }, target, showIdleBorder = false)
+                            .then(if (index == selected) Modifier.border(2.dp, palette.accent, RoundedCornerShape(13.dp)) else Modifier)
+                            .clickable(role = Role.Button, onClick = { choose(index) })
+                            .padding(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Canvas(Modifier.size(width = 54.dp, height = 64.dp)) {
+                            drawRoundRect(
+                                if (index == selected) palette.glass.copy(alpha = 1f) else palette.scrim.copy(alpha = .7f),
+                                cornerRadius = CornerRadius(7.dp.toPx()),
+                            )
+                            val ink = if (index == selected) palette.accent.copy(alpha = .9f)
+                            else Color.White.copy(alpha = .35f)
+                            page.blocks.filter { it != HomeBlock.Apps }.forEachIndexed { row, _ ->
+                                drawRoundRect(ink, Offset(size.width * .15f, size.height * (.12f + row * .12f)),
+                                    Size(size.width * .70f, size.height * .07f), CornerRadius(2.dp.toPx()))
+                            }
+                            fun slotCenter(slot: Int) = Offset(
+                                size.width * (.13f + (slot % columns + .5f) * .74f / columns),
+                                size.height * (.49f + slot / columns * .085f),
+                            )
+                            page.slots.forEachIndexed { slot, key ->
+                                if (key != EmptyHomeSlot) {
+                                    val cells = if (slot in placement.anchors) wideCells(slot, columns, homeSlotCount(columns, page.slots)) else setOf(slot)
+                                    cells.forEach { drawCircle(ink, size.width * .053f, slotCenter(it)) }
+                                }
+                            }
+                            freeSlot?.let { slot ->
+                                val cells = if (movingWide) wideCells(slot, columns, homeSlotCount(columns, page.slots)) else setOf(slot)
+                                cells.forEach { drawCircle(palette.accent, size.width * .082f, slotCenter(it)) }
+                            }
+                            if (arriving is HomeEditTarget.Block) {
+                                drawRoundRect(palette.accent, Offset(size.width * .15f, size.height * .04f),
+                                    Size(size.width * .70f, size.height * .07f), CornerRadius(2.dp.toPx()))
+                            }
+                        }
+                        Text(stringResource(R.string.ui_pages_number, index + 1), style = MaterialTheme.typography.labelSmall)
+                        if (pages.size > 1) {
+                            Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
+                                androidx.compose.animation.AnimatedVisibility(page.id == primaryPageId, enter = fadeIn(), exit = fadeOut()) {
+                                    Text("Utama", color = palette.accent, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+                    if (pages.size > 1) {
+                        Box(
+                            Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-7).dp)
+                                .size(30.dp).background(palette.scrim, RoundedCornerShape(50))
+                                .clickable(role = Role.Button) { pendingRemoval = page.id }
+                                .semantics { contentDescription = "Hapus halaman ${index + 1}" },
+                            contentAlignment = Alignment.Center,
+                        ) { Text("−", color = palette.accent) }
+                    }
+                }
+            }
+            if (pages.size < MaxHomePages) item("add-page") {
+                Column(
+                    Modifier.animateItem().padding(top = 7.dp).clickable(role = Role.Button, onClick = add)
+                        .semantics { contentDescription = "Tambah halaman" }.padding(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.size(54.dp, 64.dp).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(7.dp)),
+                        contentAlignment = Alignment.Center) {
+                        Text("+", color = palette.accent, style = MaterialTheme.typography.headlineMedium)
+                    }
+                    Text(stringResource(R.string.ui_pages_add_label), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        val selectedPage = pages.getOrNull(selected)
+        if (pages.size > 1 && selectedPage != null) FlowRow {
+            TextButton(
+                onClick = { makePrimary(selectedPage.id) },
+                enabled = selectedPage.id != primaryPageId,
+            ) { Text(stringResource(R.string.ui_pages_make_primary)) }
+            if (!compact) {
+                TextButton(onClick = { reorder(-1) }, enabled = selected > 0) { Text("Ke kiri") }
+                TextButton(onClick = { reorder(1) }, enabled = selected < pages.lastIndex) { Text("Ke kanan") }
+            }
+        }
+    }
+    if (compact) {
+        Surface(
+            modifier = Modifier.padding(bottom = 8.dp),
+            color = palette.panel,
+            contentColor = Color.White,
+            shape = RoundedCornerShape(20.dp),
+        ) {
+            Column(Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp), content = { pageContent() })
+        }
+    } else {
+        StudioCard(pageContent)
+    }
+}

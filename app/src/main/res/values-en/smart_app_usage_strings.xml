@@ -1,0 +1,7 @@
+<resources>
+    <string name="smart_app_usage_today">App usage today</string>
+    <string name="smart_app_usage_loading">Loading app usage…</string>
+    <string name="smart_app_usage_unavailable">App usage is temporarily unavailable.</string>
+    <string name="smart_app_usage_permission">Allow Usage access for VenOS to see the total time spent in apps today.</string>
+    <string name="usage_open_digital_wellbeing">Open Digital Wellbeing</string>
+</resources>

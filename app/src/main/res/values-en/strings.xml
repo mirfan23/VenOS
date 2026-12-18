@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">VenOS</string>
+    <string name="navigation_label">VenOS · Navigation</string>
+    <string name="navigation_description">Runs Back, Home, Recents, or Control Center actions using Android shortcuts. This service does not read screen content.</string>
+    <string name="media_access_label">VenOS · Media information</string>
+</resources>

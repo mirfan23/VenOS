@@ -1,0 +1,15 @@
+<resources>
+    <string name="studio_backup_title">Cadangkan &amp; Pulihkan</string>
+    <string name="studio_backup_summary">Simpan atau pulihkan pengaturan launcher</string>
+    <string name="backup_scope">Simpan halaman Home, folder, Dock, tampilan panel, pilihan tema, gestur Home, dan aplikasi pilihan Entertainment. Widget Android mungkin perlu ditambahkan kembali di perangkat lain.</string>
+    <string name="backup_export">Buat cadangan</string>
+    <string name="backup_import">Pulihkan cadangan</string>
+    <string name="backup_restore_action">Pulihkan</string>
+    <string name="backup_cancel">Batal</string>
+    <string name="backup_confirm">Pulihkan konfigurasi yang disimpan? Tata letak dan pengaturan launcher yang tercakup akan diganti. VenOS akan kembali ke Home.</string>
+    <string name="backup_saved">Cadangan tersimpan</string>
+    <string name="backup_export_failed">Cadangan gagal disimpan</string>
+    <string name="backup_invalid">Cadangan VenOS tidak valid atau tidak didukung</string>
+    <string name="backup_restored">Konfigurasi dipulihkan</string>
+    <string name="backup_restore_failed">Konfigurasi gagal dipulihkan</string>
+</resources>
