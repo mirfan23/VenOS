@@ -54,9 +54,35 @@ internal enum class QuickControl(val viewId: Int, val icon: Int, val label: Int)
         }
     }.getOrNull()
 
+//    fun open(context: Context): Boolean {
+//        if (this == Bluetooth && status(context) == false && context.tryOpen(BluetoothAdapter.ACTION_REQUEST_ENABLE)) {
+//            return true
+//        }
+//        if (this == Accessibility) {
+//            return NavigationService.toggleFromQuickControl(context) || openSettings(context)
+//        }
+//        val key = debuggingKey
+//        if (key != null &&
+//            context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+//        ) {
+//            val current = status(context)
+//            if (current != null) {
+//                if (writeDebuggingState(context, key, !current)) return true
+//                return openSettings(context)
+//            }
+//            context.startActivity(Intent(context, DebuggingControlActivity::class.java).putExtra("control", name))
+//            return true
+//        }
+//        return openSettings(context)
+//    }
+
     fun open(context: Context): Boolean {
-        if (this == Bluetooth && status(context) == false && context.tryOpen(BluetoothAdapter.ACTION_REQUEST_ENABLE)) {
-            return true
+        if (this == Bluetooth) {
+            if (toggleBluetoothViaHelper(context)) return true
+            if (status(context) == false && context.tryOpen(BluetoothAdapter.ACTION_REQUEST_ENABLE)) {
+                return true
+            }
+            return openSettings(context)
         }
         if (this == Accessibility) {
             return NavigationService.toggleFromQuickControl(context) || openSettings(context)
@@ -94,10 +120,51 @@ internal enum class QuickControl(val viewId: Int, val icon: Int, val label: Int)
         return (actions + Settings.ACTION_SETTINGS).any(context::tryOpen)
     }
 
-    fun pendingIntent(context: Context): PendingIntent = PendingIntent.getActivity(
-        context, ordinal, Intent(context, QuickControlsActivity::class.java).putExtra("control", name),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
+//    fun pendingIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+//        context, ordinal, Intent(context, QuickControlsActivity::class.java).putExtra("control", name),
+//        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+//    )
+
+    fun pendingIntent(context: Context): PendingIntent {
+        if (this == Bluetooth && isBtHelperInstalled(context)) {
+            val broadcastIntent = Intent("com.vendsar.venos.bt.ACTION_TOGGLE").apply {
+                setClassName("com.vendsar.venos.bt", "com.vendsar.venos.bt.BluetoothToggleReceiver")
+                addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                ordinal,
+                broadcastIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        }
+        return PendingIntent.getActivity(
+            context,
+            ordinal,
+            Intent(context, QuickControlsActivity::class.java).putExtra("control", name),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+    }
+
+
+    fun isBtHelperInstalled(context: Context): Boolean =
+        try {
+            context.packageManager.getPackageInfo("com.vendsar.venos.bt", 0)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+
+    fun toggleBluetoothViaHelper(context: Context): Boolean {
+        if (!isBtHelperInstalled(context)) return false
+        val intent = Intent("com.vendsar.venos.bt.ACTION_TOGGLE").apply {
+            setClassName("com.vendsar.venos.bt", "com.vendsar.venos.bt.BluetoothToggleReceiver")
+            addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
+        }
+        context.sendBroadcast(intent)
+        return true
+    }
+
 }
 
 private fun Context.tryOpen(action: String): Boolean = try {

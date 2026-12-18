@@ -55,6 +55,7 @@
         <intent>
             <action android:name="android.settings.INTERNAL_STORAGE_SETTINGS" />
         </intent>
+        <package android:name="com.vendsar.venos.bt" />
     </queries>
 
     <application
@@ -94,9 +95,13 @@
         <activity android:name=".WidgetSettingsActivity" android:exported="false" />
         <activity android:name=".QuickControlsActivity" android:exported="false" />
         <activity android:name=".DebuggingControlActivity" android:exported="false" />
-        <receiver android:name=".QuickControlsWidget" android:exported="false" android:label="@string/quick_controls_widget_name">
+        <receiver android:name=".QuickControlsWidget" android:exported="true" android:label="@string/quick_controls_widget_name">
+<!--            <intent-filter>-->
+<!--                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />-->
+<!--            </intent-filter>-->
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/quick_controls_widget" />
         </receiver>
