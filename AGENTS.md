@@ -13,3 +13,7 @@ When the user asks to install or update VenOS on a phone over ADB, run `bash scr
 Start with `docs/DEVELOPMENT_STATUS.md` for current priorities, verification, and pending checks. Read the relevant linked sections when a task needs history or diagnostic details.
 
 Update `docs/DEVELOPMENT_STATUS.md` as part of every VenOS change. Keep current outcomes and pending checks concise. Record dated changes and detailed verification in `docs/CHANGELOG.md` where applicable.
+
+## MainActivity decomposition
+
+`MainActivity.kt` is being split according to `docs/MAINACTIVITY_SPLIT.md`. Every change that moves, splits, or adds code in `MainActivity` must update that document in the same change: progress table, file size, rules learned, and the log row with verification.

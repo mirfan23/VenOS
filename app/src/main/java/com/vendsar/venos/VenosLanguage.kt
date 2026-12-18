@@ -12,6 +12,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vendsar.venos.studio.StudioCard
@@ -56,15 +57,15 @@ internal enum class VenosLanguage(val tag: String, val label: Int) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun VenosLanguageSettings(activity: MainActivity) {
+internal fun VenosLanguageSettings(apply: (VenosLanguage) -> Unit) {
     StudioCard {
         Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
-        val current = VenosLanguage.selected(activity)
+        val current = VenosLanguage.selected(LocalContext.current)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VenosLanguage.entries.forEach { language ->
                 FilterChip(
                     selected = language == current,
-                    onClick = { VenosLanguage.apply(activity, language) },
+                    onClick = { apply(language) },
                     label = { Text(stringResource(language.label)) },
                 )
             }

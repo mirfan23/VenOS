@@ -40,48 +40,23 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -113,7 +88,6 @@ import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
@@ -131,9 +105,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import android.view.Display
@@ -152,7 +124,6 @@ import com.vendsar.venos.controls.QuickControl
 import com.vendsar.venos.drawer.AppDrawer
 import com.vendsar.venos.drawer.DrawerFolders
 import com.vendsar.venos.drawer.DrawerMotion
-import com.vendsar.venos.drawer.drawerEdgeSwipe
 import com.vendsar.venos.drawer.drawerShouldOpen
 import com.vendsar.venos.entertainment.EntertainmentExtras
 import com.vendsar.venos.entertainment.EntertainmentMode
@@ -171,7 +142,6 @@ import com.vendsar.venos.entertainment.entertainmentPalette
 import com.vendsar.venos.entertainment.isEntertainmentGame
 import com.vendsar.venos.home.DefaultHomeGestures
 import com.vendsar.venos.home.EmptyHomeSlot
-import com.vendsar.venos.home.GestureActionPicker
 import com.vendsar.venos.home.HomeAction
 import com.vendsar.venos.home.HomeArrangement
 import com.vendsar.venos.home.HomeBlock
@@ -233,18 +203,15 @@ import com.vendsar.venos.navigation.NavigationLog
 import com.vendsar.venos.smartspace.SmartSpace
 import com.vendsar.venos.smartspace.canReadAgenda
 import com.vendsar.venos.smartspace.readSmartOrder
-import com.vendsar.venos.studio.StudioAdaptiveTheme
-import com.vendsar.venos.studio.StudioCard
-import com.vendsar.venos.studio.StudioHeader
+import com.vendsar.venos.studio.StudioSettings
+import com.vendsar.venos.studio.StudioSettingsHost
 import com.vendsar.venos.studio.StudioHomePages
 import com.vendsar.venos.studio.StudioHomePanel
 import com.vendsar.venos.studio.StudioPreset
-import com.vendsar.venos.studio.StudioPreview
 import com.vendsar.venos.studio.StudioPreviewOverlay
 import com.vendsar.venos.studio.StudioPreviewTarget
 import com.vendsar.venos.studio.StudioSection
 import com.vendsar.venos.studio.LauncherBackup
-import com.vendsar.venos.studio.StudioSections
 import com.vendsar.venos.studio.keepStudioSurfaceTouches
 import com.vendsar.venos.weather.CurrentWeather
 import com.vendsar.venos.weather.PreviewWeatherEffects
@@ -256,7 +223,6 @@ import com.vendsar.venos.weather.forecastWeather
 import com.vendsar.venos.weather.hasCoarseLocation
 import com.vendsar.venos.weather.hasFineLocation
 import com.vendsar.venos.weather.hasRain
-import com.vendsar.venos.weather.previewLabel
 import com.vendsar.venos.weather.readWeatherSnapshot
 import com.vendsar.venos.weather.saveWeatherSnapshot
 import com.vendsar.venos.weather.weatherLocationPermissions
@@ -945,6 +911,133 @@ class MainActivity : ComponentActivity() {
         message = if (service == null) "Aktifkan navigasi VenOS di Smart Space → Pengaturan."
             else "Aksi ini belum tersedia di HyperOS."
         Toast.makeText(this@MainActivity, message, Toast.LENGTH_SHORT).show()
+    }
+
+    // Interim adapter for Studio. Each slice moves to its state holder (docs/MAINACTIVITY_SPLIT.md, units 3–6).
+    private val studioHost = object : StudioSettingsHost {
+        private val a = this@MainActivity
+        override val palette get() = a.palette
+        override val occupiedHomeSlots get() = a.homeShortcuts.count { it != EmptyHomeSlot }
+
+        override val androidWidgetAdded get() = a.homeWidgets.added
+        override fun removeAndroidWidget() = a.homeWidgets.remove()
+        override val showQuickControls get() = a.showQuickControls
+        override fun setShowQuickControls(show: Boolean) {
+            a.showQuickControls = show
+            a.preferences.edit { putBoolean("home_quick_controls", show) }
+        }
+
+        override val backupBusy get() = a.backupBusy
+        override fun startBackupExport() = a.exportBackup.launch("VenOS-${java.time.LocalDate.now()}.json")
+        override fun startBackupImport() =
+            a.importBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+
+        override val closeDrawerOnShortUp get() = a.closeDrawerOnShortUp
+        override fun setCloseDrawerOnShortUp(enabled: Boolean) {
+            a.closeDrawerOnShortUp = enabled
+            a.preferences.edit { putBoolean("drawer_short_up", enabled) }
+        }
+        override val drawerOpacity get() = a.drawerOpacity
+        override fun updateDrawerOpacity(value: Float) { a.drawerOpacity = value }
+        override fun saveDrawerOpacity() = a.preferences.edit { putFloat("drawer_opacity", a.drawerOpacity) }
+        override val smartOpacity get() = a.smartOpacity
+        override fun updateSmartOpacity(value: Float) { a.smartOpacity = value }
+        override fun saveSmartOpacity() = a.preferences.edit { putFloat("smart_opacity", a.smartOpacity) }
+        override val themeMode get() = a.themeMode
+        override val customTheme get() = a.customTheme
+        override val wallpaperReference get() = a.wallpaperReference
+        override fun selectThemeMode(mode: AdaptiveMode) = a.selectThemeMode(mode)
+        override fun setCustomTheme(color: Int) {
+            a.customTheme = color
+            a.preferences.edit { putInt("adaptive_custom", color) }
+            a.selectThemeMode(AdaptiveMode.Custom)
+        }
+        override fun importThemeImage() = a.themeImagePicker.launch("image/*")
+        override fun clearThemeImage() {
+            a.themeImport?.cancel()
+            a.themeSource.clearImport()
+            a.refreshTheme()
+        }
+
+        override val compactHomeClock get() = a.compactHomeClock
+        override fun setCompactHomeClock(enabled: Boolean) {
+            a.compactHomeClock = enabled
+            a.preferences.edit { putBoolean("home_compact_clock", enabled) }
+        }
+        override val showHomeSummary get() = a.showHomeSummary
+        override fun setShowHomeSummary(show: Boolean) {
+            a.showHomeSummary = show
+            a.preferences.edit { putBoolean("home_summary", show) }
+        }
+        override val autoHideDock get() = a.autoHideDock
+        override fun updateDockAutoHide(enabled: Boolean) = a.updateDockAutoHide(enabled)
+        override val gridColumns get() = a.gridColumns
+        override fun changeGridColumns(columns: Int) {
+            val updated = a.homePages.map { page -> page.copy(slots = page.slots.arrangeWideFolders(columns, a.homeFolders)) }
+            val fits = a.homePages.indices.all { index ->
+                val old = a.homePages[index].slots.gridPlacement(a.gridColumns, a.homeFolders).anchors.size
+                updated[index].slots.gridPlacement(columns, a.homeFolders).anchors.size >= old
+            }
+            if (fits) {
+                a.gridColumns = columns
+                a.saveHomePages(updated)
+                a.preferences.edit { putInt("home_grid_columns", columns) }
+            } else Toast.makeText(a, "Kisi ini tidak cukup untuk folder 2×2.", Toast.LENGTH_SHORT).show()
+        }
+        override val canCleanUpShortcuts get() = a.appsLoaded && a.missingHomeApps().isNotEmpty()
+        override fun cleanUpShortcuts() = a.removeHomeApps(a.missingHomeApps())
+
+        override val automaticWeather get() = a.automaticWeather
+        override val locationAllowed get() = a.locationAllowed
+        override val weatherPlace get() = a.weatherPlace
+        override val effectiveWeatherPlace get() = a.effectiveWeatherPlace
+        override val weatherUnavailable get() = a.weatherUnavailable
+        override val weather get() = a.weather
+        override val atmospherePreview get() = a.atmospherePreview
+        override fun requestAutomaticWeather() = a.requestAutomaticWeather()
+        override fun disableAutomaticWeather() = a.disableAutomaticWeather()
+        override fun updateWeatherPlace(place: WeatherPlace?) = a.updateWeatherPlace(place)
+        override fun updateAtmospherePreview(effect: WeatherEffect?) = a.updateAtmospherePreview(effect)
+
+        override val gestures get() = a.gestures
+        override fun setGesture(direction: SwipeDirection, action: HomeAction) {
+            a.gestures = a.gestures + (direction to action)
+            a.preferences.edit { putString("swipe_${direction.name}", action.name) }
+        }
+
+        override fun applyLanguage(language: VenosLanguage) = VenosLanguage.apply(a, language)
+        override val defaultLauncher get() = a.home
+        override fun requestHome() = a.requestHome()
+        override val fullscreen get() = a.fullscreen
+        override fun setFullscreen(enabled: Boolean) {
+            a.fullscreen = enabled
+            a.preferences.edit { putBoolean("fullscreen_home", enabled) }
+        }
+
+        override val navigationConsent get() = a.consent
+        override fun setNavigationConsent(granted: Boolean) {
+            NavigationService.setConsent(a, granted)
+            a.consent = granted
+        }
+        override var navigationMessage
+            get() = a.message
+            set(value) { a.message = value }
+        override val detectedApps get() = a.apps.size
+        override fun reconnectNavigation(onDone: () -> Unit) {
+            a.lifecycleScope.launch {
+                try {
+                    a.message = if (NavigationService.reconnect(a)) {
+                        "Layanan navigasi tersambung kembali."
+                    } else {
+                        "Layanan belum tersambung. Coba Pengaturan aksesibilitas."
+                    }
+                } finally {
+                    onDone()
+                }
+            }
+        }
+        override fun runNavigation(action: Int) = a.runNavigation(action)
+        override fun openSettings(action: String) = a.openSettings(action)
     }
 
     @Composable
@@ -2162,7 +2255,8 @@ class MainActivity : ComponentActivity() {
                     enter = fadeIn(tween(180)), exit = fadeOut(tween(140)),
                 ) {
                     StudioHomePanel({ studioPosition.value }) {
-                        LauncherSettings(
+                        StudioSettings(
+                            host = studioHost,
                             chooseCity = { cityPicker = true },
                             chooseAndroidWidget = {
                                 widgetPickerApp = null
@@ -2191,7 +2285,8 @@ class MainActivity : ComponentActivity() {
                         alpha = .6f + .4f * progress
                     }.then(if (!studioOpen) Modifier.semantics { hideFromAccessibility() } else Modifier),
                 ) {
-                    LauncherSettings(
+                    StudioSettings(
+                        host = studioHost,
                         chooseCity = { cityPicker = true },
                         chooseAndroidWidget = {
                             widgetPickerApp = null
@@ -2329,561 +2424,6 @@ class MainActivity : ComponentActivity() {
             putBoolean("home_summary", showHomeSummary)
             putFloat("drawer_opacity", drawerOpacity)
             putFloat("smart_opacity", smartOpacity)
-        }
-    }
-
-    @Composable
-    private fun LauncherSettings(
-        chooseCity: () -> Unit,
-        chooseAndroidWidget: () -> Unit,
-        section: StudioSection?,
-        selectSection: (StudioSection?) -> Unit,
-        previewTarget: (StudioPreviewTarget) -> Unit,
-        close: () -> Unit,
-        onEdgeProgress: (Float?) -> Unit,
-        overHome: Boolean = false,
-        homePageControls: (@Composable () -> Unit)? = null,
-    ) {
-        BackHandler(enabled = section != null) { selectSection(null) }
-        var confirm by rememberSaveable { mutableStateOf(false) }
-        var reconnecting by remember { mutableStateOf(false) }
-        var shortcutAction by remember { mutableStateOf(NavigationService.shortcutAction(this)) }
-        val connected = NavigationService.connected != null
-        var edgeGestures by remember(connected) { mutableStateOf(NavigationService.gesturesEnabled(this)) }
-        var keepGestureBar by remember(connected) { mutableStateOf(NavigationService.keepsGestureBar(this)) }
-        Surface(
-            modifier = Modifier.fillMaxSize().then(
-                if (overHome) Modifier else Modifier.drawerEdgeSwipe(
-                    { if (section != null) selectSection(null) else close() }, onEdgeProgress = onEdgeProgress,
-                ),
-            ),
-            color = palette.panel,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-        ) {
-            val overviewScroll = rememberLazyListState()
-            val insets = if (overHome &&
-                LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE
-            ) {
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-            } else WindowInsets.safeDrawing
-            Column(Modifier.fillMaxSize().windowInsetsPadding(insets).padding(horizontal = 16.dp, vertical = 4.dp)) {
-                StudioHeader(section, overHome, back = { selectSection(null) }, close = close)
-                AnimatedContent(
-                    targetState = section,
-                    modifier = Modifier.weight(1f),
-                    transitionSpec = {
-                        val direction = if (targetState == null) -1 else 1
-                        (fadeIn(tween(200)) + slideInHorizontally(tween(240)) { direction * it / 6 })
-                            .togetherWith(fadeOut(tween(140)) + slideOutHorizontally(tween(180)) { -direction * it / 9 })
-                    },
-                    label = "Halaman Studio",
-                ) { page ->
-                    val sectionScroll = rememberLazyListState()
-                    Column(Modifier.fillMaxSize()) {
-                        if (overHome && page == null) {
-                            Text(stringResource(R.string.studio_edit_hint),
-                                style = MaterialTheme.typography.bodySmall, color = palette.accent)
-                        }
-                        LazyColumn(
-                            modifier = Modifier.weight(1f).then(
-                                if (page == null) Modifier.testTag("studio-overview-list") else Modifier,
-                            ),
-                            state = if (page == null) overviewScroll else sectionScroll,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 6.dp, bottom = 20.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            if (page == null) {
-                                if (!overHome) item("preview") {
-                                    StudioPreview(
-                                        gridColumns, homeShortcuts.count { it != EmptyHomeSlot },
-                                        drawerOpacity, showHomeSummary, smartOpacity,
-                                    )
-                                }
-                                item("sections") { StudioSections(selectSection, compact = overHome) }
-                                if (homePageControls != null) item("home-pages") { homePageControls() }
-                            }
-                            if (page == StudioSection.Widgets) item {
-                                StudioCard {
-                                    Text("Widget VenOS", style = MaterialTheme.typography.titleMedium)
-                                    OutlinedButton(onClick = chooseAndroidWidget) {
-                                        Text(if (homeWidgets.added) "Ganti widget Android" else "Pilih widget Android")
-                                    }
-                                    if (homeWidgets.added) TextButton(onClick = homeWidgets::remove) { Text("Lepas widget Android") }
-                                    TextButton(onClick = { previewTarget(StudioPreviewTarget.Home) }) { Text(stringResource(R.string.studio_preview_home)) }
-                                    Text("Cuaca, media, dan perangkat di Home HyperOS.")
-                                    OutlinedButton(onClick = {
-                                        startActivity(Intent(this@MainActivity, WidgetSettingsActivity::class.java))
-                                    }) { Text("Tambahkan widget") }
-                                    OutlinedButton(onClick = {
-                                        if (!QuickControlsWidget.requestPin(this@MainActivity)) {
-                                            Toast.makeText(this@MainActivity, "Tambahkan VenOS · Kontrol Cepat dari menu Widget HyperOS.", Toast.LENGTH_SHORT).show()
-                                        }
-                                    }) { Text(stringResource(R.string.studio_add_quick_controls)) }
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(stringResource(R.string.studio_home_quick_controls), Modifier.weight(1f))
-                                        Switch(checked = showQuickControls, onCheckedChange = {
-                                            showQuickControls = it
-                                            preferences.edit { putBoolean("home_quick_controls", it) }
-                                        })
-                                    }
-                                }
-                            }
-                            if (page == StudioSection.System) item {
-                                VenosLanguageSettings(this@MainActivity)
-                            }
-                            if (page == StudioSection.Backup) item {
-                                StudioCard {
-                                    Text(stringResource(R.string.backup_scope), style = MaterialTheme.typography.bodyMedium)
-                                    Button(
-                                        onClick = { exportBackup.launch("VenOS-${java.time.LocalDate.now()}.json") },
-                                        enabled = !backupBusy, modifier = Modifier.fillMaxWidth(),
-                                    ) { Text(stringResource(R.string.backup_export)) }
-                                    OutlinedButton(
-                                        onClick = { importBackup.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
-                                        enabled = !backupBusy, modifier = Modifier.fillMaxWidth(),
-                                    ) { Text(stringResource(R.string.backup_import)) }
-                                }
-                            }
-                            if (page == StudioSection.System) item {
-                                StudioCard {
-                                    Text("Launcher utama · $home")
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        if (home != "VenOS") Button(onClick = ::requestHome) { Text(stringResource(R.string.studio_make_default)) }
-                                        OutlinedButton(onClick = { openSettings(Settings.ACTION_HOME_SETTINGS) }) {
-                                            Text(stringResource(R.string.studio_change_launcher))
-                                        }
-                                    }
-                                }
-                            }
-                            if (page == StudioSection.System) item {
-                                StudioCard {
-                                    Text(stringResource(R.string.studio_full_screen), style = MaterialTheme.typography.titleMedium)
-                                    Text(stringResource(R.string.studio_full_screen_explainer))
-                                    Switch(
-                                        checked = fullscreen,
-                                        onCheckedChange = { enabled ->
-                                            fullscreen = enabled
-                                            preferences.edit { putBoolean("fullscreen_home", enabled) }
-                                        },
-                                        modifier = Modifier.semantics { contentDescription = "Layar penuh VenOS" },
-                                    )
-                                }
-                            }
-                            if (page == StudioSection.Panels) item {
-                                StudioCard {
-                                    Text(stringResource(R.string.studio_panel_transparency), style = MaterialTheme.typography.titleMedium)
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        TextButton(onClick = { previewTarget(StudioPreviewTarget.Drawer) }) { Text(stringResource(R.string.studio_preview_drawer)) }
-                                        TextButton(onClick = { previewTarget(StudioPreviewTarget.Smart) }) { Text(stringResource(R.string.studio_preview_smart)) }
-                                    }
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(stringResource(R.string.studio_short_up), Modifier.weight(1f))
-                                        Switch(
-                                            checked = closeDrawerOnShortUp,
-                                            onCheckedChange = {
-                                                closeDrawerOnShortUp = it
-                                                preferences.edit { putBoolean("drawer_short_up", it) }
-                                            },
-                                        )
-                                    }
-                                    OpacityControl("Laci aplikasi", drawerOpacity, { drawerOpacity = it }) {
-                                        preferences.edit { putFloat("drawer_opacity", drawerOpacity) }
-                                    }
-                                    OpacityControl("Smart Space", smartOpacity, { smartOpacity = it }) {
-                                        preferences.edit { putFloat("smart_opacity", smartOpacity) }
-                                    }
-                                }
-                            }
-                            if (page == StudioSection.Panels) item("adaptive_theme") {
-                                StudioAdaptiveTheme(
-                                    mode = themeMode,
-                                    custom = customTheme,
-                                    hasReference = wallpaperReference,
-                                    onMode = ::selectThemeMode,
-                                    onCustom = { color ->
-                                        customTheme = color
-                                        preferences.edit { putInt("adaptive_custom", color) }
-                                        selectThemeMode(AdaptiveMode.Custom)
-                                    },
-                                    onImport = { themeImagePicker.launch("image/*") },
-                                    onClear = {
-                                        themeImport?.cancel()
-                                        themeSource.clearImport()
-                                        refreshTheme()
-                                    },
-                                )
-                            }
-                            if (page == StudioSection.Layout) item {
-                                StudioCard {
-                                    Text(stringResource(R.string.studio_grid_settings), style = MaterialTheme.typography.titleMedium)
-                                    TextButton(onClick = { previewTarget(StudioPreviewTarget.Home) }) { Text(stringResource(R.string.studio_preview_home)) }
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(stringResource(R.string.studio_compact_clock), Modifier.weight(1f))
-                                        Switch(checked = compactHomeClock, onCheckedChange = {
-                                            compactHomeClock = it
-                                            preferences.edit { putBoolean("home_compact_clock", it) }
-                                        })
-                                    }
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(stringResource(R.string.studio_summary_widgets), Modifier.weight(1f))
-                                        Switch(
-                                            checked = showHomeSummary,
-                                            onCheckedChange = {
-                                                showHomeSummary = it
-                                                preferences.edit { putBoolean("home_summary", it) }
-                                            },
-                                        )
-                                    }
-                                    Text("Dock", style = MaterialTheme.typography.titleMedium)
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        FilterChip(
-                                            selected = !autoHideDock,
-                                            onClick = { updateDockAutoHide(false) },
-                                            label = { Text(stringResource(R.string.studio_dock_always)) },
-                                        )
-                                        FilterChip(
-                                            selected = autoHideDock,
-                                            onClick = { updateDockAutoHide(true) },
-                                            label = { Text(stringResource(R.string.studio_dock_auto)) },
-                                        )
-                                    }
-                                    Text(stringResource(R.string.studio_grid_title), style = MaterialTheme.typography.titleMedium)
-                                    Text(stringResource(R.string.studio_grid_hint))
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        (3..5).forEach { columns ->
-                                            FilterChip(
-                                                selected = gridColumns == columns,
-                                                onClick = {
-                                                    val updated = homePages.map { page ->
-                                                        page.copy(slots = page.slots.arrangeWideFolders(columns, homeFolders))
-                                                    }
-                                                    val fits = homePages.indices.all { index ->
-                                                        val old = homePages[index].slots.gridPlacement(gridColumns, homeFolders).anchors.size
-                                                        updated[index].slots.gridPlacement(columns, homeFolders).anchors.size >= old
-                                                    }
-                                                    if (fits) {
-                                                        gridColumns = columns
-                                                        saveHomePages(updated)
-                                                        preferences.edit { putInt("home_grid_columns", columns) }
-                                                    } else Toast.makeText(this@MainActivity,
-                                                        "Kisi ini tidak cukup untuk folder 2×2.", Toast.LENGTH_SHORT).show()
-                                                },
-                                                label = { Text(stringResource(R.string.studio_columns, columns)) },
-                                            )
-                                        }
-                                    }
-                                    if (appsLoaded && missingHomeApps().isNotEmpty()) {
-                                        TextButton(onClick = {
-                                            removeHomeApps(missingHomeApps())
-                                        }) { Text(stringResource(R.string.studio_cleanup_shortcuts)) }
-                                    }
-                                }
-                            }
-                            if (page == StudioSection.Atmosphere) item {
-                                StudioCard {
-                                    Text("VenOS Atmosphere", style = MaterialTheme.typography.titleMedium)
-                                    Text(when {
-                                        automaticWeather && !locationAllowed -> stringResource(R.string.studio_location_required)
-                                        automaticWeather && effectiveWeatherPlace == null -> stringResource(R.string.studio_location_unavailable)
-                                        !automaticWeather && weatherPlace == null -> stringResource(R.string.studio_location_enable)
-                                        weatherUnavailable -> "Cuaca tidak tersedia · ${effectiveWeatherPlace?.label.orEmpty()}"
-                                        weather != null -> "${weather?.description} · ${effectiveWeatherPlace?.label.orEmpty()}"
-                                        else -> "Memuat cuaca · ${effectiveWeatherPlace?.label.orEmpty()}"
-                                    })
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        TextButton(onClick = ::requestAutomaticWeather) { Text(stringResource(R.string.studio_location_use)) }
-                                        TextButton(onClick = chooseCity) { Text(stringResource(R.string.studio_city_choose)) }
-                                        if (automaticWeather) {
-                                            TextButton(onClick = ::disableAutomaticWeather) { Text(stringResource(R.string.studio_location_disable)) }
-                                        }
-                                        if (weatherPlace != null) {
-                                            TextButton(onClick = { updateWeatherPlace(null) }) { Text(stringResource(R.string.studio_city_remove)) }
-                                        }
-                                    }
-                                    Text(stringResource(R.string.studio_weather_source_info))
-                                    Text(stringResource(R.string.atmosphere_preview))
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        FilterChip(
-                                            selected = atmospherePreview == null,
-                                            onClick = { updateAtmospherePreview(null) },
-                                            label = { Text(stringResource(R.string.atmosphere_live_weather)) },
-                                        )
-                                        PreviewWeatherEffects.forEach { effect ->
-                                            FilterChip(
-                                                selected = atmospherePreview == effect,
-                                                onClick = { updateAtmospherePreview(effect) },
-                                                label = { Text(stringResource(effect.previewLabel)) },
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                            if (page == StudioSection.Gestures) item {
-                                StudioCard {
-                                    Text("Gestur Home", style = MaterialTheme.typography.titleMedium)
-                                    Text(stringResource(R.string.studio_gesture_hint))
-                                    SwipeDirection.entries.forEach { direction ->
-                                        GestureActionPicker(direction, gestures.getValue(direction)) { action ->
-                                            gestures = gestures + (direction to action)
-                                            preferences.edit { putString("swipe_${direction.name}", action.name) }
-                                        }
-                                    }
-                                }
-                            }
-                            if (page == StudioSection.System) item {
-                                StudioCard {
-                                    Text(stringResource(R.string.studio_system_nav), style = MaterialTheme.typography.titleMedium)
-                                    Text(if (connected && edgeGestures) "Gesture lintas aplikasi aktif" else "Gesture lintas aplikasi belum aktif")
-                                    Text("HyperOS dapat kembali ke tiga tombol saat VenOS dipilih sebagai launcher utama. Mode gestur layar penuh diatur oleh sistem.")
-                                    TextButton(onClick = { openSettings(Settings.ACTION_SETTINGS) }) {
-                                        Text(stringResource(R.string.studio_android_settings))
-                                    }
-                                }
-                            }
-                            if (page == StudioSection.System) item {
-                                StudioCard {
-                                    Text(stringResource(R.string.studio_nav_diagnostics), style = MaterialTheme.typography.titleMedium)
-                                    NavigationLogButton()
-                                    TextButton(onClick = { openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }) {
-                                        Text(stringResource(R.string.studio_badge_access))
-                                    }
-                                    Row(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(stringResource(R.string.studio_nav_highlight), Modifier.weight(1f))
-                                        Switch(
-                                            checked = NavigationService.navigationZonePreview,
-                                            onCheckedChange = NavigationService::updateNavigationZonePreview,
-                                            modifier = Modifier.semantics { contentDescription = "Warnai zona navigasi bawah" },
-                                        )
-                                    }
-                                    Text("Kembali ke Home atau buka aplikasi lain dengan gestur VenOS aktif. Warna menunjukkan zona sapuan. Area kanan yang kosong tetap transparan.")
-                                    Text("${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-                                    Text("Build perangkat · ${Build.DISPLAY}")
-                                    Text("Aplikasi terdeteksi · ${apps.size}")
-                                    Text("Navigasi uji · " + when {
-                                        connected -> "Terhubung"
-                                        consent -> "Menunggu aktivasi di Pengaturan"
-                                        else -> "Nonaktif"
-                                    })
-                                    if (message.isNotEmpty()) Text(message)
-                                    if (consent) {
-                                        if (!connected && NavigationService.canReconnect(this@MainActivity)) {
-                                            OutlinedButton(
-                                                enabled = !reconnecting,
-                                                onClick = {
-                                                    reconnecting = true
-                                                    message = ""
-                                                    lifecycleScope.launch {
-                                                        try {
-                                                            message = if (NavigationService.reconnect(this@MainActivity)) {
-                                                                "Layanan navigasi tersambung kembali."
-                                                            } else {
-                                                                "Layanan belum tersambung. Coba Pengaturan aksesibilitas."
-                                                            }
-                                                        } finally {
-                                                            reconnecting = false
-                                                        }
-                                                    }
-                                                },
-                                            ) { Text(if (reconnecting) "Menyambungkan…" else "Sambungkan ulang navigasi") }
-                                        }
-                                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            OutlinedButton(onClick = { openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) {
-                                                Text("Pengaturan aksesibilitas")
-                                            }
-                                            TextButton(onClick = {
-                                                NavigationService.setConsent(this@MainActivity, false)
-                                                consent = false
-                                                message = "Uji navigasi dimatikan."
-                                            }) { Text("Cabut persetujuan") }
-                                        }
-                                        if (connected) {
-                                            NavigationPad()
-                                            Row(
-                                                Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
-                                                Text("Gestur lintas aplikasi", Modifier.weight(1f))
-                                                Switch(checked = edgeGestures, onCheckedChange = {
-                                                    NavigationService.setGesturesEnabled(this@MainActivity, it)
-                                                    edgeGestures = it
-                                                })
-                                            }
-                                            if (edgeGestures && checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) ==
-                                                PackageManager.PERMISSION_GRANTED
-                                            ) {
-                                                Row(
-                                                    Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                ) {
-                                                    Text("Sembunyikan tiga tombol di VenOS", Modifier.weight(1f))
-                                                    Switch(checked = keepGestureBar, onCheckedChange = {
-                                                        NavigationService.setKeepsGestureBar(this@MainActivity, it)
-                                                        keepGestureBar = it
-                                                    })
-                                                }
-                                            }
-                                            if (edgeGestures) Text("Geser dari samping untuk Kembali. Geser naik dari bawah untuk Home, atau tahan sebelum melepas untuk Recents.")
-                                            Text("Tindakan tombol aksesibilitas")
-                                            Text("Pilih aksi di sini, lalu tambahkan pintasan VenOS di Pengaturan aksesibilitas Android.")
-                                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                SystemNavigationAction.entries.forEach { action ->
-                                                    FilterChip(
-                                                        selected = shortcutAction == action,
-                                                        onClick = {
-                                                            shortcutAction = action
-                                                            NavigationService.setShortcutAction(this@MainActivity, action)
-                                                        },
-                                                        label = { Text(action.label) },
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        OutlinedButton(onClick = { confirm = true }) { Text("Siapkan uji navigasi") }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if (confirm) {
-            AlertDialog(
-                onDismissRequest = { confirm = false },
-                title = { Text("Izinkan uji navigasi?") },
-                text = {
-                    Text("VenOS memakai aksi aksesibilitas Android untuk Kembali, Home, aplikasi terbaru, dan pusat kontrol. Tombol aksesibilitas Android juga dapat menjalankan satu aksi pilihan saat aplikasi lain terbuka. Layanan tidak membaca isi layar.")
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        NavigationService.setConsent(this@MainActivity, true)
-                        consent = true
-                        confirm = false
-                        openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    }) { Text("Setuju dan buka Pengaturan") }
-                },
-                dismissButton = { TextButton(onClick = { confirm = false }) { Text("Batal") } },
-            )
-        }
-    }
-
-    @Composable
-    private fun NavigationLogButton() {
-        var failuresOnly by remember { mutableStateOf<Boolean?>(null) }
-        TextButton(onClick = { failuresOnly = true }) {
-            Text("Lihat log navigasi")
-        }
-        failuresOnly?.let { failures ->
-            var entriesToShow by remember(failures) {
-                mutableStateOf(NavigationLog.read(this@MainActivity, failuresOnly = failures))
-            }
-            var status by remember { mutableStateOf("") }
-            var lastSwipe by remember { mutableStateOf<String?>(null) }
-            var lastAction by remember { mutableStateOf<String?>(null) }
-            LaunchedEffect(failures) {
-                while (true) {
-                    val service = NavigationService.connected
-                    status = if (service != null) {
-                        "Layanan terhubung · ${service.diagnosticStatus()}"
-                    } else {
-                        "Layanan tidak terhubung"
-                    }
-                    lastSwipe = NavigationLog.lastStage(this@MainActivity, "last_swipe")
-                    lastAction = NavigationLog.lastStage(this@MainActivity, "last_action")
-                    entriesToShow = NavigationLog.read(this@MainActivity, failuresOnly = failures)
-                    delay(2_000)
-                }
-            }
-            AlertDialog(
-                onDismissRequest = { failuresOnly = null },
-                title = { Text("Log navigasi") },
-                text = {
-                    Column(
-                        Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(status)
-                        Text("Sapuan di zona terakhir · ${lastSwipe ?: "belum tercatat"}")
-                        Text("Aksi terakhir · ${lastAction ?: "belum tercatat"}")
-                        TextButton(onClick = { failuresOnly = !failures }) {
-                            Text(if (failures) "Tampilkan semua catatan" else "Tampilkan kegagalan saja")
-                        }
-                        if (entriesToShow.isEmpty()) Text(if (failures) "Belum ada kegagalan tercatat." else "Belum ada catatan navigasi.")
-                        entriesToShow.forEach { Text(it) }
-                    }
-                },
-                confirmButton = { TextButton(onClick = { failuresOnly = null }) { Text("Tutup") } },
-            )
-        }
-    }
-
-    @Composable
-    private fun OpacityControl(label: String, value: Float, update: (Float) -> Unit, save: () -> Unit) {
-        Text("$label · " + (value * 100).roundToInt() + "%")
-        Slider(
-            value = value, onValueChange = update, onValueChangeFinished = save,
-            valueRange = .35f.. .95f, steps = 11,
-            modifier = Modifier.semantics { contentDescription = "Opasitas $label" },
-        )
-    }
-
-    @Composable
-    private fun NavigationPad() {
-        val threshold = with(LocalDensity.current) { 56.dp.toPx() }
-        Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
-            Box(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp)
-                    .pointerInput(threshold) {
-                        var distance = Offset.Zero
-                        detectDragGestures(
-                            onDragStart = { distance = Offset.Zero },
-                            onDragEnd = {
-                                val horizontal = abs(distance.x)
-                                val vertical = abs(distance.y)
-                                when {
-                                    horizontal >= threshold && horizontal > vertical ->
-                                        runNavigation(AccessibilityService.GLOBAL_ACTION_BACK)
-                                    distance.y <= -threshold ->
-                                        runNavigation(AccessibilityService.GLOBAL_ACTION_HOME)
-                                    distance.y >= threshold ->
-                                        runNavigation(AccessibilityService.GLOBAL_ACTION_RECENTS)
-                                }
-                            },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                distance += amount
-                            },
-                        )
-                    }.padding(12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("Geser samping untuk Back, ke atas untuk Home, atau ke bawah untuk Recents.")
-            }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_BACK) }) { Text("Back") }
-            TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_HOME) }) { Text("Home") }
-            TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_RECENTS) }) { Text("Recents") }
-            TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS) }) { Text("Pusat kontrol") }
         }
     }
 

@@ -15,6 +15,13 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 18 Desember 2026
 
+### Pemecahan MainActivity · Studio
+
+- Rencana pemecahan dicatat di [MAINACTIVITY_SPLIT.md](MAINACTIVITY_SPLIT.md) dan AGENTS.md mewajibkan dokumen itu diperbarui pada setiap perubahan `MainActivity`.
+- `LauncherSettings` dipindah menjadi `StudioSettings` (`studio/StudioSettings.kt`) dengan halaman terpisah di `studio/StudioSettingsPages.kt`. Setiap halaman membaca antarmuka sendiri (`StudioWidgetSettings`, `StudioPanelSettings`, `StudioLayoutSettings`, dan seterusnya). Kartu diagnostik navigasi, log navigasi, pad uji, dan dialog persetujuan pindah ke `navigation/NavigationSettings.kt`. Perilaku dan teks tidak diubah.
+- `MainActivity` turun dari 2.890 ke 2.430 baris. Build debug, 89 tes unit (1 dilewati), kompilasi tes perangkat, dan lint (0 error, 86 warning, sama dengan HEAD) lulus.
+- Xiaomi 15T Pro: 6 tes `StudioPreviewTest` yang tidak mengubah tata letak lulus dengan bahasa aplikasi Indonesia sementara. Uji manual lulus untuk Studio dari mode Edit dan dari Smart Space, ketujuh halaman, Back ke overview, sapuan tepi penuh, kartu diagnostik, dan dialog log. Sapuan tepi yang dibatalkan dan dialog persetujuan belum diuji. Bahasa aplikasi dan tata letak Home dikembalikan seperti semula; urutan Dock yang sempat tertukar saat pengujian dipulihkan dan diverifikasi sama dengan cadangan preferensi. `uiautomator dump` terbukti melepas layanan navigasi selama berjalan, sehingga tidak dipakai lagi.
+
 ### Jeda aksesibilitas untuk aplikasi BCA
 
 - Saat membuka myBCA atau BCA mobile melalui VenOS, layanan Accessibility VenOS dilepas dari Android dan tombol navigasi sistem dipulihkan sebelum aplikasi dibuka. Layanan dipulihkan setelah VenOS Home berada di depan jika sebelumnya aktif.
