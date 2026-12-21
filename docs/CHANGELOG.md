@@ -16,6 +16,15 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 21 Desember 2026
 
+### Opsi developer mati saat membuka aplikasi absensi
+
+- Aplikasi absensi Marissa (`com.kiselindonesia.marissa`) memeriksa opsi developer saat dibuka. Membukanya dari Home, laci, atau Entertainment Mode kini mematikan opsi developer (`development_settings_enabled`) tepat sebelum aplikasi dimulai, lalu menyalakannya kembali saat pengguna kembali ke Home VenOS. Daftar paket ada di `AttendancePackages` (`launcher/AppLauncher.kt`).
+- USB debugging (`adb_enabled`) dan wireless debugging (`adb_wifi_enabled`) yang sedang aktif ditulis kembali bila sistem ikut mematikannya. Opsi developer yang memang mati dibiarkan mati.
+- `SettingsDeveloperMode` (`launcher/DeveloperMode.kt`) menulis lewat `Settings.Global` dengan `WRITE_SECURE_SETTINGS` dan menyimpan penanda `hidden_for_app` di `developer_mode.xml` sebelum mengubah setelan. Jadi opsi developer tetap pulih di Home walau VenOS mati selama aplikasi absensi terbuka.
+- Pemulihan mengikuti jeda navigasi bank: tidak berjalan sebelum launcher ditinggalkan, saat layar terpisah, atau di luar Home. Bila aplikasi gagal dibuka, opsi developer langsung dinyalakan kembali. Bila setelan tidak dapat diubah, aplikasi tetap dibuka dan toast memberi tahu.
+- 187 tes unit lulus (5 baru di `AppLauncherTest`, 1 dilewati). Lint 0 error, 93 warning, sama dengan `HEAD` yang dijalankan di worktree terpisah; selisih dari 88 berasal dari cek versi dependensi, bukan perubahan ini.
+- Xiaomi 15T Pro (Android 17): sebelum pemasangan, `settings put global development_settings_enabled 0` selama 6 detik tidak mengubah `adb_enabled` dan `adb_wifi_enabled` dan wireless ADB tetap tersambung. Setelah pemasangan, pengguna membuka Marissa dari VenOS dua kali dengan jari. Pada keduanya opsi developer mati sekitar 1 detik setelah `START` dari VenOS, tetap mati selama Marissa terbuka, lalu menyala lagi setelah tombol Home (15:44:31 → 15:44:40 dan 15:44:51 → 15:45:00). USB dan wireless debugging tetap 1 sepanjang uji, penanda di `developer_mode.xml` terhapus setelah pulih, navigasi VenOS terverifikasi `installed=2 ready=2`, tanpa crash, `launcher.xml` sama kecuali cache cuaca, dan `entertainment_extras.xml` sama. Pemantauan setiap ~1 detik lewat ADB tidak dapat membuktikan urutan setelan terhadap `START`; urutannya dijamin kode dan tes unit. Isi layar Marissa tidak dibaca.
+
 ### Pemecahan MainActivity · tata letak Home
 
 - Halaman Home, folder, halaman utama, jumlah kolom, Dock, dan auto-hide Dock dipindah dari `MainActivity` ke `HomeLayoutStore` (`home/HomeLayoutStore.kt`). Aturan tambah dan hapus ikon, seret ke folder, ukuran folder 2×2, ganti kolom, serta tambah, hapus, dan urutkan halaman kini ada di satu tempat. Penyimpanan ke preferensi dipisah ke `PreferencesHomeLayoutStorage` dengan kunci yang sama, sehingga Backup & Restore tidak terpengaruh. `applyLayoutPreset` yang tidak dipakai sejak preset disembunyikan dihapus.

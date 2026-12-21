@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="developer_mode_hide_failed">Could not turn off Developer options. The app may warn about them.</string>
+    <string name="developer_mode_restore_failed">Could not turn Developer options back on. Turn them on in Settings.</string>
+</resources>

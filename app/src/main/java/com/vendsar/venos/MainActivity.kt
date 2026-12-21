@@ -85,6 +85,8 @@ import com.vendsar.venos.launcher.LauncherShell
 import com.vendsar.venos.launcher.LauncherScreen
 import com.vendsar.venos.launcher.LauncherWindow
 import com.vendsar.venos.launcher.needsBankingPause
+import com.vendsar.venos.launcher.needsAttendancePause
+import com.vendsar.venos.launcher.SettingsDeveloperMode
 import com.vendsar.venos.launcher.LauncherAppOpener
 import com.vendsar.venos.launcher.BankingNavigation
 import com.vendsar.venos.launcher.BankingLaunchState
@@ -119,6 +121,12 @@ class MainActivity : ComponentActivity() {
             state = ViewModelProvider(this)[BankingLaunchState::class.java],
             scope = lifecycleScope,
             needsBankingPause = { it.needsBankingPause() },
+            needsAttendancePause = { it.needsAttendancePause() },
+            developerMode = SettingsDeveloperMode(
+                this,
+                notifyHideFailed = { Toast.makeText(this, R.string.developer_mode_hide_failed, Toast.LENGTH_LONG).show() },
+                notifyRestoreFailed = { Toast.makeText(this, R.string.developer_mode_restore_failed, Toast.LENGTH_LONG).show() },
+            ),
         )
     }
     private val bankingNavigation = object : BankingNavigation {

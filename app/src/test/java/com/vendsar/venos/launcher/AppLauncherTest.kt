@@ -43,11 +43,33 @@ class AppLauncherTest {
         override fun resumeFailed() { events += "resume failed" }
     }
 
+    private class Developer : DeveloperMode {
+        val events = mutableListOf<String>()
+        var on = true
+        var hidden = false
+        var hides = true
+        var restores = true
+        override fun hide(): Boolean {
+            events += "hide"
+            if (hides && on) { on = false; hidden = true }
+            return hides
+        }
+        override fun isHidden() = hidden
+        override fun restore(): Boolean {
+            events += "restore"
+            if (restores) { on = true; hidden = false }
+            return restores
+        }
+        override fun hideFailed() { events += "hide failed" }
+        override fun restoreFailed() { events += "restore failed" }
+    }
+
     private val opened = mutableListOf<String>()
     private var opens = true
     private val window = Window()
     private val navigation = Navigation()
     private val pending = Pending()
+    private val developer = Developer()
     private val waits = mutableListOf<Long>()
     private var scope = CoroutineScope(Dispatchers.Unconfined)
 
@@ -58,6 +80,8 @@ class AppLauncherTest {
         state = pending,
         scope = scope,
         needsBankingPause = { it.startsWith("bank") },
+        needsAttendancePause = { it.startsWith("attendance") },
+        developerMode = developer,
         pause = { waits += it },
     )
 
@@ -115,7 +139,7 @@ class AppLauncherTest {
                 // Changing navigation briefly takes focus away from the launcher.
                 override suspend fun pause(): Boolean = navigation.pause().also { window.focused = false }
             },
-            window, pending, scope, { it.startsWith("bank") },
+            window, pending, scope, { it.startsWith("bank") }, { false }, developer,
             { waits += it; if (waits.size == 3) window.focused = true },
         )
         assertEquals(1, launcher.followOnHome())
@@ -132,7 +156,7 @@ class AppLauncherTest {
             object : BankingNavigation by navigation {
                 override suspend fun pause(): Boolean = navigation.pause().also { window.focused = false }
             },
-            window, pending, scope, { it.startsWith("bank") }, { waits += it },
+            window, pending, scope, { it.startsWith("bank") }, { false }, developer, { waits += it },
         )
         assertEquals(0, launcher.followOnHome())
         assertEquals(AppLauncher.FocusChecks, waits.size)
@@ -194,7 +218,7 @@ class AppLauncherTest {
         }
         pending.pendingApp = "bank"
         val launcher = AppLauncher(
-            { app -> opened += app; opens }, stuck, window, pending, scope, { it.startsWith("bank") },
+            { app -> opened += app; opens }, stuck, window, pending, scope, { it.startsWith("bank") }, { false }, developer,
         )
         launcher.followOnHome()
         assertTrue(launcher.starting)
@@ -202,5 +226,70 @@ class AppLauncherTest {
         assertEquals("bank", pending.pendingApp)
         assertFalse(launcher.starting)
         assertTrue(navigation.events.isEmpty())
+    }
+
+    @Test
+    fun attendanceAppOpensAtOnceWithDeveloperOptionsOff() {
+        val launcher = launcher()
+        assertTrue(launcher.launch("attendance"))
+        assertEquals(listOf("attendance"), opened)
+        assertEquals(listOf("hide"), developer.events)
+        assertFalse(developer.on)
+        assertTrue(navigation.events.isEmpty())
+
+        // Still on the launcher: the launch returning to Home must not turn developer options back on.
+        launcher.followOnHome()
+        assertFalse(developer.on)
+        assertFalse("Other launches wait until the launcher is left", launcher.launch("maps"))
+
+        launcher.leftLauncher()
+        launcher.followOnHome()
+        assertEquals(listOf("hide", "restore"), developer.events)
+        assertTrue(developer.on)
+        assertTrue(navigation.events.isEmpty())
+    }
+
+    @Test
+    fun developerOptionsThatWereOffStayOff() {
+        developer.on = false
+        val launcher = launcher()
+        launcher.launch("attendance")
+        launcher.leftLauncher()
+        launcher.followOnHome()
+        assertEquals(listOf("hide"), developer.events)
+        assertFalse(developer.on)
+    }
+
+    @Test
+    fun developerOptionsReturnAtOnceWhenTheAttendanceAppDoesNotOpen() {
+        opens = false
+        val launcher = launcher()
+        assertFalse(launcher.launch("attendance"))
+        assertEquals(listOf("hide", "restore"), developer.events)
+        assertFalse(launcher.waitingForDeparture)
+    }
+
+    @Test
+    fun attendanceAppStillOpensWhenDeveloperOptionsCannotChange() {
+        developer.hides = false
+        val launcher = launcher()
+        assertTrue(launcher.launch("attendance"))
+        assertEquals(listOf("hide", "hide failed"), developer.events)
+    }
+
+    @Test
+    fun restoringDeveloperOptionsOnHomeReportsFailureAndRespectsTheWindow() {
+        // Left over from a launcher that was killed while the attendance app was open.
+        developer.hidden = true
+        developer.on = false
+        developer.restores = false
+        val launcher = launcher()
+        runBlocking { launcher.follow(onHome = false) {} }
+        window.multiWindow = true
+        launcher.followOnHome()
+        assertTrue(developer.events.isEmpty())
+        window.multiWindow = false
+        launcher.followOnHome()
+        assertEquals(listOf("restore", "restore failed"), developer.events)
     }
 }
