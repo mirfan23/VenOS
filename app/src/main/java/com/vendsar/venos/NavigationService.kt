@@ -2,6 +2,7 @@ package com.vendsar.venos
 
 import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.Manifest
 import android.app.role.RoleManager
 import android.content.BroadcastReceiver
@@ -33,6 +34,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import com.vendsar.venos.navigation.InterruptedReconnect
+import com.vendsar.venos.navigation.interruptedReconnect
 import com.vendsar.venos.navigation.NavigationEdges
 import com.vendsar.venos.navigation.NavigationLog
 
@@ -518,6 +521,42 @@ internal class NavigationService : AccessibilityService() {
             return edit.commit()
         }
 
+        /** Set while a reconnect has removed VenOS from the accessibility list and not yet added it back. */
+        private const val ReconnectPending = "navigation_reconnect_pending"
+
+        private fun isReconnectPending(context: Context): Boolean =
+            context.getSharedPreferences("navigation", Context.MODE_PRIVATE).getBoolean(ReconnectPending, false)
+
+        // The KTX edit drops commit()'s result, which tells whether the marker reached disk.
+        @SuppressLint("UseKtx")
+        private fun setReconnectPending(context: Context, pending: Boolean): Boolean {
+            val edit = context.getSharedPreferences("navigation", Context.MODE_PRIVATE).edit()
+            if (pending) edit.putBoolean(ReconnectPending, true) else edit.remove(ReconnectPending)
+            return edit.commit()
+        }
+
+        /**
+         * Adds VenOS back when a reconnect removed it and the process died before adding it back, for example after a
+         * force-stop. A service the user turned off has no marker and stays off.
+         */
+        private suspend fun finishInterruptedReconnect(context: Context) = reconnectLock.withLock {
+            val action = interruptedReconnect(
+                pending = isReconnectPending(context),
+                registered = isEnabledInSettings(context),
+                consent = hasConsent(context),
+                bankingPaused = isBankingPaused(context),
+                canWriteSettings = hasRecoveryPermission(context),
+            )
+            when (action) {
+                InterruptedReconnect.None, InterruptedReconnect.Wait -> Unit
+                InterruptedReconnect.Forget -> setReconnectPending(context, false)
+                InterruptedReconnect.AddBack -> if (setRegistered(context, true)) {
+                    setReconnectPending(context, false)
+                    NavigationLog.record(context, "Layanan navigasi didaftarkan kembali setelah penyambungan ulang terputus", failure = true)
+                }
+            }
+        }
+
         private fun setRegistered(context: Context, enabled: Boolean): Boolean = try {
             val existing = configuredServices(context)
             val remaining = existing.filterNot { isVenOSService(context, it) }
@@ -571,6 +610,8 @@ internal class NavigationService : AccessibilityService() {
                 return true
             }
             if (!hasConsent(context) || !hasRecoveryPermission(context)) return false
+            // The user decides the service state from here on.
+            setReconnectPending(context, false)
 
             val changed = try {
                 val existing = configuredServices(context)
@@ -611,6 +652,7 @@ internal class NavigationService : AccessibilityService() {
                 delay(2_000)
                 if (!needsSystemButtons(app) || !canScheduleRecovery(app)) return@launch
                 restoreButtonsIfDisconnected(app)
+                finishInterruptedReconnect(app)
                 if (!canReconnect(app)) return@launch
                 NavigationLog.record(app, "$trigger · mencoba tersambung ulang", failure = true)
                 if (reconnect(app)) {
@@ -632,15 +674,24 @@ internal class NavigationService : AccessibilityService() {
                 val existing = configuredServices(context)
                 val service = existing.firstOrNull { isVenOSService(context, it) } ?: return false
                 val remaining = existing.filterNot { isVenOSService(context, it) }
-                if (!Settings.Secure.putString(resolver, EnabledServices, remaining.joinToString(":"))) return false
+                // The marker outlives the process, so VenOS can add itself back if it dies before the finally block.
+                if (!setReconnectPending(context, true)) return false
+                if (!Settings.Secure.putString(resolver, EnabledServices, remaining.joinToString(":"))) {
+                    setReconnectPending(context, false)
+                    return false
+                }
                 try {
                     delay(500)
                 } finally {
                     withContext(NonCancellable) {
                         val current = configuredServices(context)
-                        if (hasConsent(context) && !isBankingPaused(context) && current.none { isVenOSService(context, it) }) {
-                            Settings.Secure.putString(resolver, EnabledServices, (current + service).joinToString(":"))
+                        val settled = when {
+                            current.any { isVenOSService(context, it) } -> true
+                            hasConsent(context) && !isBankingPaused(context) ->
+                                Settings.Secure.putString(resolver, EnabledServices, (current + service).joinToString(":"))
+                            else -> true
                         }
+                        if (settled) setReconnectPending(context, false)
                     }
                 }
                 repeat(16) {

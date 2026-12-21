@@ -16,6 +16,12 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 21 Desember 2026
 
+### Navigasi pulih setelah penyambungan ulang terputus
+
+- Bila proses VenOS mati di tengah penyambungan ulang `NavigationService` (setelah menghapus dirinya dari daftar Accessibility dan sebelum menambahkannya kembali), VenOS kini mendaftarkan dirinya kembali saat proses dimulai lagi. Penanda `navigation_reconnect_pending` membedakan kasus ini dari layanan yang dimatikan pengguna. [Penyebab dan verifikasi](NAVIGATION_DIAGNOSTICS.md#venos-hilang-dari-daftar-accessibility-saat-penyambungan-ulang-terputus--21-desember-2026)
+- 191 tes unit lulus (4 baru di `InterruptedReconnectTest`, 1 dilewati). Lint 0 error, 93 warning, sama dengan `HEAD`; peringatan `UseKtx` untuk penanda ditekan karena hasil `commit()` dipakai.
+- Xiaomi 15T Pro (Android 17): tanpa penanda, VenOS yang dihapus dari daftar tetap mati setelah prosesnya dimatikan. Dengan penanda, VenOS terdaftar kembali sekitar 1 detik setelah Home dibuka, lalu terverifikasi `installed=2 ready=2`. Penanda terhapus, layanan lain tidak berubah, preferensi lain sama kecuali cache cuaca, dan tidak ada crash.
+
 ### Opsi developer mati saat membuka aplikasi absensi
 
 - Aplikasi absensi Marissa (`com.kiselindonesia.marissa`) memeriksa opsi developer saat dibuka. Membukanya dari Home, laci, atau Entertainment Mode kini mematikan opsi developer (`development_settings_enabled`) tepat sebelum aplikasi dimulai, lalu menyalakannya kembali saat pengguna kembali ke Home VenOS. Daftar paket ada di `AttendancePackages` (`launcher/AppLauncher.kt`).
@@ -23,7 +29,8 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - `SettingsDeveloperMode` (`launcher/DeveloperMode.kt`) menulis lewat `Settings.Global` dengan `WRITE_SECURE_SETTINGS` dan menyimpan penanda `hidden_for_app` di `developer_mode.xml` sebelum mengubah setelan. Jadi opsi developer tetap pulih di Home walau VenOS mati selama aplikasi absensi terbuka.
 - Pemulihan mengikuti jeda navigasi bank: tidak berjalan sebelum launcher ditinggalkan, saat layar terpisah, atau di luar Home. Bila aplikasi gagal dibuka, opsi developer langsung dinyalakan kembali. Bila setelan tidak dapat diubah, aplikasi tetap dibuka dan toast memberi tahu.
 - 187 tes unit lulus (5 baru di `AppLauncherTest`, 1 dilewati). Lint 0 error, 93 warning, sama dengan `HEAD` yang dijalankan di worktree terpisah; selisih dari 88 berasal dari cek versi dependensi, bukan perubahan ini.
-- Xiaomi 15T Pro (Android 17): sebelum pemasangan, `settings put global development_settings_enabled 0` selama 6 detik tidak mengubah `adb_enabled` dan `adb_wifi_enabled` dan wireless ADB tetap tersambung. Setelah pemasangan, pengguna membuka Marissa dari VenOS dua kali dengan jari. Pada keduanya opsi developer mati sekitar 1 detik setelah `START` dari VenOS, tetap mati selama Marissa terbuka, lalu menyala lagi setelah tombol Home (15:44:31 → 15:44:40 dan 15:44:51 → 15:45:00). USB dan wireless debugging tetap 1 sepanjang uji, penanda di `developer_mode.xml` terhapus setelah pulih, navigasi VenOS terverifikasi `installed=2 ready=2`, tanpa crash, `launcher.xml` sama kecuali cache cuaca, dan `entertainment_extras.xml` sama. Pemantauan setiap ~1 detik lewat ADB tidak dapat membuktikan urutan setelan terhadap `START`; urutannya dijamin kode dan tes unit. Isi layar Marissa tidak dibaca.
+- Xiaomi 15T Pro (Android 17): sebelum pemasangan, `settings put global development_settings_enabled 0` selama 6 detik tidak mengubah `adb_enabled` dan `adb_wifi_enabled` dan wireless ADB tetap tersambung. Setelah pemasangan, pengguna membuka Marissa dari VenOS dua kali dengan jari. Pada keduanya opsi developer mati sekitar 1 detik setelah `START` dari VenOS, tetap mati selama Marissa terbuka, lalu menyala lagi setelah tombol Home (15:44:31 → 15:44:40 dan 15:44:51 → 15:45:00). USB dan wireless debugging tetap 1 sepanjang uji, penanda di `developer_mode.xml` terhapus setelah pulih, navigasi VenOS terverifikasi `installed=2 ready=2`, tanpa crash, `launcher.xml` sama kecuali cache cuaca, dan `entertainment_extras.xml` sama. Pemantauan setiap ~1 detik lewat ADB tidak dapat membuktikan urutan setelan terhadap `START`; urutannya dijamin kode dan tes unit. Isi layar Marissa tidak dibaca. Pengguna mengonfirmasi peringatan opsi developer di Marissa tidak lagi muncul.
+- Panduan menambah aplikasi ke aturan yang ada atau membuat aturan baru disimpan di [APP_LAUNCH_RULES.md](APP_LAUNCH_RULES.md).
 
 ### Pemecahan MainActivity · tata letak Home
 

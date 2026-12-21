@@ -1,5 +1,38 @@
 # Diagnostik navigasi VenOS
 
+## VenOS hilang dari daftar Accessibility saat penyambungan ulang terputus · 21 Desember 2026
+
+**Gejala.** Navigasi VenOS hilang dan tidak pulih sendiri. Di Pengaturan, Accessibility VenOS tampak mati, padahal pengguna tidak mematikannya.
+
+**Penyebab.** Untuk menyambung ulang layanan yang terdaftar tetapi tidak terikat, `reconnectRegisteredService` di `NavigationService.kt` menjalankan tiga langkah:
+
+1. VenOS dihapus dari `enabled_accessibility_services`.
+2. VenOS menunggu 500 ms.
+3. VenOS ditambahkan kembali di blok `finally` dengan `NonCancellable`.
+
+Blok `finally` tetap berjalan bila coroutine dibatalkan, tetapi tidak bila proses mati. Jika proses VenOS mati dalam jeda 500 ms, langkah 3 tidak pernah berjalan. Pemulihan sengaja hanya menyambung ulang layanan yang masih terdaftar, agar tidak menyalakan kembali layanan yang dimatikan pengguna. Akibatnya VenOS tertinggal di luar daftar.
+
+**Kejadian.** Pada 21 Desember 2026 pengguna mendapati navigasi hilang setelah tes perangkat. `am instrument` melakukan force-stop VenOS di akhir setiap putaran ("finished inst"), dan satu force-stop jatuh di jeda tersebut. Penyebab lain yang dapat memicu hal yang sama: HyperOS menghentikan proses, kehabisan memori, atau crash. Saat itu VenOS ditambahkan kembali secara manual dengan `settings put`, tanpa mengubah layanan lain.
+
+**Perbaikan.**
+
+- `reconnectRegisteredService` menyimpan penanda `navigation_reconnect_pending` di preferensi `navigation` dengan `commit()` sebelum langkah 1, lalu menghapusnya setelah VenOS terdaftar kembali. Penanda juga dihapus bila VenOS sengaja tidak ditambahkan, yaitu saat persetujuan dicabut atau navigasi dijeda untuk bank.
+- `recoverIfNeeded` berjalan saat proses VenOS dimulai, saat Home tampil, dan saat layar dibuka. Fungsi ini kini memanggil `finishInterruptedReconnect`. Jika penanda ada dan VenOS tidak terdaftar, VenOS menambahkan dirinya kembali dan mencatat "Layanan navigasi didaftarkan kembali setelah penyambungan ulang terputus".
+- Tanpa penanda, layanan yang hilang tetap dianggap dimatikan pengguna dan tidak ditambahkan.
+- Mengubah layanan lewat Kontrol Cepat menghapus penanda, karena sejak itu keputusan ada di tangan pengguna.
+- Keputusan ini ada di fungsi murni `interruptedReconnect` (`navigation/InterruptedReconnect.kt`), yang diuji oleh `InterruptedReconnectTest` (4 tes).
+
+**Verifikasi di Xiaomi 15T Pro (Android 17).** Pengujian memakai `kill` lewat `run-as`, bukan force-stop.
+
+- Tanpa penanda: VenOS dihapus dari daftar, proses utama dimatikan, lalu Home dibuka. Proses baru berjalan, dan VenOS tetap di luar daftar.
+- Dengan penanda: penanda ditulis dan proses dimatikan dalam satu perintah, lalu Home dibuka.
+  - 16:23:47.877 VenOS mendaftarkan dirinya kembali.
+  - 16:23:48.416 "Layanan navigasi terhubung", lalu `verify installed=2 ready=2`.
+  - Penanda terhapus, layanan Accessibility lain tidak berubah, dan tidak ada crash.
+  - VenOS kini berada di akhir daftar Accessibility. Urutan ini tidak memengaruhi fungsi.
+
+**Masih terbuka.** Uji ini meniru keadaan sesudah proses mati, bukan force-stop yang benar-benar jatuh di jeda 500 ms. Force-stop juga menghapus job terjadwal, sehingga pemulihan baru berjalan saat proses VenOS dimulai lagi, misalnya saat tombol Home ditekan.
+
 ## Video call WhatsApp · 18 Desember 2026
 
 - Selama video call pada Xiaomi 15T Pro, fokus input berada pada `com.whatsapp/.calling.ui.VoipActivityV2` (profil aplikasi ganda u999). Layanan navigasi VenOS pada profil utama u0 terdaftar dan terikat, PID 25789, bilah bernilai 1, dan empat overlay terpasang. Link to Windows juga terikat. Pemeriksaan ADB hanya membaca status jendela dan layanan.
