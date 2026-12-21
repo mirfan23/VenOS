@@ -11,6 +11,7 @@ class HomeWidgetSettingsTest {
         override fun saveSummary(show: Boolean) { saved += "summary" to show }
         override fun saveQuickControls(show: Boolean) { saved += "controls" to show }
         override fun saveCompactClock(enabled: Boolean) { saved += "clock" to enabled }
+        override fun saveSearchPill(show: Boolean) { saved += "search" to show }
     }
 
     @Test
@@ -40,8 +41,15 @@ class HomeWidgetSettingsTest {
         val settings = HomeWidgetSettings(storage, HomeWidgetPreferences(summary = false))
         settings.showSummary(true)
         settings.changeCompactClock(true)
+        settings.showSearchPill(false)
         assertTrue(settings.summary)
         assertTrue(settings.compactClock)
-        assertEquals(listOf("summary" to true, "clock" to true), storage.saved)
+        assertFalse(settings.searchPill)
+        assertEquals(listOf("summary" to true, "clock" to true, "search" to false), storage.saved)
+    }
+
+    @Test
+    fun searchPillIsOnByDefault() {
+        assertTrue(HomeWidgetSettings(FakeStorage(), HomeWidgetPreferences()).searchPill)
     }
 }

@@ -634,6 +634,9 @@ internal fun HomeFooter(
     dock: List<LauncherApp>,
     pageIndex: Int,
     pageCount: Int,
+    searchPill: Boolean,
+    pagesMoving: Boolean,
+    openSearch: () -> Unit,
     icons: LauncherIcons,
     editBoard: HomeEditBoard?,
     widgetBoard: HomeEditBoard,
@@ -677,7 +680,8 @@ internal fun HomeFooter(
         .padding(horizontal = 22.dp, vertical = 8.dp)) {
         val footer: @Composable (Modifier) -> Unit = { modifier ->
             Column(modifier.onSizeChanged { reportHeight(it.height) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                if (pageCount > 1) {
+                // The row stays while the pill is on, so entering edit mode never moves the grid.
+                if (searchPill || pageCount > 1) {
                     Row(
                         Modifier.fillMaxWidth().height(24.dp),
                         horizontalArrangement = Arrangement.Center,
@@ -689,19 +693,14 @@ internal fun HomeFooter(
                                 .padding(horizontal = 8.dp, vertical = 3.dp), color = palette.accent,
                                 style = MaterialTheme.typography.labelSmall)
                         }
-                        Row(
-                            Modifier.padding(horizontal = 8.dp)
-                                .semantics { contentDescription = "Halaman ${pageIndex + 1} dari $pageCount" },
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            repeat(pageCount) { index ->
-                                val color by animateColorAsState(
-                                    if (index == pageIndex) palette.accent else Color.White.copy(alpha = .40f),
-                                    label = "Titik halaman",
-                                )
-                                Box(Modifier.size(6.dp).background(color, RoundedCornerShape(50)))
-                            }
-                        }
+                        val indicator = footerIndicator(
+                            searchPill = searchPill,
+                            pageCount = pageCount,
+                            pagesMoving = rememberPagesMovingWithHold(pagesMoving),
+                            editing = editBoard != null || widgetBoard.drag != null,
+                        )
+                        HomePageIndicator(indicator, pageIndex, pageCount, openSearch,
+                            Modifier.padding(horizontal = 8.dp).fillMaxHeight())
                         if (movingWidget && pageIndex < pageCount - 1) {
                             Text("Halaman ${pageIndex + 2} ›", Modifier.homeEditTarget(widgetBoard, HomeEditTarget.Page(pageIndex + 1))
                                 .padding(horizontal = 8.dp, vertical = 3.dp), color = palette.accent,

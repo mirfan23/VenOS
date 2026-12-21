@@ -2,6 +2,7 @@
 
 Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPMENT_STATUS.md).
 
+- [22 Desember](#pengembangan-22-desember-2026)
 - [21 Desember](#pengembangan-21-desember-2026)
 - [18 Desember](#pengembangan-18-desember-2026)
 - [17 Desember](#pengembangan-17-desember-2026)
@@ -14,7 +15,65 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - [Verifikasi awal](#verifikasi-awal--1-desember-2026)
 - [Riwayat per versi](#catatan-perubahan)
 
+## Pengembangan 22 Desember 2026
+
+### Pencarian global dari pil Search
+
+- Pil di atas Dock kini membuka pencarian global, seperti di HyperOS 4 ([referensi](HYPEROS4_REFERENCE.md#pencarian-global-dari-pil-search)). Sebelumnya pil membuka pencarian laci; sambungan sementara itu dihapus dari `AppDrawer` dan `DrawerLayer`.
+- Pencarian menjadi layar `LauncherScreen.Search` di `launcher/LauncherShell.kt`, digambar oleh `search/GlobalSearchLayer.kt`. Isinya:
+  - Kolom di atas dengan tombol hapus teks, dan petunjuk "— Buka" setelah teks bila ada hasil. Enter membuka hasil teratas, dengan urutan aplikasi, lalu pengaturan, lalu file, lalu pencarian web.
+  - Saat kolom kosong, tampil chip riwayat (maksimal 10) dengan tombol hapus semua.
+  - Hasil teratas berupa lima ikon aplikasi. Aplikasi lain tampil di kartu Aplikasi, empat baris dulu dengan "Tampilkan semua".
+  - Pengaturan berisi 21 pintasan `Settings.ACTION_*`, dicari lewat label dan kata kunci Indonesia serta Inggris.
+  - File menampilkan foto, video, dan audio dari MediaStore lengkap dengan thumbnail, ukuran, dan folder.
+  - "Cari di aplikasi" berisi Web, ditambah Play Store, YouTube, Maps, dan Spotify bila terpasang. Kata kunci baru dikirim ke aplikasi atau web setelah diketuk.
+- Pencocokan mengabaikan huruf besar dan aksen. Urutannya: nama persis, awal nama, awal kata, sebagian nama, lalu kata kunci, termasuk kata dari nama paket seperti `youtube`.
+- Riwayat dan status kartu izin disimpan di `global_search.xml`. Keduanya tidak ikut Backup & Restore.
+- Izin baru `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`, dan `READ_MEDIA_VISUAL_USER_SELECTED`, serta `READ_EXTERNAL_STORAGE` sampai API 32.
+  - Izin diminta hanya dari kartu "Cari juga di foto, video, dan audio", yang dapat disembunyikan.
+  - Setelah dua kali ditolak, tombolnya membuka info aplikasi.
+  - Dokumen seperti PDF tidak tercakup, karena memerlukan izin akses semua file.
+- Gerak:
+  - Buka 240 ms dan tutup 200 ms dengan `FastOutSlowInEasing`. Lapisan memudar dan turun 28 dp, Home beserta Dock buram sampai 24 dp lewat `BlurEffect`, dan wallpaper buram lewat `blurBehindRadius` window dalam 8 langkah. Blur wallpaper dilewati bila blur lintas window dimatikan sistem.
+  - Animasi baru mulai setelah lapisan tergambar sekali. Keyboard muncul setelah halaman terbuka penuh, dan turun saat hasil digulir dengan jari.
+  - Back pertama menurunkan keyboard, Back kedua menutup pencarian. Mengetuk area kosong juga menutupnya.
+- 210 tes unit lulus (13 baru di `GlobalSearchTest`, 1 dilewati). Lint 0 error dan 93 warning, sama dengan sebelumnya.
+- Diuji di Xiaomi 15T Pro (Android 17):
+  - Versi pertama melompat dari posisi 0 ke 0,40 pada frame pertama, karena komposisi awal, fokus keyboard, dan flag blur jatuh di frame yang sama. Setelah perbaikan, log posisi naik mulus dari 0 ke 1 dalam 232 ms dengan frame setiap sekitar 8 ms. Tutup tercatat 200 ms dalam 21 frame.
+  - "bat" dan "baterai" menemukan Battery. "you" menampilkan YouTube dan YT Music. "a" menampilkan kartu Aplikasi, dan "Tampilkan semua (108)" membukanya penuh.
+  - Enter pada "wifi" membuka pengaturan Wi-Fi.
+  - Chip riwayat mengisi kolom, dan tombol hapus mengosongkan `global_search.xml`.
+  - Versi pertama tidak memburamkan Dock dan pil, karena blur hanya terpasang di pager. Kini blur dipasang di seluruh Home.
+  - Pengguna memberi izin media. Gambar uji `venos_cari_uji.png` ditemukan dengan thumbnail, ukuran, dan folder. Enter memunculkan pemilih aplikasi Android karena belum ada aplikasi bawaan untuk gambar. Gambar uji lalu dihapus dari penyimpanan dan MediaStore.
+  - Navigasi terverifikasi `installed=2 ready=2`, VenOS tetap ada di daftar Accessibility, dan tidak ada crash.
+  - Saat uji, satu ketukan yang salah skala membuka aplikasi keuangan dari hasil pencarian. Ketukan berikutnya membuka satu halaman detail di dalamnya tanpa mengubah apa pun; isinya tidak dicatat.
+- Belum diuji di perangkat: sakelar pil di Studio dan alur izin yang ditolak.
+
 ## Pengembangan 21 Desember 2026
+
+### Pil pencarian di atas Dock
+
+- Mengadaptasi "Compact search" HyperOS 4 ([referensi](HYPEROS4_REFERENCE.md#pil-search-dan-titik-halaman)). Saat Home diam, di atas Dock tampil pil kaca "Cari" (Inggris: "Search").
+- Saat halaman digeser, pil menyusut dan memudar menjadi titik halaman dalam 90 ms. Titik bertahan 0,8 detik setelah halaman berhenti, lalu pil kembali dalam 130 ms. Jeda dan durasi mengikuti setelan durasi animasi Android.
+- Mengetuk pil membuka laci dengan kolom pencarian langsung fokus dan keyboard tampil. Permintaan fokus hanya dipakai sekali.
+- Mode Edit dan pemindahan widget tetap menampilkan titik halaman, karena titik dan label "Halaman" di sebelahnya adalah target lepas. Baris indikator tetap ada selama pil aktif, sehingga masuk mode Edit tidak menggeser kisi.
+- Pil aktif secara bawaan dan dapat dimatikan di Studio Tata letak dengan sakelar "Pil pencarian di atas Dock" (kunci `home_search_pill`, ikut dalam Backup & Restore). Tanpa pil, Home kembali ke titik halaman seperti sebelumnya. Pada Home satu halaman dengan pil aktif, baris setinggi 24 dp kini tampil di atas Dock.
+- Pergerakan halaman dibaca dari offset pager, karena geseran jari memakai `dispatchRawDelta` yang tidak tercatat oleh `isScrollInProgress`.
+- Ada 197 tes unit yang lulus: 5 baru di `FooterIndicatorTest`, 1 baru di `HomeWidgetSettingsTest`, dan 1 dilewati. Lint 0 error dan 93 warning, sama seperti sebelumnya.
+- Diuji di Xiaomi 15T Pro (Android 17), dengan Home pengguna yang hanya memiliki satu halaman:
+  - Pil "Search" tampil di atas penanda Dock.
+  - Mengetuk pil membuka laci dengan kolom "Search apps" terfokus dan keyboard tampil (`mInputShown=true`).
+  - Setelah laci ditutup dan dibuka lagi dengan usap ke atas, keyboard tidak muncul.
+  - Mode Edit menyembunyikan pil, dan pil kembali setelah keluar dengan Back.
+  - Tidak ada crash. `launcher.xml` sama kecuali cache cuaca.
+- Uji perubahan pil menjadi titik memakai halaman kosong sementara. Halaman itu ditambahkan lewat editor dengan izin pengguna, lalu dihapus lagi. Hasil rekaman layar:
+  - Pil berubah menjadi dua titik sekitar 50–70 ms setelah halaman mulai bergeser.
+  - Titik aktif pindah setelah halaman berhenti.
+  - Pil kembali 0,8 detik kemudian.
+  - Setelah halaman sementara dihapus, `launcher.xml` sama seperti sebelum uji, kecuali cache cuaca.
+- Sakelar Studio belum diuji di perangkat.
+- Analisis rekaman kedua menunjukkan bahwa pil HyperOS 4 membuka pencarian global (aplikasi, kontak, file, pengaturan, pencarian di dalam aplikasi, dan saran), bukan pencarian laci. Lihat [referensi](HYPEROS4_REFERENCE.md#pencarian-global-dari-pil-search). Untuk sementara, pil VenOS membuka pencarian laci.
+- Saat pemasangan, Accessibility VenOS sudah tidak terdaftar sejak 21:22:24, tanpa penanda penyambungan ulang. Kemungkinan dimatikan dari luar VenOS ketika pengguna memakai launcher HyperOS untuk merekam. Sesuai rancangan, VenOS tidak menyalakannya sendiri.
 
 ### Navigasi pulih setelah penyambungan ulang terputus
 
@@ -76,6 +135,7 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - Pembuka aplikasi untuk profil kerja dan salinan pindah ke `LauncherAppOpener`; paket bank ke `BankingPackages`.
 - `AppLauncherTest` menambah 9 tes, termasuk jeda gagal, fokus tidak kembali, aplikasi gagal dibuka, layar terbagi, dan pembatalan saat Activity dibuat ulang. `MainActivity` turun dari 1.312 ke 1.267 baris. 182 tes unit lulus (1 dilewati), lint 0 error dan 88 warning (sama).
 - Xiaomi 15T Pro (Android 17): Play Store dibuka dari favorit Entertainment Mode dan mode tetap terbuka setelah tombol Home; Mi Remote dibuka dari kisi Home dan tombol Home kembali ke Home; layanan navigasi VenOS tetap aktif pada keduanya. Daftar favorit sempat kosong sesaat setelah pemasangan sampai katalog aplikasi selesai dimuat (perilaku lama). Pengguna membuka myBCA dan BCA mobile dengan jari dari folder Bank: pada keduanya `NavigationService` dilepas (`unbindService`, alasan "navigasi bank") sebelum aplikasi dimulai (14:47:50.450 sebelum 14:47:50.572; 14:47:57.338 sebelum 14:47:57.979) dan tersambung kembali setelah tombol Home. BCA mobile membuka layar utamanya. myBCA membuka activity `getProtocolWarningReason` setelah splash; layanan Accessibility lain milik pengguna (Microsoft Phone Link dan `com.personal.jarvis`) tetap aktif sesuai pengaturan pengguna, jadi peringatan itu tidak berasal dari layanan VenOS. Isi layar bank tidak dibaca.
+- Pengguna kemudian mengonfirmasi bahwa peringatan myBCA tidak lagi muncul saat dibuka dari VenOS, begitu juga peringatan opsi developer di Marissa.
 
 ### Pemecahan MainActivity · overlay dan ShellState
 

@@ -130,6 +130,8 @@ internal fun LazyListScope.studioLayoutItems(
             }
             SettingSwitch(stringResource(R.string.studio_summary_widgets), settings.showHomeSummary,
                 settings::setShowHomeSummary)
+            SettingSwitch(stringResource(R.string.studio_home_search_pill), settings.homeSearchPill,
+                settings::setHomeSearchPill)
             Text("Dock", style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(

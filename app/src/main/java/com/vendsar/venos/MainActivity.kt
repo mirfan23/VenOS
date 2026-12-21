@@ -675,6 +675,8 @@ class MainActivity : ComponentActivity() {
 
         override val compactHomeClock get() = a.homeWidgetSettings.compactClock
         override fun setCompactHomeClock(enabled: Boolean) = a.homeWidgetSettings.changeCompactClock(enabled)
+        override val homeSearchPill get() = a.homeWidgetSettings.searchPill
+        override fun setHomeSearchPill(show: Boolean) = a.homeWidgetSettings.showSearchPill(show)
         override val showHomeSummary get() = a.homeWidgetSettings.summary
         override fun setShowHomeSummary(show: Boolean) = a.homeWidgetSettings.showSummary(show)
         override val autoHideDock get() = a.homeLayout.autoHideDock

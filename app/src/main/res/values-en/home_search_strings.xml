@@ -1,0 +1,4 @@
+<resources>
+    <string name="home_search_pill">Search</string>
+    <string name="studio_home_search_pill">Search pill above the Dock</string>
+</resources>

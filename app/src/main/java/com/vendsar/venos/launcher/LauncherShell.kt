@@ -35,6 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -94,9 +97,12 @@ import com.vendsar.venos.NavigationService
 import com.vendsar.venos.NavigationRecoveryJob
 import com.vendsar.venos.PlaybackBeatService
 import com.vendsar.venos.smartspace.SmartSpaceSettings
+import com.vendsar.venos.search.GlobalSearchLayer
+import com.vendsar.venos.search.GlobalSearchMemory
+import com.vendsar.venos.search.PreferencesGlobalSearchStorage
 
-/** The launcher's screens. Settings is Studio. */
-internal enum class LauncherScreen { Home, Drawer, Settings, Smart, Entertainment }
+/** The launcher's screens. Settings is Studio; Search is the global search over Home. */
+internal enum class LauncherScreen { Home, Drawer, Settings, Smart, Entertainment, Search }
 
 /** What [LauncherShell] needs from the Activity: its holders, window state, and actions. */
 internal interface ShellHost {
@@ -250,6 +256,20 @@ internal fun ShellHost.LauncherShell() {
     LaunchedEffect(screen) {
         if (screen != LauncherScreen.Drawer) shell.cancelDrag()
     }
+    val searchMemory = remember(context) {
+        GlobalSearchMemory(PreferencesGlobalSearchStorage(context.getSharedPreferences("global_search", Context.MODE_PRIVATE)))
+    }
+    val searchOpen = screen == LauncherScreen.Search
+    // The search starts moving once its layer has drawn, so its first composition does not eat the animation.
+    var searchReady by remember { mutableStateOf(false) }
+    val searchPosition = animateFloatAsState(
+        if (searchOpen && searchReady) 1f else 0f,
+        tween(if (searchOpen) 240 else 200, easing = FastOutSlowInEasing),
+        label = "Posisi pencarian",
+    )
+    val searchShowing by remember(searchPosition) { derivedStateOf { searchPosition.value > 0f } }
+    val searchVisible = searchOpen || searchShowing
+    LaunchedEffect(searchVisible) { if (!searchVisible) searchReady = false }
     val drawerScope = rememberCoroutineScope()
     val drawerMotion = remember(drawerScope) { DrawerMotion(drawerScope) }
     var drawerHeight by remember { mutableIntStateOf(1) }
@@ -487,7 +507,7 @@ internal fun ShellHost.LauncherShell() {
                 longPressOpensStudio = shellConditions.homeLongPress,
                 atmosphereVisible = shellConditions.homeAtmosphere,
                 dockGestureEnabled = shellConditions.dockGesture,
-                hiddenFromAccessibility = drawerOpen || smartOpen || screen == LauncherScreen.Entertainment ||
+                hiddenFromAccessibility = drawerOpen || smartOpen || searchOpen || screen == LauncherScreen.Entertainment ||
                     ((studioOpen || showHomeStudio) && !editingHome),
             ),
             studio = if (showHomeStudio) HomeStudioFrame({ studioPosition.value }, { expandedHomeScale }, landscape) else null,
@@ -523,8 +543,27 @@ internal fun ShellHost.LauncherShell() {
             canPickAppWidget = canPickAppWidget,
             updateDrag = ::updateShortcutDrag,
             finishDrag = ::finishShortcutDrag,
+            openSearch = { screen = LauncherScreen.Search },
             modifier = homeSwipeModifier,
+            surface = if (searchVisible) Modifier.graphicsLayer {
+                // Blurs Home and its Dock under the global search; the wallpaper blurs in GlobalSearchLayer.
+                val radius = 24.dp.toPx() * searchPosition.value
+                renderEffect = if (radius > .5f) BlurEffect(radius, radius, TileMode.Clamp) else null
+            } else Modifier,
         )
+        if (searchVisible) {
+            GlobalSearchLayer(
+                position = { searchPosition.value },
+                open = searchOpen,
+                resumed = resumed,
+                apps = apps,
+                icons = icons,
+                memory = searchMemory,
+                launch = ::launch,
+                close = { screen = LauncherScreen.Home },
+                onDrawn = { searchReady = true },
+            )
+        }
         if (drawerVisible || preview == StudioPreviewTarget.Drawer || previewDrawerPosition > 0f) {
             DrawerLayer(
                 motion = drawerMotion,

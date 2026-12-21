@@ -20,7 +20,7 @@ internal object LauncherBackup {
     private val keys = mapOf(
         "home_pages" to "", "home_folders" to "", "primary_home_page" to "",
         "favorites" to "", "home_grid_columns" to 4, "auto_hide_dock" to false,
-        "home_summary" to true, "home_quick_controls" to true, "home_compact_clock" to false,
+        "home_summary" to true, "home_quick_controls" to true, "home_compact_clock" to false, "home_search_pill" to true,
         "drawer_folders" to "", "drawer_group_all" to false, "drawer_short_up" to false,
         "drawer_opacity" to .65f, "smart_opacity" to .65f, "smart_order" to "",
         "adaptive_mode" to "", "adaptive_custom" to 0, "fullscreen_home" to true,

@@ -7,6 +7,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -35,6 +37,7 @@ import com.vendsar.venos.studio.keepStudioSurfaceTouches
 import com.vendsar.venos.weather.WeatherController
 import com.vendsar.venos.weather.hasRain
 import com.vendsar.venos.widgets.HomeWidgetHosting
+import kotlin.math.abs
 
 /** Activity actions Home needs. Kept small so the layer does not depend on MainActivity. */
 internal interface HomeHost {
@@ -111,11 +114,19 @@ internal fun HomeLayer(
     canPickAppWidget: (LauncherApp) -> Boolean,
     updateDrag: (ShortcutDrag?) -> Unit,
     finishDrag: (ShortcutDrag) -> Unit,
+    /** Opens the global search, from the search pill above the Dock. */
+    openSearch: () -> Unit,
+    /** Applied to all of Home, pages and Dock, such as the blur under the global search. */
+    surface: Modifier = Modifier,
     /** Applied to the pager, where Home's swipe gestures attach. */
     modifier: Modifier = Modifier,
 ) {
+    // A drag moves pages with dispatchRawDelta, which isScrollInProgress does not report.
+    val pagesMoving by remember(pager) {
+        derivedStateOf { pager.isScrollInProgress || abs(pager.currentPageOffsetFraction) > .001f }
+    }
     val accessibility = if (conditions.hiddenFromAccessibility) Modifier.semantics { hideFromAccessibility() } else Modifier
-    Box(accessibility.then(if (studio != null) Modifier.studioFrame(studio) else Modifier).drawWithContent {
+    Box(accessibility.then(if (studio != null) Modifier.studioFrame(studio) else Modifier).then(surface).drawWithContent {
         val exposed = exposure()
         if (exposed == null) {
             drawContent()
@@ -155,6 +166,9 @@ internal fun HomeLayer(
             dock = dock,
             pageIndex = layout.pageIndex,
             pageCount = layout.pages.size,
+            searchPill = widgets.searchPill,
+            pagesMoving = pagesMoving,
+            openSearch = openSearch,
             icons = icons,
             editBoard = editBoard,
             widgetBoard = widgetDrag.board,

@@ -81,6 +81,8 @@ internal interface StudioPanelSettings {
 internal interface StudioLayoutSettings {
     val compactHomeClock: Boolean
     fun setCompactHomeClock(enabled: Boolean)
+    val homeSearchPill: Boolean
+    fun setHomeSearchPill(show: Boolean)
     val showHomeSummary: Boolean
     fun setShowHomeSummary(show: Boolean)
     val autoHideDock: Boolean
