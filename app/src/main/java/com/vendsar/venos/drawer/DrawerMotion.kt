@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerInputScope
@@ -28,8 +29,23 @@ internal fun drawerShouldOpen(position: Float, velocityY: Float): Boolean = when
     else -> position > DrawerOpenPosition
 }
 
+/** Which part of Home a drawer gesture uncovers: the strip above the drawer, or one side for an edge swipe. */
+internal data class HomeExposure(val left: Float, val right: Float, val bottom: Float) {
+    val visible get() = right > left && bottom > 0f
+
+    companion object {
+        val Hidden = HomeExposure(0f, 0f, 0f)
+    }
+}
+
+/**
+ * The drawer position, from 0 (closed) to 1 (open), while it follows a finger or settles. [side] is 0 when the
+ * drawer moves vertically and -1 or 1 when an edge swipe closes it sideways toward that side.
+ */
 internal class DrawerMotion(private val scope: CoroutineScope) {
     var position by mutableFloatStateOf(0f)
+        private set
+    var side by mutableIntStateOf(0)
         private set
     private var target: Float? = 0f
     private var animation: Job? = null
@@ -58,6 +74,45 @@ internal class DrawerMotion(private val scope: CoroutineScope) {
             position = next
         }
     }
+
+    /** Follows a vertical gesture at [openness], 0 closed to 1 open. */
+    fun dragVertically(openness: Float) {
+        side = 0
+        dragTo(openness)
+    }
+
+    /** Follows an edge swipe that has moved [distance] of the width; negative closes toward the left. */
+    fun dragFromEdge(distance: Float) {
+        side = if (distance < 0f) -1 else 1
+        dragTo(1f - abs(distance))
+    }
+
+    /** Settles a vertical gesture that ended without a release decision, such as a cancelled one. */
+    fun endVertical(open: Boolean) {
+        if (side == 0 && dragging) settle(open)
+    }
+
+    fun endEdge(open: Boolean) {
+        if (side != 0 && dragging) settle(open)
+    }
+
+    /** Returns to vertical motion once the drawer is hidden or resting open. */
+    fun resetSide(visible: Boolean, open: Boolean) {
+        if (!visible || (open && position == 1f && !dragging)) side = 0
+    }
+
+    /** How far to draw the drawer from its open place, given a Studio preview that also opens it. */
+    fun contentOffset(width: Float, height: Float, previewPosition: Float): Offset {
+        val distance = 1f - maxOf(position, previewPosition)
+        return if (side == 0) Offset(0f, distance * height) else Offset(side * distance * width, 0f)
+    }
+
+    /** The fractions of Home left visible beside the drawer and an incoming Smart Space at [smartPosition]. */
+    fun homeExposure(smartPosition: Float, previewPosition: Float) = HomeExposure(
+        left = maxOf(smartPosition, if (side < 0) position else 0f),
+        right = if (side > 0) 1f - position else 1f,
+        bottom = if (side == 0) 1f - maxOf(position, previewPosition) else 1f,
+    )
 }
 
 // The scrollable grid has its own tracker. Home and the non-scrolling drawer

@@ -1,6 +1,6 @@
 # Kompatibilitas VenOS M0
 
-Uji fisik awal pada 2 Desember 2026 menggunakan Xiaomi 15T Pro (2506BPN68G), Android 16 (API 36), HyperOS `OS3.0.303.0.WOSIDXM`. Catat kembali build dan mode navigasi saat menjalankan pengujian lanjutan.
+Uji fisik awal pada 2 Desember 2026 menggunakan Xiaomi 15T Pro (2506BPN68G), Android 16 (API 36), HyperOS `OS3.0.303.0.WOSIDXM`. Sejak 21 Desember 2026 perangkat yang sama memakai Android 17 (API 37), HyperOS `OS4.0.2.0.XOSIDXM`; hasil uji sebelum tanggal itu berasal dari Android 16. Catat kembali build dan mode navigasi saat menjalankan pengujian lanjutan.
 
 ## Langkah pengujian Xiaomi
 

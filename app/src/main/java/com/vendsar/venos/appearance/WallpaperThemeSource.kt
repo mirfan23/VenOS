@@ -13,14 +13,14 @@ import androidx.core.content.edit
 import java.io.IOException
 import kotlin.math.roundToInt
 
-internal class WallpaperThemeSource(context: Context) {
+internal class WallpaperThemeSource(context: Context) : ThemeSource {
     private val context = context.applicationContext
     private val manager = WallpaperManager.getInstance(this.context)
     private val imports = this.context.getSharedPreferences("wallpaper_theme_source", Context.MODE_PRIVATE)
 
     private data class CacheKey(val id: Int, val colors: WallpaperColors, val mode: AdaptiveMode)
 
-    fun load(mode: AdaptiveMode, custom: Int?): LauncherPalette? {
+    override fun load(mode: AdaptiveMode, custom: Int?): LauncherPalette? {
         if (mode == AdaptiveMode.Custom && custom != null) {
             return LauncherPalette.adaptive(AdaptiveColorEngine.fromCustom(custom))
         }
@@ -71,11 +71,11 @@ internal class WallpaperThemeSource(context: Context) {
         }
     }
 
-    fun clearImport() {
+    override fun clearImport() {
         imports.edit { clear() }
     }
 
-    fun hasImport(): Boolean = imported(wallpaperId(), AdaptiveMode.Intelligent) != null
+    override fun hasImport(): Boolean = imported(wallpaperId(), AdaptiveMode.Intelligent) != null
 
     private fun wallpaperId() = manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
 
