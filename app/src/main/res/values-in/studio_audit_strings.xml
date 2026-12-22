@@ -1,6 +1,5 @@
 <resources>
     <string name="studio_edit_hint">Seret widget atau ikon pada pratinjau Home untuk memindahkannya.</string>
-    <string name="studio_add_quick_controls">Tambahkan Kontrol Cepat</string>
     <string name="studio_home_quick_controls">Kontrol Cepat di Home VenOS</string>
     <string name="studio_panel_transparency">Transparansi panel</string>
     <string name="studio_preview_drawer">Pratinjau laci</string>

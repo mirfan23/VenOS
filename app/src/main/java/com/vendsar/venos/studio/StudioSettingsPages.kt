@@ -1,9 +1,7 @@
 package com.vendsar.venos.studio
 
-import android.content.Intent
 import android.os.Build
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -21,16 +19,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.vendsar.venos.QuickControlsWidget
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.LauncherPalette
 import com.vendsar.venos.VenosLanguageSettings
-import com.vendsar.venos.WidgetSettingsActivity
 import com.vendsar.venos.home.GestureActionPicker
 import com.vendsar.venos.home.SwipeDirection
 import com.vendsar.venos.navigation.NavigationDiagnostics
@@ -46,7 +41,6 @@ internal fun LazyListScope.studioWidgetItems(
     previewTarget: (StudioPreviewTarget) -> Unit,
 ) {
     item {
-        val context = LocalContext.current
         StudioCard {
             Text("Widget VenOS", style = MaterialTheme.typography.titleMedium)
             OutlinedButton(onClick = chooseAndroidWidget) {
@@ -54,15 +48,8 @@ internal fun LazyListScope.studioWidgetItems(
             }
             if (settings.androidWidgetAdded) TextButton(onClick = settings::removeAndroidWidget) { Text("Lepas widget Android") }
             TextButton(onClick = { previewTarget(StudioPreviewTarget.Home) }) { Text(stringResource(R.string.studio_preview_home)) }
-            Text("Cuaca, media, dan perangkat di Home HyperOS.")
-            OutlinedButton(onClick = {
-                context.startActivity(Intent(context, WidgetSettingsActivity::class.java))
-            }) { Text("Tambahkan widget") }
-            OutlinedButton(onClick = {
-                if (!QuickControlsWidget.requestPin(context)) {
-                    Toast.makeText(context, "Tambahkan VenOS · Kontrol Cepat dari menu Widget HyperOS.", Toast.LENGTH_SHORT).show()
-                }
-            }) { Text(stringResource(R.string.studio_add_quick_controls)) }
+            SettingSwitch(stringResource(R.string.studio_summary_widgets), settings.showHomeSummary,
+                settings::setShowHomeSummary)
             SettingSwitch(stringResource(R.string.studio_home_quick_controls), settings.showQuickControls,
                 settings::setShowQuickControls)
         }
@@ -137,8 +124,6 @@ internal fun LazyListScope.studioLayoutItems(
                 Text(stringResource(R.string.studio_compact_clock), Modifier.weight(1f))
                 Switch(checked = settings.compactHomeClock, onCheckedChange = settings::setCompactHomeClock)
             }
-            SettingSwitch(stringResource(R.string.studio_summary_widgets), settings.showHomeSummary,
-                settings::setShowHomeSummary)
             SettingSwitch(stringResource(R.string.studio_home_search_pill), settings.homeSearchPill,
                 settings::setHomeSearchPill)
             Text("Dock", style = MaterialTheme.typography.titleMedium)

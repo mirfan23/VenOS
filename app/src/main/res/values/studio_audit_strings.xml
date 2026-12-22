@@ -1,6 +1,5 @@
 <resources>
     <string name="studio_edit_hint">Drag widgets or icons in the Home preview to move them.</string>
-    <string name="studio_add_quick_controls">Add Quick Controls</string>
     <string name="studio_home_quick_controls">Quick Controls on VenOS Home</string>
     <string name="studio_panel_transparency">Panel transparency</string>
     <string name="studio_preview_drawer">Preview app drawer</string>

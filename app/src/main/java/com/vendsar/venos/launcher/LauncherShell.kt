@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
@@ -96,6 +97,8 @@ import com.vendsar.venos.studio.StudioSettingsHost
 import com.vendsar.venos.studio.StudioPreviewTarget
 import com.vendsar.venos.weather.WeatherController
 import com.vendsar.venos.widgets.HomeWidgetHosting
+import com.vendsar.venos.widgets.VenOSWidgetChoice
+import com.vendsar.venos.widgets.WidgetUndoBar
 import com.vendsar.venos.NavigationService
 import com.vendsar.venos.NavigationRecoveryJob
 import com.vendsar.venos.PlaybackBeatService
@@ -363,8 +366,27 @@ internal fun ShellHost.LauncherShell() {
     )
     // Whether the Studio sheet of edit mode still shows, while it closes too; derived so frames skip recomposing.
     val studioSheetShown by remember { derivedStateOf { expandedHomeScale > .36f } }
+    // The last widget taken off with ⊖, which Undo can bring back for a few seconds.
+    var undoWidget by remember { mutableStateOf<HomeBlock?>(null) }
     fun removeHomeWidget(block: HomeBlock) {
-        if (!homeWidgetSettings.remove(block) && block == HomeBlock.Android) homeWidgets.remove()
+        if (undoWidget == HomeBlock.Android) homeWidgets.forget()
+        val removed = homeWidgetSettings.remove(block) || block == HomeBlock.Android && homeWidgets.detach()
+        undoWidget = if (removed) block else null
+    }
+    fun undoWidgetRemoval() {
+        when (undoWidget) {
+            HomeBlock.Summary -> homeWidgetSettings.showSummary(true)
+            HomeBlock.Controls -> homeWidgetSettings.showQuickControls(true)
+            HomeBlock.Android -> homeWidgets.restore()
+            else -> Unit
+        }
+        undoWidget = null
+    }
+    LaunchedEffect(undoWidget) {
+        val block = undoWidget ?: return@LaunchedEffect
+        delay(5_000)
+        if (block == HomeBlock.Android) homeWidgets.forget()
+        undoWidget = null
     }
     val directWidgetBoard = remember { HomeEditBoard() }
     var widgetDragOrigin by remember { mutableStateOf<Int?>(null) }
@@ -678,14 +700,25 @@ internal fun ShellHost.LauncherShell() {
         if (editingHome) editBoard.drag?.let { HomeEditGhost(it) }
         if (widgetEdgePage != null) directWidgetBoard.drag?.let { HomeEditGhost(it) }
         StudioPreviewLayer(preview, studio)
+        WidgetUndoBar(undoWidget != null, ::undoWidgetRemoval, Modifier.align(Alignment.BottomCenter))
     }
     ShellOverlays(
         shell = shell,
         resumed = resumed,
         widgetProviders = { app -> app?.let(::widgetsForApp) ?: appWidgetProviders },
         packageManager = packageManager,
-        compactWidgetPicker = showHomeStudio,
+        venOSWidgets = buildList {
+            if (!homeWidgetSettings.summary) add(VenOSWidgetChoice(
+                "summary", "Cuaca, media, dan perangkat", "Cuaca, lagu yang diputar, baterai, RAM, dan penyimpanan.", "4 × 2",
+            ))
+            if (!homeWidgetSettings.quickControls) add(VenOSWidgetChoice(
+                "controls", "Kontrol Cepat", "Wi-Fi, Bluetooth, senter, dan pintasan lain.", "4 × 1",
+            ))
+        },
         chooseWidget = homeWidgets::choose,
+        chooseVenOSWidget = { choice ->
+            if (choice.key == "summary") homeWidgetSettings.showSummary(true) else homeWidgetSettings.showQuickControls(true)
+        },
         useLocation = ::requestAutomaticWeather,
         choosePlace = weather::selectPlace,
     )

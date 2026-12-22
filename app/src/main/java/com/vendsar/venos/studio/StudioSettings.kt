@@ -55,6 +55,8 @@ internal interface StudioWidgetSettings {
     fun removeAndroidWidget()
     val showQuickControls: Boolean
     fun setShowQuickControls(show: Boolean)
+    val showHomeSummary: Boolean
+    fun setShowHomeSummary(show: Boolean)
 }
 
 internal interface StudioBackupSettings {
@@ -88,8 +90,6 @@ internal interface StudioLayoutSettings {
     fun setCompactHomeClock(enabled: Boolean)
     val homeSearchPill: Boolean
     fun setHomeSearchPill(show: Boolean)
-    val showHomeSummary: Boolean
-    fun setShowHomeSummary(show: Boolean)
     val autoHideDock: Boolean
     fun updateDockAutoHide(enabled: Boolean)
     val gridColumns: Int

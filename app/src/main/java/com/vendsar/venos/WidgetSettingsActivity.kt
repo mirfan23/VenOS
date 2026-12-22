@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -68,6 +69,8 @@ class WidgetSettingsActivity : ComponentActivity() {
                             Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
+                            // A visible way out: the page also opens from a HyperOS widget, where Back gestures can miss it.
+                            TextButton(onClick = ::finish) { Text("‹ Kembali") }
                             Text("VenOS", style = MaterialTheme.typography.headlineLarge)
                             Text("Cuaca, media, dan perangkat di Home HyperOS.")
                             if (getSystemService(AppWidgetManager::class.java).isRequestPinAppWidgetSupported) {

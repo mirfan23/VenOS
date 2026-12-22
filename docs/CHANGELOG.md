@@ -17,6 +17,21 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Versi 0.6.0: Widget Home Tahap 1
+
+Tahap 1 dari [rencana widget Home](HOME_WIDGETS.md), untuk keluhan 3, 6, dan 7.
+
+- Tombol yang memasang widget ke Home HyperOS ("Tambahkan widget" dan "Tambahkan Kontrol Cepat") dihapus dari Studio → Widgets, termasuk string `studio_add_quick_controls`. Penyedia `VenOSWidget` dan `QuickControlsWidget` tetap ada, jadi widget yang sudah terpasang di HyperOS tetap jalan.
+- Sakelar "Cuaca, media, dan perangkat di Home" pindah dari Tata letak Home ke Studio → Widgets, di samping "Kontrol Cepat di Home VenOS". `showHomeSummary` ikut pindah dari `StudioLayoutSettings` ke `StudioWidgetSettings`; adaptor di `MainActivity` tidak berubah.
+- `WidgetSettingsActivity`, yang kini hanya terbuka dari widget VenOS di HyperOS, diberi tombol "‹ Kembali".
+- Pemilih widget menjadi lembar bawah ala "Add widgets" HyperOS (`AndroidWidgetPicker` di `widgets/HomeWidgetHosting.kt`): pencarian, pratinjau besar dalam dua kolom, dikelompokkan per aplikasi, dengan ukuran sel (target cell Android 12, atau rumus `(dp + 30) / 70`). Widget selebar 3 sel atau lebih memakai dua kolom. Widget VenOS yang sedang tersembunyi tampil paling atas dan memilihnya menampilkannya lagi di Home. Lembar meluncur turun dulu sebelum widget ditambahkan. Dipakai juga oleh Entertainment Mode.
+- Setelah ⊖, pil "Widget dilepas · Urungkan" (`widgets/WidgetUndoBar.kt`) naik di atas Dock selama 5 detik. Widget Android yang dilepas tetap terikat (`HomeWidgetHosting.detach`) sampai waktunya habis, jadi Urungkan mengembalikan widget yang sama tanpa setelan ulang. Widget yang tertinggal saat proses mati dihapus pada start berikutnya.
+- Ringkasan menu Studio ikut diperbarui: Tata letak Home menjadi "Kisi, jam, pencarian, dan Dock", dan Widgets menjadi "Widget Android, ringkasan, dan Kontrol Cepat".
+- Verifikasi: build lulus, 220 tes unit lulus (1 dilewati), lint 0 error dan 89 warning (sama dengan sebelumnya, tidak ada yang baru di file yang diubah). Di Xiaomi (build rilis 0.6.0, Soft glass):
+  - Pemilih menampilkan Kontrol Cepat yang tersembunyi di kelompok VenOS paling atas, lalu widget per aplikasi dengan ukuran sel. Mencari "music" hanya menyisakan widget Music. Back menutup keyboard lalu lembar, dan mode Edit tetap terbuka. Memilih Kontrol Cepat menampilkannya lagi di Home.
+  - ⊖ lalu Urungkan mengembalikan Kontrol Cepat, Ringkasan, dan widget Android (jadwal salat, tanpa setelan ulang). Pil hilang sendiri setelah 5 detik, dan ketukan di tempat lain tidak menutupnya.
+  - Studio → Widgets berisi kedua sakelar tanpa tombol HyperOS.
+
 ### Versi 0.5.2: Entertainment Mode berkaca
 
 - Pengguna melaporkan Entertainment Mode belum berkaca. Penyebabnya: palet profilnya dibuat ulang tanpa gaya, sehingga selalu tampil Bawaan, dan latarnya gelap padat. Perubahannya:

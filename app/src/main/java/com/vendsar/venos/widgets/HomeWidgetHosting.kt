@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -28,11 +27,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -42,6 +37,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.edit
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.floatingSheet
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.glassInset
+import kotlinx.coroutines.launch
 
 internal class HomeWidgetHosting(
     private val activity: Activity,
@@ -60,6 +78,50 @@ internal class HomeWidgetHosting(
         set(value) = preferences.edit { putInt(pendingKey, value) }
 
     val added: Boolean get() = id != InvalidId
+
+    // A widget taken off Home stays bound until its Undo expires; a restart deletes one left behind.
+    private val removedKey = "${preferenceKey}_removed"
+
+    init {
+        val left = preferences.getInt(removedKey, InvalidId)
+        if (left != InvalidId) {
+            preferences.edit { remove(removedKey) }
+            host.deleteAppWidgetId(left)
+        }
+    }
+
+    /** Takes the widget off Home but keeps it bound, so [restore] can bring it back. */
+    fun detach(): Boolean {
+        val old = id
+        if (old == InvalidId) return false
+        forget()
+        preferences.edit {
+            remove(preferenceKey)
+            putInt(removedKey, old)
+        }
+        id = InvalidId
+        return true
+    }
+
+    fun restore() {
+        val old = preferences.getInt(removedKey, InvalidId)
+        if (old == InvalidId) return
+        val current = id
+        preferences.edit {
+            putInt(preferenceKey, old)
+            remove(removedKey)
+        }
+        id = old
+        if (current != InvalidId && current != old) host.deleteAppWidgetId(current)
+    }
+
+    /** Deletes the widget [detach] kept for Undo. */
+    fun forget() {
+        val old = preferences.getInt(removedKey, InvalidId)
+        if (old == InvalidId) return
+        preferences.edit { remove(removedKey) }
+        host.deleteAppWidgetId(old)
+    }
 
     fun start() = host.startListening()
     fun stop() = host.stopListening()
@@ -138,6 +200,7 @@ internal class HomeWidgetHosting(
     }
 
     private fun save(widget: Int) {
+        forget()
         val old = id
         preferences.edit {
             putInt(preferenceKey, widget)
@@ -176,65 +239,176 @@ internal class HomeWidgetHosting(
     }
 }
 
+/** A built-in VenOS widget that is hidden from Home and can be added back from the picker. */
+internal data class VenOSWidgetChoice(val key: String, val label: String, val description: String, val cells: String)
+
+private sealed interface PickerRow {
+    data class Header(val label: String) : PickerRow
+    data class VenOS(val choice: VenOSWidgetChoice) : PickerRow
+    data class Android(val provider: AppWidgetProviderInfo, val label: String, val columns: Int, val rows: Int) : PickerRow
+}
+
+/** Cell size the widget asks for: the Android 12 target cells, otherwise the classic size formula. */
+private fun AppWidgetProviderInfo.cellSize(density: Float): Pair<Int, Int> {
+    if (Build.VERSION.SDK_INT >= 31 && targetCellWidth > 0 && targetCellHeight > 0) {
+        return targetCellWidth.coerceIn(1, 5) to targetCellHeight.coerceIn(1, 5)
+    }
+    fun cells(px: Int) = (((px / density) + 30f) / 70f).toInt().coerceIn(1, 5)
+    return cells(minWidth) to cells(minHeight)
+}
+
+/**
+ * The "Add widgets" sheet, after HyperOS: large previews in two columns, grouped by app, with search.
+ * Hidden VenOS widgets come first.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AndroidWidgetPicker(
     providers: List<AppWidgetProviderInfo>,
     packageManager: android.content.pm.PackageManager,
     close: () -> Unit,
     choose: (AppWidgetProviderInfo) -> Unit,
-    compact: Boolean = false,
+    venos: List<VenOSWidgetChoice> = emptyList(),
+    chooseVenOS: (VenOSWidgetChoice) -> Unit = {},
 ) {
-    AlertDialog(
+    val palette = LocalLauncherPalette.current
+    val density = LocalContext.current.resources.displayMetrics.density
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    var query by rememberSaveable { mutableStateOf("") }
+    // Hide the sheet first, so it slides away before the widget appears or its setup opens.
+    fun finish(action: () -> Unit) {
+        scope.launch { sheet.hide() }.invokeOnCompletion { action() }
+    }
+    val entries = remember(providers, packageManager) {
+        providers.map { provider ->
+            val (columns, rows) = provider.cellSize(density)
+            val app = runCatching {
+                packageManager.getApplicationLabel(packageManager.getApplicationInfo(provider.provider.packageName, 0)).toString()
+            }.getOrDefault(provider.provider.packageName)
+            app to PickerRow.Android(provider, provider.loadLabel(packageManager), columns, rows)
+        }
+    }
+    val rows = remember(entries, venos, query) {
+        val needle = query.trim().lowercase()
+        fun matches(vararg text: String) = needle.isEmpty() || text.any { needle in it.lowercase() }
+        buildList {
+            val own = venos.filter { matches("VenOS", it.label, it.description) }
+            if (own.isNotEmpty()) {
+                add(PickerRow.Header("VenOS"))
+                own.forEach { add(PickerRow.VenOS(it)) }
+            }
+            entries.filter { (app, row) -> matches(app, row.label) }
+                .groupBy({ it.first }, { it.second })
+                .toSortedMap(String.CASE_INSENSITIVE_ORDER)
+                .forEach { (app, widgets) ->
+                    add(PickerRow.Header(app))
+                    addAll(widgets.sortedBy { it.label.lowercase() })
+                }
+        }
+    }
+    ModalBottomSheet(
         onDismissRequest = close,
-        title = { Text(if (compact) "Pilih widget" else "Widget Android") },
-        text = {
-            Column {
-                if (providers.isEmpty()) Text("Belum ada widget dari aplikasi lain.")
-                LazyColumn(Modifier.heightIn(max = 380.dp)) {
-                    items(providers, key = { it.provider.flattenToString() }) { provider ->
-                        val label = remember(provider, packageManager) { provider.loadLabel(packageManager) }
-                        if (compact) {
-                            Box(Modifier.fillMaxWidth()) {
-                                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    Text(label, style = MaterialTheme.typography.titleSmall)
-                                    AndroidWidgetPreview(provider, label, compact = true)
-                                }
-                                Box(Modifier.matchParentSize().clickable(onClickLabel = "Tambahkan $label") {
-                                    choose(provider)
-                                })
-                            }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .10f))
-                        } else {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant,
+        sheetState = sheet,
+        containerColor = palette.floatingSheet(),
+        contentColor = Color.White,
+    ) {
+        Column(Modifier.fillMaxWidth().fillMaxHeight(.92f).padding(horizontal = 16.dp)) {
+            Text("Tambahkan widget", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                singleLine = true,
+                shape = RoundedCornerShape(19.dp),
+                placeholder = { Text("Cari widget") },
+            )
+            if (rows.isEmpty()) {
+                Text(
+                    if (query.isBlank()) "Belum ada widget dari aplikasi lain." else "Tidak ada widget yang cocok.",
+                    Modifier.padding(vertical = 24.dp),
+                    color = Color.White.copy(alpha = .7f),
+                )
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 24.dp),
+            ) {
+                items(
+                    rows,
+                    key = { row ->
+                        when (row) {
+                            is PickerRow.Header -> "h:${row.label}"
+                            is PickerRow.VenOS -> "v:${row.choice.key}"
+                            is PickerRow.Android -> "a:${row.provider.provider.flattenToString()}"
+                        }
+                    },
+                    span = { row ->
+                        GridItemSpan(if (row is PickerRow.Header || row is PickerRow.Android && row.columns >= 3) 2 else 1)
+                    },
+                ) { row ->
+                    when (row) {
+                        is PickerRow.Header -> Text(
+                            row.label, Modifier.padding(top = 10.dp, start = 4.dp),
+                            style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = .72f),
+                        )
+                        is PickerRow.VenOS -> PickerTile(row.choice.label, row.choice.cells, "Tambahkan ${row.choice.label}",
+                            onClick = { finish { chooseVenOS(row.choice) } }) {
+                            Column(
+                                Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(12.dp))
+                                    .background(palette.accent.copy(alpha = .22f)).padding(12.dp),
+                                verticalArrangement = Arrangement.Center,
                             ) {
-                                Box {
-                                    Column(
-                                        Modifier.fillMaxWidth().padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(7.dp),
-                                    ) {
-                                        AndroidWidgetPreview(provider, label)
-                                        Text(label, style = MaterialTheme.typography.titleSmall)
-                                    }
-                                    Box(Modifier.matchParentSize().clickable(onClickLabel = "Tambahkan $label") {
-                                        choose(provider)
-                                    })
-                                }
+                                Text("VenOS", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = .7f))
+                                Text(row.choice.description, style = MaterialTheme.typography.bodySmall)
                             }
+                        }
+                        is PickerRow.Android -> PickerTile(row.label, "${row.columns} × ${row.rows}", "Tambahkan ${row.label}",
+                            onClick = { finish { choose(row.provider) } }) {
+                            AndroidWidgetPreview(row.provider, row.label, height = (row.rows * 56).coerceIn(88, 180).dp)
                         }
                     }
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = close) { Text("Tutup") } },
-    )
+        }
+    }
 }
 
 @Composable
-private fun AndroidWidgetPreview(provider: AppWidgetProviderInfo, label: String, compact: Boolean = false) {
+private fun PickerTile(
+    label: String,
+    cells: String,
+    action: String,
+    onClick: () -> Unit,
+    preview: @Composable () -> Unit,
+) {
+    val palette = LocalLauncherPalette.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = palette.glassInset(Color.White.copy(alpha = .08f)),
+        contentColor = Color.White,
+        border = glassBorder(),
+    ) {
+        Box {
+            Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                preview()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 2)
+                    Text(cells, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = .62f))
+                }
+            }
+            // The overlay takes the tap, so widget previews that are live views cannot swallow it.
+            Box(Modifier.matchParentSize().clickable(onClickLabel = action, onClick = onClick))
+        }
+    }
+}
+
+@Composable
+private fun AndroidWidgetPreview(provider: AppWidgetProviderInfo, label: String, height: Dp) {
     val context = LocalContext.current
     val image = remember(provider, context) {
         runCatching { provider.loadPreviewImage(context, 0) }.getOrNull()
@@ -249,7 +423,7 @@ private fun AndroidWidgetPreview(provider: AppWidgetProviderInfo, label: String,
         } else null
     }
     Box(
-        Modifier.fillMaxWidth().height(if (compact) 72.dp else 92.dp).clip(RoundedCornerShape(10.dp)),
+        Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center,
     ) {
         AndroidView(

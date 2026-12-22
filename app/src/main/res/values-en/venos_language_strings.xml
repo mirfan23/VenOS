@@ -75,9 +75,9 @@
     <string name="ent_move_earlier">Move earlier</string>
     <string name="ent_move_later">Move later</string>
     <string name="studio_layout_title">Home layout</string>
-    <string name="studio_layout_summary">Grid and widgets</string>
+    <string name="studio_layout_summary">Grid, clock, search and Dock</string>
     <string name="studio_widgets_title">Widgets</string>
-    <string name="studio_widgets_summary">Android widgets and Quick Controls</string>
+    <string name="studio_widgets_summary">Android, summary and Quick Controls widgets</string>
     <string name="studio_panels_title">Panel appearance</string>
     <string name="studio_panels_summary">App drawer and Smart Space transparency</string>
     <string name="studio_atmosphere_title">Atmosphere</string>

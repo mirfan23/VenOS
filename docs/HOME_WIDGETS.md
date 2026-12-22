@@ -47,7 +47,7 @@ Sumber:
 
 Keputusan pengguna (22 Desember 2026): Tahap 1 dulu, lalu Tahap 2.
 
-**Tahap 1: perbaikan cepat untuk keluhan 3, 6, dan 7**
+**Tahap 1: perbaikan cepat untuk keluhan 3, 6, dan 7** (selesai di 0.6.0, [detail](CHANGELOG.md#versi-060-widget-home-tahap-1))
 
 - Tombol yang memasang widget ke Home HyperOS dihapus dari Studio: "Tambahkan widget" (membuka `WidgetSettingsActivity`) dan "Tambahkan Kontrol Cepat" (`QuickControlsWidget.requestPin`). Penyedia widget `VenOSWidget` dan `QuickControlsWidget` tetap ada, jadi widget yang sudah terpasang di HyperOS tidak rusak.
 - Semua sakelar widget berkumpul di Studio → Widgets. Sakelar "Cuaca, media, dan perangkat di Home" pindah dari Studio → Tata letak Home ke Studio → Widgets, di samping "Kontrol Cepat di Home VenOS".
