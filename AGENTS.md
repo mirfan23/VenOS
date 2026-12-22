@@ -19,3 +19,8 @@ Update `docs/DEVELOPMENT_STATUS.md` as part of every VenOS change. Keep current 
 ## MainActivity decomposition
 
 `MainActivity.kt` is being split according to `docs/MAINACTIVITY_SPLIT.md`. Every change that moves, splits, or adds code in `MainActivity` must update that document in the same change: progress table, file size, rules learned, and the log row with verification.
+
+## Versioning
+
+Bump the version in `app/build.gradle.kts` in every `feat` or `fix` commit, never in docs-only or refactor-only commits. Increase `versionCode` by 1. Raise the minor part of `versionName` for a feature (`0.5.0` → `0.6.0`) and the patch part for a fix (`0.5.0` → `0.5.1`). Name the new version in `docs/DEVELOPMENT_STATUS.md` and in the dated `docs/CHANGELOG.md` section.
+

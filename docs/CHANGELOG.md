@@ -17,6 +17,11 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Versi 0.5.0
+
+- Versi naik dari `0.4.63-widget-preview` (kode 96), yang tidak berubah sejak 18 Desember, ke `0.5.0` (kode 97). Versi ini mencakup pil Search dan pencarian global, ubah ukuran folder, mode Edit dan gaya kaca HyperOS, aturan aplikasi absensi, perbaikan navigasi, dan pemecahan `MainActivity`.
+- Mulai sekarang setiap commit `feat` menaikkan versi minor dan setiap commit `fix` menaikkan patch, dengan `versionCode` naik 1. Aturannya ada di `AGENTS.md`.
+
 ### Performa build rilis dan Soft glass yang terbaca
 
 - Lag yang dilaporkan pengguna terutama berasal dari build debug. Pengukuran `dumpsys gfxinfo` di Xiaomi 15T Pro (Android 17): Laci, Smart Space, dan mode Edit masing-masing dibuka-tutup 3 kali, dan putaran pertama setelah pemasangan diabaikan karena aplikasi masih dikompilasi.

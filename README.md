@@ -2,7 +2,7 @@
 
 VenOS adalah launcher Android buatan sendiri yang ditulis dengan Kotlin dan Jetpack Compose (Material 3). Tampilannya mengadaptasi HyperOS 4. VenOS dikembangkan dan diuji di Xiaomi 15T Pro dengan HyperOS 4 (Android 17).
 
-Proyek ini masih dalam pengembangan (versi `0.4.x`). Status terbaru ada di [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+Proyek ini masih dalam pengembangan (versi `0.5.x`). Status terbaru ada di [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 
 ## Fitur
 

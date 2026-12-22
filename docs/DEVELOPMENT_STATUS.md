@@ -1,6 +1,6 @@
 # Status pengembangan VenOS
 
-Diperbarui 22 Desember 2026. Modul `app`, paket `com.vendsar.venos`. Build debug **0.4.63-widget-preview** (kode 96) dengan jeda aksesibilitas perbankan otomatis, Backup & Restore serta perbaikan label Studio, Home, Drawer dan Smart Space terpasang di Xiaomi 15T Pro. Build berhasil, uji unit lulus 88 dengan satu dilewati, regresi perangkat 23 lulus, 2 dilewati dan 1 gagal, serta lint 0 error, 77 warning, dan 7 hint.
+Diperbarui 22 Desember 2026. Modul `app`, paket `com.vendsar.venos`. Versi **0.5.0** (kode 97) sejak 22 Desember 2026; sebelumnya build debug **0.4.63-widget-preview** (kode 96) dengan jeda aksesibilitas perbankan otomatis, Backup & Restore serta perbaikan label Studio, Home, Drawer dan Smart Space terpasang di Xiaomi 15T Pro. Build berhasil, uji unit lulus 88 dengan satu dilewati, regresi perangkat 23 lulus, 2 dilewati dan 1 gagal, serta lint 0 error, 77 warning, dan 7 hint.
 
 ## Prioritas dan verifikasi
 
