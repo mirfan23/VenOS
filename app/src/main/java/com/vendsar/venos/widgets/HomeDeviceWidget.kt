@@ -23,7 +23,9 @@ import com.vendsar.venos.VenOSWidget
 import com.vendsar.venos.appearance.LocalLauncherPalette
 import com.vendsar.venos.appearance.GlassStyle
 import com.vendsar.venos.appearance.inset
+import com.vendsar.venos.appearance.edgeStops
 import com.vendsar.venos.appearance.rim
+import com.vendsar.venos.appearance.sheen
 import com.vendsar.venos.appearance.widgetSurface
 import com.vendsar.venos.media.SmartTrack
 import com.vendsar.venos.media.track
@@ -64,14 +66,14 @@ internal fun HomeDeviceWidget(
             // In the glass styles the cards are light panes over the translucent widget, tinted when they show news.
             val tinted = if (glass) palette.accent.copy(alpha = .16f) else lerp(palette.panel, palette.accent, .13f)
             view.findViewById<View>(R.id.widget_surface)
-                .setHomeWidgetBackground(palette.widgetSurface, stroke, 22)
-            view.findViewById<View>(R.id.widget_weather_card).setHomeWidgetBackground(tinted, stroke, 15)
+                .setHomeWidgetBackground(palette.widgetSurface, stroke, 22, palette.style, pane = true)
+            view.findViewById<View>(R.id.widget_weather_card).setHomeWidgetBackground(tinted, stroke, 15, palette.style)
             view.findViewById<View>(R.id.widget_media_card).setHomeWidgetBackground(
                 if (track?.playing == true) tinted else palette.inset,
-                stroke, 15,
+                stroke, 15, palette.style,
             )
             for (card in listOf(R.id.widget_battery_card, R.id.widget_ram_card, R.id.widget_storage_card)) {
-                view.findViewById<View>(card).setHomeWidgetBackground(palette.inset, stroke, 15)
+                view.findViewById<View>(card).setHomeWidgetBackground(palette.inset, stroke, 15, palette.style)
             }
             for (icon in listOf(R.id.widget_weather_icon, R.id.widget_refresh, R.id.widget_toggle)) {
                 view.findViewById<ImageView>(icon).setColorFilter(palette.accent.toArgb())
@@ -96,12 +98,26 @@ internal fun HomeDeviceWidget(
 }
 
 
-internal fun View.setHomeWidgetBackground(fill: Color, stroke: Color, radiusDp: Int) {
+/**
+ * A rounded background with a 1 dp edge. In the glass styles of [style] the edge is the gradient of glass
+ * instead of [stroke], and a [pane] also gets the light along its top, so the widget reads as glass, not flat.
+ */
+internal fun View.setHomeWidgetBackground(
+    fill: Color,
+    stroke: Color,
+    radiusDp: Int,
+    style: GlassStyle = GlassStyle.Default,
+    pane: Boolean = false,
+) {
     val density = resources.displayMetrics.density
-    val drawable = GradientDrawable().apply {
+    val edgeWidth = density.roundToInt().coerceAtLeast(1)
+    val edge = style.edgeStops
+    val drawable = if (edge != null) {
+        GlassPaneDrawable(fill, radiusDp * density, edgeWidth.toFloat(), edge, if (pane) style.sheen else 0f)
+    } else GradientDrawable().apply {
         cornerRadius = radiusDp * density
         setColor(fill.toArgb())
-        setStroke(density.roundToInt().coerceAtLeast(1), stroke.toArgb())
+        setStroke(edgeWidth, stroke.toArgb())
     }
     // Keep the XML spacing when replacing the background drawable.
     val start = paddingStart

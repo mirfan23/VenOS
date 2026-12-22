@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.glassCard
 import com.vendsar.venos.launcher.LauncherApp
 import com.vendsar.venos.media.MusicBackgroundUsage
 import com.vendsar.venos.media.MusicListeningSlice
@@ -100,7 +102,7 @@ internal fun EntertainmentStatsPage(
 ) {
     val palette = LocalLauncherPalette.current
     var expanded by rememberSaveable { mutableStateOf<EntertainmentCategory?>(null) }
-    Column(modifier.entertainmentBackground(palette).testTag("entertainment-stats"),
+    Column(modifier.entertainmentBackground(palette, overlay = true).testTag("entertainment-stats"),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = close, enabled = enabled) {
@@ -154,8 +156,8 @@ internal fun EntertainmentStatsPage(
 @Composable
 private fun StatsPeriods(period: GameUsagePeriod, enabled: Boolean, onPeriod: (GameUsagePeriod) -> Unit) {
     val palette = LocalLauncherPalette.current
-    Surface(color = palette.glass, shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, palette.accent.copy(alpha = .14f))) {
+    Surface(color = palette.glassCard(), shape = RoundedCornerShape(16.dp),
+        border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .14f)))) {
         Row(Modifier.fillMaxWidth().selectableGroup().padding(3.dp)) {
             GameUsagePeriod.entries.forEach { option ->
                 val label = when (option) {
@@ -250,7 +252,7 @@ private fun CategoryStatsRow(
     val shape = RoundedCornerShape(16.dp)
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "Category disclosure")
     val label = if (data.category == EntertainmentCategory.Music) R.string.ent_stats_music else R.string.game_usage_title
-    Surface(modifier, shape = shape, color = palette.glass) {
+    Surface(modifier, shape = shape, color = palette.glassCard(), border = glassBorder()) {
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().clip(shape).clickable(enabled = enabled, onClick = toggle).padding(13.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -397,8 +399,8 @@ private fun ReadingRow(label: String, value: String, subtitle: String? = null) {
 @Composable
 private fun StatsSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val palette = LocalLauncherPalette.current
-    Surface(modifier.fillMaxWidth(), color = palette.glass, shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, palette.accent.copy(alpha = .14f))) {
+    Surface(modifier.fillMaxWidth(), color = palette.glassCard(), shape = RoundedCornerShape(18.dp),
+        border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .14f)))) {
         Column(Modifier.fillMaxWidth().padding(14.dp).animateContentSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }

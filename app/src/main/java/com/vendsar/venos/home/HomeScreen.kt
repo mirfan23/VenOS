@@ -385,15 +385,15 @@ internal fun HomeScreen(
                                     verticalArrangement = Arrangement.Center,
                                 ) {
                                     Icon(painterResource(R.drawable.ss_settings), contentDescription = null,
-                                        modifier = Modifier.size(21.dp), tint = palette.accent)
-                                    Text(
-                                        stringResource(R.string.cc_shortcut),
-                                        modifier = Modifier.clearAndSetSemantics {},
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
+                                        modifier = Modifier.size(26.dp), tint = palette.accent)
+//                                    Text(
+//                                        stringResource(R.string.cc_shortcut),
+//                                        modifier = Modifier.clearAndSetSemantics {},
+//                                        style = MaterialTheme.typography.labelSmall,
+//                                        color = Color.White,
+//                                        maxLines = 1,
+//                                        overflow = TextOverflow.Ellipsis,
+//                                    )
                                 }
                             }
                         }

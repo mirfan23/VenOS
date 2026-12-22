@@ -408,6 +408,7 @@ internal fun ShellHost.LauncherShell() {
         label = "Posisi Smart Space",
     )
     val smartVisible = smartOpen || smartDrag != null || smartPosition > 0f
+    val glassLayers = LocalLauncherPalette.current.style.blursLayers
     val shellConditions = shell.conditions(
         ShellSurface(
             resumed = resumed, focused = focused, onHome = screen == LauncherScreen.Home,
@@ -554,6 +555,10 @@ internal fun ShellHost.LauncherShell() {
                 // Blurs Home and its Dock under the global search; the wallpaper blurs in GlobalSearchLayer.
                 val radius = 24.dp.toPx() * searchPosition.value
                 renderEffect = if (radius > .5f) BlurEffect(radius, radius, TileMode.Clamp) else null
+            } else if (glassLayers && entertainmentActive) Modifier.graphicsLayer {
+                // Entertainment Mode is translucent in the glass styles, so Home fades out under it, with the
+                // entry, the exit and the Back gesture, and leaves only the blurred wallpaper.
+                alpha = entertainmentTransition.offset.value.coerceIn(0f, 1f)
             } else Modifier,
         )
         if (searchVisible) {
@@ -569,10 +574,10 @@ internal fun ShellHost.LauncherShell() {
                 onDrawn = { searchReady = true },
             )
         }
-        // Glass styles blur the wallpaper behind the Drawer, Smart Space and Studio, in one place, since each
+        // Glass styles blur the wallpaper behind the Drawer, Smart Space, Studio and Entertainment Mode, in one place, since each
         // blur sets the same window flag. The global search has its own blur.
         val studioBlurs = studioVisible && (!studio.overHome || studio.homeSettingsExpanded || studioSheetShown)
-        if (LocalLauncherPalette.current.style.blursLayers && !searchVisible && (drawerVisible || smartVisible || studioBlurs)) {
+        if (glassLayers && !searchVisible && (drawerVisible || smartVisible || studioBlurs || entertainmentActive)) {
             WallpaperBlur {
                 val studioBlur = when {
                     !studioBlurs -> 0f
@@ -580,7 +585,8 @@ internal fun ShellHost.LauncherShell() {
                     // The Studio sheet of edit mode; the smaller Pages panel (.36) leaves the wallpaper sharp.
                     else -> ((expandedHomeScale - .36f) / .64f).coerceAtLeast(0f)
                 }
-                maxOf(drawerMotion.position, smartPosition, studioBlur)
+                val entertainmentBlur = if (entertainmentActive) 1f - entertainmentTransition.offset.value else 0f
+                maxOf(drawerMotion.position, smartPosition, studioBlur, entertainmentBlur)
             }
         }
         if (drawerVisible || preview == StudioPreviewTarget.Drawer || previewDrawerPosition > 0f) {

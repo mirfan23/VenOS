@@ -184,11 +184,12 @@ internal fun EntertainmentLayer(
         ) {
             val profile = extras.profile
             val customColor = extras.customColor
-            val targetPalette = remember(originalTheme, profile, customColor) {
-                entertainmentChromePalette(originalTheme, profile, customColor)
+            val style = LocalLauncherPalette.current.style
+            val targetPalette = remember(originalTheme, profile, customColor, style) {
+                entertainmentChromePalette(originalTheme, profile, customColor, style)
             }
             val chromePalette = animateLauncherPalette(targetPalette)
-            val musicFallback = if (profile == EntertainmentProfile.Original) originalTheme else targetPalette
+            val musicFallback = if (profile == EntertainmentProfile.Original) originalTheme.copy(style = style) else targetPalette
             val musicPalette = entertainmentPalette(music.playback?.artwork, musicFallback)
             MaterialTheme(colorScheme = darkColorScheme(primary = chromePalette.accent)) {
                 CompositionLocalProvider(

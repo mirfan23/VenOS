@@ -45,8 +45,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -92,7 +90,6 @@ import com.vendsar.venos.appearance.LocalLauncherPalette
 import com.vendsar.venos.appearance.card
 import com.vendsar.venos.appearance.glassEdge
 import com.vendsar.venos.appearance.inset
-import com.vendsar.venos.appearance.rim
 import com.vendsar.venos.appearance.WeatherEffect
 import com.vendsar.venos.drawer.drawerEdgeSwipe
 import com.vendsar.venos.entertainment.UsageLinkChevron
@@ -335,20 +332,11 @@ internal fun SmartSpace(
                 if (editing && term.isEmpty()) {
                     Text(stringResource(R.string.ui_reorder_cards), color = SmartMuted)
                 }
-                OutlinedTextField(
+                SmartSearchField(
                     enabled = !editing,
-                    value = query, onValueChange = { query = it }, singleLine = true,
+                    value = query, onValueChange = { query = it },
                     label = { Text(stringResource(R.string.ui_search_hint)) },
                     leadingIcon = { SmartIcon(R.drawable.ss_search, tint = SmartMuted) },
-                    shape = RoundedCornerShape(19.dp),
-                    colors = palette.style.rim?.let { rim ->
-                        // A glass field: the card fill with a light rim, brighter while typing.
-                        OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = palette.card, unfocusedContainerColor = palette.card,
-                            disabledContainerColor = palette.card, unfocusedBorderColor = rim,
-                            disabledBorderColor = rim.copy(alpha = rim.alpha / 2), focusedBorderColor = palette.accent,
-                        )
-                    } ?: OutlinedTextFieldDefaults.colors(),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }

@@ -1,12 +1,6 @@
 package com.vendsar.venos.smartspace
 
-import android.animation.ValueAnimator
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,14 +22,18 @@ import com.vendsar.venos.appearance.WeatherEffect
 import com.vendsar.venos.media.MusicBarCount
 import com.vendsar.venos.media.SpectrumFrame
 import com.vendsar.venos.weather.CurrentWeather
+import com.vendsar.venos.weather.weatherAnimationPhase
 
+/**
+ * The slow drift of the weather light, stepped 30 times a second like the Home clouds. As an infinite transition
+ * it redrew the card on every display frame, about 2,500 frames per 10 seconds of an idle Smart Space at 120 Hz.
+ * Null while Smart Space is not active.
+ */
 @Composable
-private fun motionPhase(enabled: Boolean, duration: Int, label: String): State<Float>? {
-    if (!enabled || !ValueAnimator.areAnimatorsEnabled()) return null
-    return rememberInfiniteTransition(label = label).animateFloat(
-        0f, 1f, infiniteRepeatable(tween(duration, easing = LinearEasing)), label = label,
-    )
-}
+private fun motionPhase(enabled: Boolean, duration: Int): State<Float>? =
+    if (enabled) weatherAnimationPhase(duration, WeatherLightFrameMs) else null
+
+private const val WeatherLightFrameMs = 33L
 
 @Composable
 internal fun SmartWeatherBackdrop(
@@ -46,7 +44,7 @@ internal fun SmartWeatherBackdrop(
 ) {
     Box(modifier) {
         val state = AtmosphereState(weather?.effect ?: WeatherEffect.Cloudy, weather?.daylight ?: true)
-        val phase = motionPhase(active, 6500, "Cahaya cuaca")
+        val phase = motionPhase(active, 6500)
         val tint = when (state.effect) {
             WeatherEffect.Clear -> if (state.daylight) Color(0xFFE8B968) else Color(0xFF7AA3EF)
             WeatherEffect.Storm -> Color(0xFF9B89FE)

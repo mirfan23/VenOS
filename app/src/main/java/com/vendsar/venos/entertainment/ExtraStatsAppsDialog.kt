@@ -37,6 +37,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.floatingSheet
+import com.vendsar.venos.appearance.glassBorder
 import com.vendsar.venos.launcher.LauncherApp
 import com.vendsar.venos.launcher.LauncherIcons
 
@@ -86,8 +88,8 @@ internal fun ExtraStatsAppsDialog(
                 modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 500.dp).fillMaxWidth()
                     .testTag("entertainment-extra-apps-dialog"),
                 shape = RoundedCornerShape(24.dp),
-                color = palette.panel,
-                border = BorderStroke(1.dp, palette.accent.copy(alpha = .22f)),
+                color = palette.floatingSheet(),
+                border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .22f))),
             ) {
                 Column(
                     Modifier.fillMaxWidth().heightIn(max = 600.dp).padding(16.dp),

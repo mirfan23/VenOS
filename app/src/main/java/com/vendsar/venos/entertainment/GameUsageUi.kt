@@ -79,6 +79,8 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.glassCard
 import com.vendsar.venos.launcher.LauncherApp
 import com.vendsar.venos.launcher.LauncherIconSize
 import com.vendsar.venos.launcher.LauncherIcons
@@ -118,7 +120,7 @@ internal fun GameUsageDetails(
         ) { status ->
             when (status) {
                 GameUsage.PermissionRequired -> {
-                    Surface(color = LocalLauncherPalette.current.glass, shape = RoundedCornerShape(18.dp)) {
+                    Surface(color = LocalLauncherPalette.current.glassCard(), shape = RoundedCornerShape(18.dp), border = glassBorder()) {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
                             Text(stringResource(R.string.game_usage_permission_body), style = MaterialTheme.typography.bodyMedium)
                             TextButton(onClick = openUsageAccess, enabled = enabled) {
@@ -131,9 +133,9 @@ internal fun GameUsageDetails(
                 GameUsage.Unavailable -> Text(stringResource(R.string.game_usage_unavailable))
                 is GameUsage.Ready -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Surface(
-                        color = palette.glass,
+                        color = palette.glassCard(),
                         shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, palette.accent.copy(alpha = .14f)),
+                        border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .14f))),
                     ) {
                         Row(Modifier.fillMaxWidth().selectableGroup().padding(3.dp)) {
                             for (option in GameUsagePeriod.entries) {
@@ -151,9 +153,9 @@ internal fun GameUsageDetails(
                     val sessions = remember(status, period) { status.forPeriod(period) }
                     val rankings = remember(sessions) { gameRankings(sessions) }
                     Surface(
-                        color = palette.glass,
+                        color = palette.glassCard(),
                         shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, palette.accent.copy(alpha = .14f)),
+                        border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .14f))),
                     ) {
                         HorizontalPager(
                             state = pager,
@@ -431,7 +433,7 @@ private fun GameRankingRow(
     val expandedLabel = stringResource(if (expanded) R.string.game_usage_expanded else R.string.game_usage_collapsed)
     val chevronAngle by animateFloatAsState(if (expanded) 180f else 0f, label = "Game history chevron")
     val bar by animateFloatAsState(fraction, label = "Game ranking bar")
-    Surface(color = palette.glass, shape = RoundedCornerShape(14.dp)) {
+    Surface(color = palette.glassCard(), shape = RoundedCornerShape(14.dp), border = glassBorder()) {
         Column {
             Surface(
                 onClick = toggle,

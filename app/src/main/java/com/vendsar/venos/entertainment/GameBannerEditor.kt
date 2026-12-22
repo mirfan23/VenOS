@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.floatingSheet
+import com.vendsar.venos.appearance.glassBorder
 import com.vendsar.venos.launcher.LauncherApp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -92,7 +94,7 @@ internal fun GameBannerEditor(game: LauncherApp, banners: GameBannerStore, dismi
             exit = fadeOut(tween(130)) + scaleOut(tween(170), targetScale = .96f),
             label = "Game banner editor",
         ) {
-            Surface(shape = RoundedCornerShape(24.dp), color = palette.panel, contentColor = Color.White) {
+            Surface(shape = RoundedCornerShape(24.dp), color = palette.floatingSheet(), contentColor = Color.White, border = glassBorder()) {
                 Column(
                     Modifier.fillMaxWidth().animateContentSize().verticalScroll(rememberScrollState()).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(9.dp),

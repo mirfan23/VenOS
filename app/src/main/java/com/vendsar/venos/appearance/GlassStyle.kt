@@ -53,6 +53,26 @@ internal val LauncherPalette.card: Color
         GlassStyle.Frosted -> glass.copy(alpha = .52f)
     }
 
+/**
+ * A card on a layer whose default look keeps its own tile colour, such as Entertainment Mode: [default] in the
+ * default look, and [card] in the glass styles.
+ */
+internal fun LauncherPalette.glassCard(default: Color = glass): Color = if (style == GlassStyle.Default) default else card
+
+/** A tile inside an opaque sheet or dialog: [default] in the default look, and [inset] in the glass styles. */
+internal fun LauncherPalette.glassInset(default: Color = glass): Color = if (style == GlassStyle.Default) default else inset
+
+/**
+ * The backdrop of a full-screen layer over the blurred wallpaper, such as Entertainment Mode: 1 in the default
+ * look, which hides the wallpaper, and the alpha of the tinted shade over the wallpaper in the glass styles.
+ */
+internal val GlassStyle.backdropAlpha: Float
+    get() = when (this) {
+        GlassStyle.Default -> 1f
+        GlassStyle.Soft -> .48f
+        GlassStyle.Frosted -> .62f
+    }
+
 /** A tile inside a card, such as the battery tile of Smart Space or a stat of the VenOS widget. */
 internal val LauncherPalette.inset: Color
     get() = when (style) {
@@ -128,18 +148,47 @@ internal fun LauncherPalette.styled(style: GlassStyle): LauncherPalette {
 }
 
 /**
- * The edge of a glass surface: a soft light rim in [GlassStyle.Soft], a top edge that shines and fades down
- * in [GlassStyle.Frosted], and [default] in the default look.
+ * The edge of a glass surface: [edgeStops] in the glass styles, and [default] in the default look.
  */
 @Composable
-internal fun glassBorder(default: BorderStroke? = null): BorderStroke? = when (LocalLauncherPalette.current.style) {
-    GlassStyle.Default -> default
-    GlassStyle.Soft -> BorderStroke(1.dp, Color.White.copy(alpha = .20f))
-    GlassStyle.Frosted -> BorderStroke(
-        1.dp,
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = .38f), Color.White.copy(alpha = .06f), Color.Transparent)),
-    )
-}
+internal fun glassBorder(default: BorderStroke? = null): BorderStroke? =
+    LocalLauncherPalette.current.style.edgeBrush()?.let { BorderStroke(1.dp, it) } ?: default
+
+/**
+ * The stops of the edge of glass, top to bottom, shared by [glassBorder] and the Home widgets. Null in the
+ * default look. In [GlassStyle.Frosted] the top shines and fades down. On light glass a uniform white rim reads
+ * as a plain outline, so [GlassStyle.Soft] starts brighter and ends in a faint shade, like light catching the
+ * edge of a thick pane.
+ */
+internal val GlassStyle.edgeStops: List<Pair<Float, Color>>?
+    get() = when (this) {
+        GlassStyle.Default -> null
+        GlassStyle.Soft -> listOf(
+            0f to Color.White.copy(alpha = .85f),
+            .25f to Color.White.copy(alpha = .30f),
+            .6f to Color.White.copy(alpha = .08f),
+            1f to Color.Black.copy(alpha = .14f),
+        )
+        GlassStyle.Frosted -> listOf(
+            0f to Color.White.copy(alpha = .38f),
+            .5f to Color.White.copy(alpha = .06f),
+            1f to Color.Transparent,
+        )
+    }
+
+/** [edgeStops] as a vertical brush over the height of what it edges. */
+internal fun GlassStyle.edgeBrush(): Brush? = edgeStops?.let { Brush.verticalGradient(*it.toTypedArray()) }
+
+/**
+ * The light along the top of a glass pane: the alpha of the white it starts from, fading out by about half its
+ * height. 0 in the default look.
+ */
+internal val GlassStyle.sheen: Float
+    get() = when (this) {
+        GlassStyle.Default -> 0f
+        GlassStyle.Soft -> .16f
+        GlassStyle.Frosted -> .07f
+    }
 
 /** Draws [glassBorder] around [shape]. */
 @Composable

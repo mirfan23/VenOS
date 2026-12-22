@@ -161,7 +161,15 @@ import com.vendsar.venos.NavigationService
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.AdaptiveColorEngine
 import com.vendsar.venos.appearance.AdaptiveColors
+import com.vendsar.venos.appearance.GlassStyle
 import com.vendsar.venos.appearance.LauncherPalette
+import com.vendsar.venos.appearance.floatingSheet
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.glassCard
+import com.vendsar.venos.appearance.glassInset
+import com.vendsar.venos.appearance.backdropAlpha
+import com.vendsar.venos.appearance.sheet
+import com.vendsar.venos.appearance.styled
 import com.vendsar.venos.appearance.LocalLauncherPalette
 import com.vendsar.venos.appearance.animateLauncherPalette
 import com.vendsar.venos.controls.ControlCenterSheet
@@ -188,11 +196,19 @@ internal data class EntertainmentQueueItem(
     val durationMs: Long?,
 )
 
+/**
+ * The colours of Entertainment Mode for [profile]. [style] is the glass style of VenOS panels: the VenOS palette
+ * profile takes Home's styled colours, and the other profiles keep their own colours in that style.
+ */
 internal fun entertainmentChromePalette(
     theme: LauncherPalette,
     profile: EntertainmentProfile,
     customColor: Color = DefaultEntertainmentCustomColor,
-): LauncherPalette = when (profile) {
+    style: GlassStyle = GlassStyle.Default,
+): LauncherPalette = if (profile == EntertainmentProfile.FollowVenOS) theme.styled(style)
+else profileColors(theme, profile, customColor).copy(style = style)
+
+private fun profileColors(theme: LauncherPalette, profile: EntertainmentProfile, customColor: Color): LauncherPalette = when (profile) {
     EntertainmentProfile.FollowVenOS -> theme
     EntertainmentProfile.Original -> LauncherPalette.adaptive(
         AdaptiveColors(
@@ -275,7 +291,8 @@ internal fun entertainmentPalette(artwork: Bitmap?, fallback: LauncherPalette): 
             }
         }
     }
-    return animateLauncherPalette(if (artwork == null) fallback else extracted?.second ?: fallback)
+    // Artwork colours keep the glass style of [fallback].
+    return animateLauncherPalette((if (artwork == null) fallback else extracted?.second ?: fallback).copy(style = fallback.style))
 }
 
 private fun Bitmap.launcherPalette(): LauncherPalette? {
@@ -518,8 +535,11 @@ internal fun EntertainmentMode(
         }
     }
 
+    // In the glass styles the pages that slide over the mode have no backdrop of their own, so what they cover
+    // fades out as they arrive, as Smart Space does under Studio.
+    val glass = palette.style != GlassStyle.Default
     Box(
-        Modifier.fillMaxSize().clipToBounds()
+        Modifier.fillMaxSize().clipToBounds().entertainmentBackground(palette)
             .pointerInput(editing, socialOpen, settingsOpen, profilesOpen, extraAppsOpen, direction) {
                 if (editing || socialOpen || settingsOpen || profilesOpen || extraAppsOpen) return@pointerInput
                 val edge = 24.dp.toPx()
@@ -599,7 +619,8 @@ internal fun EntertainmentMode(
             },
     ) {
         Column(
-            Modifier.fillMaxSize().entertainmentBackground(palette)
+            Modifier.fillMaxSize()
+                .then(if (glass && queueVisible) Modifier.graphicsLayer { alpha = queueOffset } else Modifier)
                 .then(if (queueVisible) Modifier.semantics { hideFromAccessibility() } else Modifier)
                 .safeDrawingPadding().clickable(interactionSource = null, indication = null, enabled = tabsActive) { }
                 .testTag("entertainment-mode").padding(horizontal = 20.dp, vertical = 12.dp),
@@ -653,8 +674,8 @@ internal fun EntertainmentMode(
                 )
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = palette.glass,
-                    border = BorderStroke(1.dp, palette.accent.copy(alpha = .18f)),
+                    color = palette.glassCard(),
+                    border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .18f))),
                 ) {
                     IconButton(onClick = { settingsOpen = true }, enabled = tabsActive, modifier = Modifier.size(38.dp)) {
                         Icon(painterResource(R.drawable.ss_settings),
@@ -663,8 +684,8 @@ internal fun EntertainmentMode(
                 }
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = palette.glass,
-                    border = BorderStroke(1.dp, palette.accent.copy(alpha = .18f)),
+                    color = palette.glassCard(),
+                    border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .18f))),
                 ) {
                     IconButton(onClick = exitMode, enabled = tabsActive, modifier = Modifier.size(38.dp)) {
                         Icon(painterResource(R.drawable.entertainment_exit),
@@ -676,6 +697,7 @@ internal fun EntertainmentMode(
                 HorizontalPager(
                     state = pager,
                     modifier = Modifier.fillMaxSize()
+                        .then(if (glass && statsVisible) Modifier.graphicsLayer { alpha = statsOffset } else Modifier)
                         .then(if (statsVisible) Modifier.semantics { hideFromAccessibility() } else Modifier),
                     userScrollEnabled = tabsActive && !editing,
                     beyondViewportPageCount = 1,
@@ -744,7 +766,7 @@ internal fun EntertainmentMode(
                                     }
                                 } else {
                                     item {
-                                        Surface(color = palette.glass, shape = RoundedCornerShape(22.dp)) {
+                                        Surface(color = palette.glassCard(), shape = RoundedCornerShape(22.dp), border = glassBorder()) {
                                             Column(Modifier.padding(12.dp)) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     Text(stringResource(R.string.ent_continue_games), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -881,8 +903,8 @@ internal fun EntertainmentMode(
                 }
             }
             Surface(
-                color = palette.panel, shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, palette.accent.copy(alpha = .18f)),
+                color = palette.sheet(), shape = RoundedCornerShape(24.dp),
+                border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .18f))),
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(5.dp).drawWithCache {
@@ -1022,12 +1044,23 @@ private fun EntertainmentPage(
     }
 }
 
-internal fun Modifier.entertainmentBackground(palette: LauncherPalette) = drawWithCache {
+/**
+ * The backdrop of Entertainment Mode. In the glass styles it is a translucent shade over the wallpaper that the
+ * launcher blurs, and a page drawn over the mode's own backdrop ([overlay]), such as the statistics or the
+ * queue, draws none, so the shade does not double.
+ */
+internal fun Modifier.entertainmentBackground(palette: LauncherPalette, overlay: Boolean = false): Modifier {
+    if (overlay && palette.style != GlassStyle.Default) return this
+    return entertainmentBackdrop(palette)
+}
+
+private fun Modifier.entertainmentBackdrop(palette: LauncherPalette) = drawWithCache {
     val glow = palette.atmosphere ?: palette.accent
+    val alpha = palette.style.backdropAlpha
     val backdrop = Brush.verticalGradient(
-        0f to lerp(palette.scrim, glow, .12f),
-        .55f to palette.scrim,
-        1f to palette.scrim,
+        0f to lerp(palette.scrim, glow, .12f).copy(alpha = alpha),
+        .55f to palette.scrim.copy(alpha = alpha),
+        1f to palette.scrim.copy(alpha = alpha),
     )
     val headerGlow = Brush.radialGradient(
         colors = listOf(glow.copy(alpha = .20f), glow.copy(alpha = 0f)),
@@ -1071,7 +1104,7 @@ private fun EntertainmentQueuePage(
     val currentIndex = visibleQueue.indexOfFirst { it.id == music?.activeQueueId }
     val headerItems = 2
     Column(
-        modifier.entertainmentBackground(palette)
+        modifier.entertainmentBackground(palette, overlay = true)
             .clickable(interactionSource = null, indication = null, enabled = active) { }
             .safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp)
             .testTag("entertainment-queue"),
@@ -1270,9 +1303,9 @@ private fun ContinueGameBanner(
                 role = Role.Button,
                 onClick = onClick,
             ),
-        color = palette.glass,
+        color = palette.glassCard(),
         shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.dp, palette.accent.copy(alpha = .18f)),
+        border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .18f))),
     ) {
         Box {
             GameBannerArtwork(
@@ -1356,8 +1389,9 @@ private fun EntertainmentCategoryChip(
         }
     }
     val scale by animateFloatAsState(if (pressed) .94f else 1f, tween(120), label = "Tekan chip hiburan")
+    val chip = palette.glassCard()
     val color by animateColorAsState(
-        if (pressed) lerp(palette.glass, palette.accent, .12f) else palette.glass,
+        if (pressed) lerp(chip, palette.accent, .12f) else chip,
         tween(120),
         label = "Warna chip hiburan",
     )
@@ -1371,7 +1405,7 @@ private fun EntertainmentCategoryChip(
         },
         shape = RoundedCornerShape(16.dp),
         color = color,
-        border = BorderStroke(1.dp, palette.accent.copy(alpha = if (enabled) .14f else .07f)),
+        border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = if (enabled) .14f else .07f))),
     ) {
         BoxWithConstraints(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 3.dp, vertical = 5.dp),
@@ -1425,8 +1459,8 @@ private fun ShortcutRow(
             Surface(
                 Modifier.weight(1f),
                 shape = RoundedCornerShape(if (favorites) 16.dp else 20.dp),
-                color = if (favorites) palette.glass.copy(alpha = .55f) else palette.glass,
-                border = BorderStroke(1.dp, palette.accent.copy(alpha = if (favorites) .08f else .12f)),
+                color = palette.glassCard(if (favorites) palette.glass.copy(alpha = .55f) else palette.glass),
+                border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = if (favorites) .08f else .12f))),
             ) {
                 AppTile(
                     app = app,
@@ -1482,9 +1516,9 @@ private fun HomeMusicCard(
                         role = Role.Button,
                         onClick = openMusic,
                     ),
-                color = palette.panel,
+                color = palette.glassCard(palette.panel),
                 shape = shape,
-                border = BorderStroke(1.dp, palette.accent.copy(alpha = .28f)),
+                border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .28f))),
             ) {
                 Row(
                     Modifier.fillMaxWidth()
@@ -1545,9 +1579,9 @@ private fun MusicCard(
         MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(primary = palette.accent)) {
             Surface(
                 Modifier.fillMaxWidth(),
-                color = palette.panel,
+                color = palette.glassCard(palette.panel),
                 shape = RoundedCornerShape(if (compact) 20.dp else 28.dp),
-                border = BorderStroke(1.dp, palette.accent.copy(alpha = .28f)),
+                border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .28f))),
             ) {
                 Column(
                     Modifier.background(Brush.linearGradient(listOf(palette.accent.copy(alpha = .24f), Color.Transparent)))
@@ -1897,7 +1931,7 @@ private fun EntertainmentSocialSheet(
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     var choosing by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = dismiss, sheetState = sheet, containerColor = palette.panel) {
+    ModalBottomSheet(onDismissRequest = dismiss, sheetState = sheet, containerColor = palette.floatingSheet()) {
         Text(
             stringResource(R.string.ent_category_social),
             Modifier.padding(horizontal = 20.dp),
@@ -1920,9 +1954,9 @@ private fun EntertainmentSocialSheet(
                             } else choosing = false
                         }
                     },
-                    color = palette.glass,
+                    color = palette.glassInset(),
                     shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, palette.accent.copy(alpha = .2f)),
+                    border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .2f))),
                 ) {
                     AppTile(app, icons, Modifier.fillMaxWidth().padding(12.dp), launch = {}, handleClick = false)
                 }
@@ -2032,10 +2066,10 @@ private fun EntertainmentAppEditor(
         ) {
             Surface(
                 modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 560.dp).fillMaxWidth(),
-                color = palette.panel,
+                color = palette.floatingSheet(),
                 contentColor = Color.White,
                 shape = RoundedCornerShape(28.dp),
-                border = BorderStroke(1.dp, palette.accent.copy(alpha = .22f)),
+                border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .22f))),
             ) {
                 Column(
                     Modifier.fillMaxWidth().fillMaxHeight(.86f).padding(horizontal = 16.dp, vertical = 14.dp),
@@ -2131,7 +2165,7 @@ private fun EntertainmentAppEditor(
                                 val index = selectedApps.indexOf(app)
                                 val included = index >= 0
                                 val fill by animateColorAsState(
-                                    if (included) palette.accent.copy(alpha = .19f) else palette.glass,
+                                    if (included) palette.accent.copy(alpha = .19f) else palette.glassInset(),
                                     label = "Pilihan aplikasi hiburan",
                                 )
                                 Surface(
@@ -2199,7 +2233,7 @@ private fun EntertainmentAppEditor(
                                     translationY = dragPosition.y - grabOffset.y
                                 }.semantics { hideFromAccessibility() },
                                 shape = RoundedCornerShape(14.dp),
-                                color = palette.panel,
+                                color = palette.floatingSheet(),
                                 border = BorderStroke(1.dp, palette.accent),
                                 shadowElevation = 6.dp,
                             ) {

@@ -48,7 +48,7 @@ internal fun HomeQuickControls(active: Boolean, modifier: Modifier = Modifier) {
             val rim = palette.style.rim
             val stroke = rim ?: lerp(palette.panel, palette.accent, .26f)
             view.findViewById<View>(R.id.quick_surface)
-                .setHomeWidgetBackground(palette.widgetSurface, stroke, 22)
+                .setHomeWidgetBackground(palette.widgetSurface, stroke, 22, palette.style, pane = true)
             // Glass styles light a switched-on tile as the Control Center does, see GlassStyle.activeTile.
             val lit = palette.style.activeTile
             QuickControl.entries.forEachIndexed { index, control ->
@@ -64,7 +64,7 @@ internal fun HomeQuickControls(active: Boolean, modifier: Modifier = Modifier) {
                 }
                 tile.setHomeWidgetBackground(
                     if (state == true) activeFill else palette.inset,
-                    if (state == true) rim ?: lerp(palette.panel, palette.accent, .53f) else stroke, 15,
+                    if (state == true) rim ?: lerp(palette.panel, palette.accent, .53f) else stroke, 15, palette.style,
                 )
                 tile.setColorFilter(tint.toArgb())
                 tile.setOnClickListener {

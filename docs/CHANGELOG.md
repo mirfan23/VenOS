@@ -17,6 +17,29 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Versi 0.5.2: Entertainment Mode berkaca
+
+- Pengguna melaporkan Entertainment Mode belum berkaca. Penyebabnya: palet profilnya dibuat ulang tanpa gaya, sehingga selalu tampil Bawaan, dan latarnya gelap padat. Perubahannya:
+  - `entertainmentChromePalette` menerima gaya. Profil Palet VenOS memakai warna Home yang sudah bergaya (`styled`); profil Original, Night, Relaxed, dan Kustom mempertahankan warnanya sendiri dalam gaya itu. Palet sampul musik ikut gaya yang sama. Pratinjau profil di lembar Atmosfer tetap padat.
+  - Latar mode menjadi rona tembus (48% di Soft, 62% di Frosted, `backdropAlpha`) di atas wallpaper yang diburamkan `WallpaperBlur` bersama masuk, keluar, dan gestur Back. Home memudar di bawahnya mengikuti posisi transisi, jadi ikon Home tidak terlihat menembus.
+  - Halaman Statistik dan Antrean tidak lagi menggambar latar sendiri di gaya kaca. Isi yang tertutup memudar saat halaman itu masuk, agar tidak saling menembus dan latar tidak menjadi dua kali lebih gelap.
+  - Kartu, chip kategori, tombol header, kartu musik, banner game, kartu statistik dan peringkat game memakai `glassCard` dengan tepi kaca. Bar tab bawah memakai `sheet`. Lembar Sosial dan Atmosfer serta dialog Edit aplikasi, aplikasi statistik tambahan, dan banner game memakai `floatingSheet` dengan ubin `glassInset`, karena isi mode di belakangnya tidak diburamkan. Pusat Kontrol di mode ini ikut gaya lewat paletnya.
+  - Di gaya Bawaan semua warna sama dengan sebelumnya.
+- Tepi kaca Soft glass. Pengguna mencatat bahwa tepi putih 20% yang rata hanya terlihat seperti garis biasa di atas kaca abu terang, sedangkan di Frosted tepi putih terlihat seperti kaca karena dasarnya gelap. `glassBorder` di Soft kini bergradien seperti Frosted, tetapi lebih kuat: putih 85% di atas, 30% pada seperempat tinggi, 8% di tengah, dan bayangan hitam 14% di dasar. Hasilnya terlihat seperti cahaya yang mengenai tepi panel kaca tebal. Berlaku di semua kartu Compose (Smart Space, Entertainment, Studio, Laci).
+- Gradien tepi kini satu definisi, `GlassStyle.edgeStops`, dipakai `glassBorder` dan widget Home.
+  - Kolom cari Smart Space di gaya kaca memakai `BasicTextField` dengan `OutlinedTextFieldDefaults.DecorationBox` dan wadah buatan sendiri (`SmartSearchField`), karena `OutlinedTextField` hanya menerima garis satu warna. Tepinya bergradien kaca, menjadi aksen 2 dp saat mengetik, dan celah label tetap dipotong oleh decoration box. Isi kolom digambar di luar wadah, karena decoration box ikut memotong isi wadah di sekitar label, yang sempat memunculkan kotak gelap di belakang label. Gaya Bawaan tetap memakai `OutlinedTextField` yang sama.
+  - Widget VenOS di Home (ringkasan perangkat dan Kontrol Cepat) digambar dengan View Android, dan `GradientDrawable` tidak bisa menggambar garis bergradien. `GlassPaneDrawable` baru menggambar isi, tepi bergradien kaca, dan untuk panel luar widget, kilau putih dari atas yang memudar di separuh tinggi (`sheen`: 16% di Soft, 7% di Frosted), agar widget tidak terlihat datar. Kartu dan ubin di dalamnya mendapat tepi kaca tanpa kilau.
+- 220 tes unit lulus (1 dilewati). Lint 0 error dan 89 warning; tidak ada warning baru di file yang diubah.
+- Diuji di Xiaomi 15T Pro (Android 17) dengan build rilis `0.5.2` (kode 99):
+  - Frosted glass: tab Entertainment, Music, dan Games tampil berkaca di atas wallpaper buram, teks terbaca, dan ikon Home tidak menembus. Saat masuk dan keluar, Home memudar keluar lalu masuk lagi, dan blur mengikutinya tanpa kedip. Halaman Statistik masuk dari kanan sementara isi di bawahnya memudar, dan Back membaliknya tanpa latar ganda.
+  - Soft glass: kartu putih susu terbaca di atas wallpaper terang. Lembar Atmosfer padat dengan pratinjau VenOS Palette dalam warna Soft, Pusat Kontrol dengan ubin menyala putih, dan lembar Sosial mengikuti gaya.
+  - Setengah lingkaran dan garis di tepi kiri layar adalah jendela HyperOS (`DockAssistantView`, `FloatingMenu`), bukan VenOS.
+  - Tepi Soft yang baru: di Smart Space dan Entertainment Mode, kartu, chip, dan ubin aplikasi menampilkan garis atas yang bersinar, sisi yang memudar, dan dasar sedikit gelap.
+  - Kolom cari Smart Space: bertepi kaca saat diam; saat diketuk tepi menjadi aksen dengan label di celahnya, tanpa kotak gelap di belakang label.
+  - Widget Home di Soft dan Frosted: panel luar dengan kilau di atas, tepi atas bersinar yang memudar ke bawah (di Soft berakhir dengan bayangan tipis), dan kartu serta ubin di dalamnya bertepi kaca.
+  - Entertainment Mode ditutup seperti sebelum uji, dan gaya dikembalikan ke Soft glass sesuai pilihan pengguna.
+- Belum: halaman Antrean dan gestur Back dengan jari di Entertainment Mode.
+
 ### Versi 0.5.1: gaya kaca di semua panel VenOS
 
 - Pengguna melaporkan bahwa Smart Space, kolom cari Laci, widget VenOS di Home, dan VenOS Studio belum terlihat seperti kaca. Penyebabnya: kartu Smart Space dan Studio memakai warna kaca tanpa transparansi, ubin Perangkat dan isi widget memakai warna panel padat, widget Home memakai `scrim` dengan alpha 94%, dan latar Studio padat tanpa blur.
@@ -34,6 +57,20 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - Ubin Pusat Kontrol yang menyala kini putih dengan teks dan ikon gelap di Soft glass, dan abu kebiruan menyala dengan teks putih di Frosted glass, seperti HyperOS. Gaya Bawaan tetap memakai warna aksen. Pratinjau di pemilih gaya memakai warna yang sama (`activeTile` dan `activeContent`).
 - 220 tes unit lulus (1 dilewati), lint 0 error dan 88 warning (turun dari 92).
 - Performa build rilis dengan skrip yang sama (Laci, Smart Space, dan mode Edit, 3 putaran, dua kali): 1,49–1,65% frame tersendat, p90 13 ms, p95 18 ms. Sebelumnya 1,4–1,8% dan 12–14 ms.
+- Beban GPU blur, diukur dengan `dumpsys gpu --gpuwork` (waktu GPU aktif per UID; SurfaceFlinger yang mengerjakan blur berjalan di UID 1000). Penghitung GPU MediaTek (`/sys/kernel/ged/hal/gpu_utilization`, `/proc/gpufreqv2/gpufreq_status`) dan arus baterai ditolak untuk ADB tanpa root ("Permission denied"), jadi tidak dipakai. Tiap kondisi diukur dua kali; blur tanpa mengubah warna dimatikan sementara lewat `disable_window_blurs` lalu dikembalikan.
+
+  | Skenario | Frosted dengan blur | Frosted tanpa blur | Bawaan |
+  |---|---|---|---|
+  | Studio dari Smart Space 5 kali (~16 dtk): GPU sistem / VenOS | 26–28 / 2.358–2.400 ms | 26–28 / 2.403–2.551 ms | 29–48 / 2.397–2.474 ms |
+  | Studio: frame tersendat, p90 | 0%, 9 ms | 0%, 8–9 ms | 0%, 8–9 ms |
+  | Smart Space diam 20 dtk: GPU sistem / VenOS | 30–2.223* / 3.889–3.990 ms | 33–297* / 4.016–4.138 ms | 32–33 / 3.784–3.968 ms |
+  | Laci, Smart Space, mode Edit 3 putaran (~27 dtk): GPU sistem / VenOS | 1.050–1.067 / 3.854–3.972 ms | 114–233 / 3.690–3.724 ms | 98–692* / 3.625–3.717 ms |
+  | Putaran panel: frame tersendat, p90 | 0,48%, 12–13 ms | 0,48%, 13 ms | 0,47%, 11–12 ms |
+
+  \* UID 1000 juga dipakai proses sistem lain, jadi ada lonjakan sesekali di luar VenOS.
+
+  Blur hanya berbiaya saat radiusnya berubah, sekitar 70 ms waktu GPU sistem per buka atau tutup Laci dan Smart Space (sekitar 0,9 detik untuk 12 transisi). Saat panel diam biayanya nyaris nol, dan Studio dari Smart Space tidak menambah biaya karena wallpaper sudah buram penuh. Warna kaca yang tembus tidak mengubah waktu GPU VenOS, dan kelancaran ketiga kondisi sama.
+- Temuan di luar gaya kaca: Smart Space yang diam terus menggambar ulang di semua gaya, 2.496 frame per 10 detik dengan GPU VenOS 2,2 detik. Home diam berawan 636 frame dan 0,75 detik. Biaya ini jauh lebih besar daripada blur.
 - Diuji di Xiaomi 15T Pro (Android 17) dengan build rilis:
   - Frosted glass: widget Home tembus dengan tepi terang, kartu Smart Space tembus dengan tepi atas berkilau, kolom cari Laci bertepi kaca, Studio dari Smart Space dan halaman Panel appearance berkaca di atas wallpaper buram. Back kembali ke ringkasan Studio lalu ke Smart Space yang utuh.
   - Mode Edit: panel Studio memburamkan wallpaper dan blurnya hilang lagi saat panel ditutup. Lembar Efek tidak lagi memperlihatkan label Home di belakang judulnya.

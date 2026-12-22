@@ -10,7 +10,7 @@
     <string name="ent_mode_subtitle">Entertainment Mode</string>
     <string name="ent_exit_short">Exit</string>
     <string name="ent_category_music">Music</string>
-    <string name="ent_category_video">Video</string>
+    <string name="ent_category_video">Youtube</string>
     <string name="ent_category_games">Games</string>
     <string name="ent_category_social">Social</string>
     <string name="ent_category_camera">Camera</string>

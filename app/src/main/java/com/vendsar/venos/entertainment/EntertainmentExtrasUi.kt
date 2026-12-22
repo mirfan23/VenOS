@@ -51,7 +51,12 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vendsar.venos.R
+import com.vendsar.venos.appearance.GlassStyle
 import com.vendsar.venos.appearance.LauncherPalette
+import com.vendsar.venos.appearance.floatingSheet
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.glassCard
+import com.vendsar.venos.appearance.glassInset
 import com.vendsar.venos.appearance.LocalLauncherPalette
 
 @Composable
@@ -60,8 +65,8 @@ internal fun EntertainmentProfileButton(profile: EntertainmentProfile, enabled: 
     val profileName = stringResource(profile.label)
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = palette.glass,
-        border = BorderStroke(1.dp, palette.accent.copy(alpha = .35f)),
+        color = palette.glassCard(),
+        border = glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .35f))),
     ) {
         IconButton(
             onClick = open,
@@ -85,7 +90,7 @@ internal fun EntertainmentProfilesSheet(extras: EntertainmentExtras, originalThe
     ModalBottomSheet(
         onDismissRequest = dismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = palette.panel,
+        containerColor = palette.floatingSheet(),
         contentColor = Color.White,
     ) {
         Column(
@@ -98,12 +103,14 @@ internal fun EntertainmentProfilesSheet(extras: EntertainmentExtras, originalThe
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(EntertainmentProfile.entries, key = { it.name }) { profile ->
-                    val preview = entertainmentChromePalette(originalTheme, profile, extras.customColor)
+                    // The colours the mode would take, drawn opaque on the swatch.
+                    val preview = entertainmentChromePalette(originalTheme, profile, extras.customColor, palette.style)
+                        .copy(style = GlassStyle.Default)
                     val selected = profile == extras.profile
                     val shape = RoundedCornerShape(18.dp)
                     Surface(
                         shape = shape,
-                        color = if (selected) preview.panel else palette.glass,
+                        color = if (selected) preview.panel else palette.glassInset(),
                         border = if (selected) BorderStroke(1.dp, preview.accent.copy(alpha = .65f)) else null,
                         contentColor = Color.White,
                     ) {
