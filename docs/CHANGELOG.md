@@ -17,6 +17,63 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Performa build rilis dan Soft glass yang terbaca
+
+- Lag yang dilaporkan pengguna terutama berasal dari build debug. Pengukuran `dumpsys gfxinfo` di Xiaomi 15T Pro (Android 17): Laci, Smart Space, dan mode Edit masing-masing dibuka-tutup 3 kali, dan putaran pertama setelah pemasangan diabaikan karena aplikasi masih dikompilasi.
+
+  | Build | Frame tersendat | p90 | p95 |
+  |---|---|---|---|
+  | Debug `c46cf1a` (sebelum pil Search) | 3,2–3,8% | 24–28 ms | 34–38 ms |
+  | Debug `HEAD` (`0abab3c`) | 4,2% | 30 ms | 40 ms |
+  | Debug dengan mode Edit dan gaya kaca | 4,6% | 32 ms | 44 ms |
+  | Rilis dengan mode Edit dan gaya kaca | 1,6–1,8% | 12–14 ms | 16–23 ms |
+  | Rilis, Soft glass dengan blur | 1,4–1,7% | 12 ms | 15–16 ms |
+
+  Fitur-fitur terakhir menambah sedikit beban di build debug, tetapi selisih terbesar ada di antara debug dan rilis.
+- `scripts/install-release.sh` membangun build rilis, menandatanganinya dengan kunci debug lokal agar bisa menggantikan pemasangan debug tanpa menghapus data, memasangnya, dan memberi `WRITE_SECURE_SETTINGS`. Build rilis tidak bisa dibaca dengan `run-as`, jadi uji yang perlu mencadangkan preferensi memakai build debug.
+- Soft glass sebelumnya menjadi abu muda padat. Kartu Smart Space dan Studio memakai warna kaca tanpa transparansi, sehingga teks putihnya hilang. Warnanya kini abu sedang (kaca 48%, panel 33%, dasar 26% kecerahan) dengan alpha kaca 40%.
+- Dengan Soft glass atau Frosted glass, Laci dan Smart Space memburamkan wallpaper di belakangnya (`WallpaperBlur`, mengikuti posisi tarikan), sehingga panel tembus pandangnya terlihat seperti kaca. Pencarian global tetap memakai blurnya sendiri. Studio tetap tanpa blur karena panelnya tidak tembus pandang.
+- 220 tes unit lulus (1 dilewati), lint 0 error dan 92 warning (sama).
+- Diuji di Xiaomi: Smart Space dengan Soft glass terbaca dan wallpaper di belakangnya buram, begitu juga Laci. Navigasi `installed=2 ready=2` di build rilis, tanpa crash VenOS.
+
+### Mode Edit dan gaya kaca HyperOS
+
+- Mode Edit mengikuti HyperOS 4 ([referensi](HYPEROS4_REFERENCE.md#mode-edit-home)):
+  - Home mengecil 8% (sebelumnya 16%) tanpa garis tepi, dan Dock turun sambil memudar.
+  - Pil Done biru tampil di kanan atas. Tombol Done di bilah bawah dihapus.
+  - Bilah bawah berisi tombol bulat kaca berlabel: Wallpaper, Efek, Widget, Halaman, dan Studio. Wallpaper membuka pemilih wallpaper sistem. Efek membuka lembar gaya kaca di atas bilah, yang tertutup dengan Back.
+  - Widget mendapat ⊖ merah untuk menghapusnya dari Home. Folder mendapat ⊖ untuk membubarkannya dan busur ubah ukuran di sudut kartu.
+  - Membubarkan folder menaruh aplikasi pertama di sel folder dan sisanya di sel kosong terdekat. Bila halaman tidak cukup, tidak ada yang berubah dan muncul toast.
+  - Sel kosong ditandai kotak membulat samar.
+- Dock kini diurutkan dengan tekan lama lalu seret di luar mode Edit, karena Dock tersembunyi selama mode Edit. Menu aplikasi muncul saat tekan lama dan hilang saat seret dimulai. Aplikasi yang diseret mengikuti jari, dan aplikasi yang bertukar tempat bergeser dalam 220 ms.
+- Animasi baru:
+  - Widget yang dihapus menutup ruangnya, dan widget yang ditambahkan membukanya.
+  - Aplikasi yang baru muncul di halaman, misalnya dari folder yang dibubarkan, membesar sambil memudar masuk.
+- Gaya kaca ([referensi](HYPEROS4_REFERENCE.md#soft-glass-dan-frosted-glass)):
+  - Pilihan Bawaan (tampilan sebelumnya), Soft glass, dan Frosted glass ada di lembar Efek dan di Studio, Panel appearance. Pilihan disimpan di `glass_style` dan ikut Backup.
+  - Soft glass memakai abu terang tembus pandang dengan tepi putih lembut. Frosted glass memakai hampir hitam dengan tepi atas berkilau. Warna aksen dan rona wallpaper tetap.
+  - Gaya berlaku untuk semua panel yang memakai palet VenOS. Tepi kaca dipasang di Dock, folder, pil Search, tombol Home, menu folder, tombol mode Edit, dan ubin Pusat Kontrol.
+  - Compose tidak bisa memburamkan latar per kartu, jadi efek kaca dibuat dengan warna tembus pandang dan tepi.
+  - Studio kini membaca warnanya dari palet aktif, sehingga ikut berganti gaya.
+- Kode:
+  - `GlassStyle`, `styled`, dan `glassEdge` ada di `appearance/GlassStyle.kt`. Pemilihnya ada di `studio/StudioGlassStyle.kt`.
+  - `ungroupFolder` ada di `home/HomeGridPlacement.kt` dan `HomeLayoutStore`.
+  - Pegangan ubah ukuran di mode Edit dibaca di kisi lewat `folderHandles` di `home/HomeFolderResize.kt`, memakai fungsi yang sama dengan menu folder.
+- 220 tes unit lulus (2 baru di `FolderResizeTest`, 1 dilewati) dan sumber tes perangkat terkompilasi. Lint 0 error dan 92 warning, tidak ada yang baru di file yang diubah.
+- Diuji di Xiaomi 15T Pro (Android 17), dengan tata letak pengguna dicadangkan lalu dikembalikan:
+  - Tekan lama Home membuka mode Edit dengan ⊖, busur, sel kosong, bilah baru, dan pil Done. Rekaman memperlihatkan masuk dan keluar yang beranimasi.
+  - Efek membuka lembar gaya, dan Back menutupnya. Soft glass dan Frosted glass langsung mengubah warna Home, lalu Bawaan dipilih kembali.
+  - Busur Games di mode Edit mengikuti jari dan menjadikannya 2×2, dan ikon lain bergeser.
+  - ⊖ pada Games membubarkannya dengan aplikasi masuk beranimasi. ⊖ pada widget Kontrol menghapusnya dan ruangnya menutup.
+  - Panel Halaman tetap muat di atas bilah.
+  - Phone diseret ke tempat Messages di Dock, lalu dikembalikan dengan cara yang sama. Rekaman memperlihatkan aplikasi yang tergeser bergeser ke tempatnya.
+  - `favorites`, `home_pages`, `home_folders`, dan `home_quick_controls` sama dengan cadangan, `glass_style` kembali tidak ada. Navigasi aktif dan tidak ada crash VenOS.
+- Belum:
+  - Folder yang dibubarkan hilang seketika sebelum aplikasinya masuk.
+  - Tombol Wallpaper belum dicoba, karena akan membuka pemilih aplikasi sistem.
+  - Laci, Smart Space, dan Pusat Kontrol dengan gaya baru belum diperiksa di HP.
+  - Ubin aktif Pusat Kontrol belum memakai putih (Soft glass) atau abu biru menyala (Frosted glass).
+
 ### Footer buram saat menu folder
 
 - Pil Search dan Dock kini ikut buram dalam 300 ms saat menu folder tampil, bersama Home dan wallpaper. Sebelumnya keduanya tetap tajam karena footer digambar di atas halaman Home, di luar lapisan yang diburamkan.

@@ -1,5 +1,6 @@
 package com.vendsar.venos.controls
 
+import com.vendsar.venos.appearance.glassBorder
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
@@ -123,7 +124,8 @@ internal fun ControlCenterTile(
         modifier = modifier.clickable(enabled = active, role = Role.Button, onClick = onClick),
         color = container,
         shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, palette.accent.copy(alpha = if (highlighted) .34f else .15f)),
+        border = if (highlighted) BorderStroke(1.dp, palette.accent.copy(alpha = .34f))
+            else glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .15f))),
     ) {
         Row(
             Modifier.heightIn(min = 64.dp).padding(horizontal = 10.dp, vertical = 8.dp),

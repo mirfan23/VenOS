@@ -132,3 +132,21 @@ internal fun List<String>.resizeFolder(
     if (before.anchors.filter { it != anchor }.any { slots.indexOf(this[it]) !in after.anchors }) return null
     return FolderResize(slots, updatedFolders)
 }
+
+/**
+ * Removes the folder at [anchor] and puts its apps back on the page: the first in the folder's own cell, the
+ * rest in the free cells closest to it, in the folder's order. Returns null when the page has no room for all.
+ */
+internal fun List<String>.ungroupFolder(anchor: Int, columns: Int, folders: Map<String, HomeFolder>): FolderResize? {
+    val id = getOrNull(anchor) ?: return null
+    val folder = folders[id] ?: return null
+    val remaining = folders - id
+    var slots = setHomeSlot(anchor, EmptyHomeSlot)
+    for (app in folder.apps) {
+        val free = HomeGridPlacement(slots, columns, homeSlotCount(columns, this)) { _, key ->
+            remaining[key]?.span ?: FolderSpan.Single
+        }.firstFree(preferred = anchor) ?: return null
+        slots = slots.setHomeSlot(free, app)
+    }
+    return FolderResize(slots, remaining)
+}

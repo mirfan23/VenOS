@@ -1,5 +1,15 @@
 package com.vendsar.venos.home
 
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import com.vendsar.venos.appearance.glassEdge
+import com.vendsar.venos.appearance.glassBorder
+import androidx.compose.foundation.BorderStroke
 import android.content.res.Configuration
 import android.widget.TextClock
 import androidx.compose.animation.animateColorAsState
@@ -168,6 +178,8 @@ internal fun HomeScreen(
     moveEditItem: (HomeEditTarget, HomeEditTarget) -> Unit,
     folderResize: FolderResizeActions,
     folderFocus: HomeFolderFocus,
+    /** Removes the folder at a slot, putting its apps on the page. */
+    ungroupFolder: (Int) -> Unit,
     openClock: () -> Unit,
     openClockMode: () -> Unit,
     openEntertainment: () -> Unit,
@@ -216,6 +228,19 @@ internal fun HomeScreen(
     LaunchedEffect(editBoard) { if (editBoard != null) folderMenu = null }
     LaunchedEffect(folderResizing.span) {
         if (folderResizing.dragging) folderHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    }
+    fun beginFolderResize(index: Int) {
+        folderResizing.begin(index, placement.spanAt(index), gridGeometry.cellWidth, gridGeometry.cellHeight)
+        folderMenu = null
+    }
+    fun followFolderResize(index: Int, distance: Offset) {
+        folderResizing.follow(distance, gridGeometry.cellWidth, gridGeometry.cellHeight, folderResize.maxSpan(index)) { candidate ->
+            folderResize.preview(index, candidate)
+        }
+    }
+    fun endFolderResize(index: Int) {
+        folderResize.commit(index, folderResizing.span)
+        resizeScope.launch { folderResizing.settle(gridGeometry.cellWidth, gridGeometry.cellHeight) }
     }
     val folderBlur by animateFloatAsState(
         if (folderMenu != null) 1f else 0f, tween(300, easing = FastOutSlowInEasing), label = "Blur menu folder",
@@ -334,7 +359,7 @@ internal fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     if (editBoard == null) {
-                        Surface(onClick = openClockMode, shape = RoundedCornerShape(18.dp), color = palette.glass) {
+                        Surface(onClick = openClockMode, shape = RoundedCornerShape(18.dp), color = palette.glass, border = glassBorder()) {
                             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                                 Icon(
                                     painterResource(R.drawable.clock_mode),
@@ -345,7 +370,7 @@ internal fun HomeScreen(
                         }
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Surface(onClick = openEntertainment, shape = RoundedCornerShape(18.dp), color = palette.glass) {
+                        Surface(onClick = openEntertainment, shape = RoundedCornerShape(18.dp), color = palette.glass, border = glassBorder()) {
                             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                                 Icon(painterResource(R.drawable.entertainment_badge), contentDescription = stringResource(R.string.ent_open),
                                     modifier = Modifier.size(26.dp), tint = palette.accent)
@@ -353,7 +378,7 @@ internal fun HomeScreen(
                         }
                         if (editBoard == null) {
                             val controlTitle = stringResource(R.string.cc_title)
-                            Surface(onClick = openControlCenter, shape = RoundedCornerShape(18.dp), color = palette.glass) {
+                            Surface(onClick = openControlCenter, shape = RoundedCornerShape(18.dp), color = palette.glass, border = glassBorder()) {
                                 Column(
                                     Modifier.size(48.dp).semantics { contentDescription = controlTitle },
                                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -424,9 +449,21 @@ internal fun HomeScreen(
                 }
                 if (editBoard != null) {
                     Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, block.label, moveEditItem))
+                    HomeEditRemoveBadge(
+                        stringResource(R.string.home_edit_remove_widget, block.label),
+                        Modifier.align(Alignment.TopStart).offset(x = (-10).dp, y = (-4).dp),
+                    ) { moveEditItem(target, HomeEditTarget.Remove) }
                 }
                 LauncherContextMenu(widgetSelection == block, { widgetSelection = null }, widgetActions(block))
             }
+        }
+        // A widget added or removed opens or closes its space instead of moving everything at once.
+        val animatedWidget: @Composable (HomeBlock) -> Unit = { block ->
+            androidx.compose.animation.AnimatedVisibility(
+                block in visibleBlocks,
+                enter = fadeIn(tween(200)) + expandVertically(tween(260, easing = FastOutSlowInEasing)),
+                exit = fadeOut(tween(160)) + shrinkVertically(tween(240, easing = FastOutSlowInEasing)),
+            ) { widget(block) }
         }
         val widgetDropPreview: @Composable () -> Unit = {
             androidx.compose.animation.AnimatedVisibility(incomingWidget != null) {
@@ -441,6 +478,18 @@ internal fun HomeScreen(
         }
         val shortcuts: @Composable (Modifier) -> Unit = { modifier ->
             val rows = (slotCount + gridColumns - 1) / gridColumns
+            val gridDensity = LocalDensity.current
+            // In edit mode every folder has a resize handle at the corner of its card, in grid coordinates.
+            val editHandles: () -> List<Pair<Int, Offset>> = {
+                folderSlots.indices.filter { folderSlots[it] != null && placement.coveredAnchor(it) == null }.map { index ->
+                    val span = placement.spanAt(index)
+                    val box = Rect(
+                        Offset(gridGeometry.cellWidth * (index % gridColumns), gridGeometry.cellHeight * (index / gridColumns)),
+                        Size(gridGeometry.cellWidth * span.width, gridGeometry.cellHeight * span.height),
+                    )
+                    index to folderCardRect(box, span.isSingle, gridGeometry.compact, gridDensity).bottomRight
+                }
+            }
             val gridCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
             BoxWithConstraints(
                 modifier.fillMaxWidth().homeEditTarget(
@@ -451,7 +500,9 @@ internal fun HomeScreen(
                         gridCoordinates[0] = it
                         gridGeometry.coordinates = it
                         reportGridBounds(it.boundsInRoot())
-                    },
+                    }
+                    .then(if (editBoard != null) Modifier.folderHandles(editHandles, ::beginFolderResize,
+                        ::followFolderResize, ::endFolderResize) else Modifier),
             ) {
                 val compactGrid = landscape || maxHeight / rows < 84.dp
                 val cellWidth = maxWidth / gridColumns
@@ -568,6 +619,10 @@ internal fun HomeScreen(
                                     if (editBoard != null && editLabel != null) {
                                         Box(Modifier.matchParentSize().homeEditDrag(editBoard, editTarget, editLabel, moveEditItem))
                                     }
+                                    if (editBoard != null && folder != null) {
+                                        FolderEditMarks(DpSize(cellWidth - 4.dp, cellHeight - 4.dp), single = true, compactGrid,
+                                            stringResource(R.string.home_edit_ungroup_folder, folder.title)) { ungroupFolder(index) }
+                                    }
                                     if (isDragging && active && !empty) {
                                         Box(Modifier.size(if (compactGrid) 50.dp else 62.dp).border(2.dp, palette.accent, RoundedCornerShape(17.dp)))
                                     }
@@ -595,6 +650,8 @@ internal fun HomeScreen(
                         FolderAt(index, folder, area)
                         if (editBoard != null) {
                             Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, folder.title, moveEditItem))
+                            FolderEditMarks(area, single = false, compactGrid,
+                                stringResource(R.string.home_edit_ungroup_folder, folder.title)) { ungroupFolder(index) }
                         }
                     }
                 }
@@ -647,8 +704,8 @@ internal fun HomeScreen(
                 Column(Modifier.weight(.9f).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     header()
                     widgetDropPreview()
-                    visibleBlocks.filterNot { it == HomeBlock.Apps }.forEach { block ->
-                        androidx.compose.runtime.key(block) { widget(block) }
+                    blockOrder.filterNot { it == HomeBlock.Apps }.forEach { block ->
+                        androidx.compose.runtime.key(block) { animatedWidget(block) }
                     }
                 }
                 Column(Modifier.weight(1.1f).fillMaxHeight()) {
@@ -660,10 +717,10 @@ internal fun HomeScreen(
             Column(contentModifier, verticalArrangement = Arrangement.SpaceBetween) {
                 header()
                 widgetDropPreview()
-                visibleBlocks.forEach { block ->
+                blockOrder.forEach { block ->
                     androidx.compose.runtime.key(block) {
                         if (block == HomeBlock.Apps) shortcuts(Modifier.weight(1f))
-                        else widget(block)
+                        else animatedWidget(block)
                     }
                 }
                 Spacer(Modifier.height(footerHeight))
@@ -715,19 +772,9 @@ internal fun HomeScreen(
                     editFolderSlot = focusedFolder
                 },
                 close = { folderMenu = null },
-                beginResize = {
-                    folderResizing.begin(focusedFolder, span, gridGeometry.cellWidth, gridGeometry.cellHeight)
-                    folderMenu = null
-                },
-                followResize = { distance ->
-                    folderResizing.follow(
-                        distance, gridGeometry.cellWidth, gridGeometry.cellHeight, folderResize.maxSpan(focusedFolder),
-                    ) { candidate -> folderResize.preview(focusedFolder, candidate) }
-                },
-                endResize = {
-                    folderResize.commit(focusedFolder, folderResizing.span)
-                    resizeScope.launch { folderResizing.settle(gridGeometry.cellWidth, gridGeometry.cellHeight) }
-                },
+                beginResize = { beginFolderResize(focusedFolder) },
+                followResize = { distance -> followFolderResize(focusedFolder, distance) },
+                endResize = { endFolderResize(focusedFolder) },
             )
         }
     }
@@ -780,6 +827,8 @@ internal fun HomeFooter(
     reorderDock: (Int, Int) -> Unit,
     reportHeight: (Int) -> Unit,
     folderFocus: HomeFolderFocus,
+    /** How far edit mode has opened; the Dock slides down and fades with it, as in HyperOS. */
+    editProgress: () -> Float,
 ) {
     val palette = LocalLauncherPalette.current
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -805,8 +854,14 @@ internal fun HomeFooter(
     val rainSurfaces = remember { HomeRainSurfaces() }
     val showRainImpacts = rainVisible && dockVisible && editBoard == null && widgetBoard.drag == null && selected == null &&
         folderFocus.dismiss == null
+    val dockBoard = remember { HomeEditBoard() }
+    // Apps that change place in the Dock slide there; the one dropped by the finger is already in place.
+    val dockHistory = remember { mutableMapOf<String, Int>() }
+    var dockItemWidth by remember { mutableFloatStateOf(0f) }
+    var droppedDockKey by remember { mutableStateOf<String?>(null) }
     val moveDock: (HomeEditTarget, HomeEditTarget) -> Unit = { source, target ->
         if (source is HomeEditTarget.Dock) {
+            droppedDockKey = dock.getOrNull(source.slot)?.key
             when (target) {
                 is HomeEditTarget.Dock -> reorderDock(source.slot, target.slot)
                 HomeEditTarget.Remove -> dock.getOrNull(source.slot)?.let(unpin)
@@ -857,7 +912,11 @@ internal fun HomeFooter(
                 }
                 if (dock.isNotEmpty()) {
                     Box(
-                        Modifier.widthIn(max = 420.dp).fillMaxWidth().clipToBounds().then(
+                        Modifier.graphicsLayer {
+                            val editing = editProgress()
+                            alpha = 1f - editing
+                            translationY = editing * (size.height + 16.dp.toPx())
+                        }.widthIn(max = 420.dp).fillMaxWidth().clipToBounds().then(
                             if (dockGestureEnabled) Modifier.pointerInput(revealThreshold) {
                                 var startProgress = 0f
                                 var gestureStarted = false
@@ -914,7 +973,7 @@ internal fun HomeFooter(
                                 .then(if (dockVisible) Modifier.testTag("home-dock")
                                     else Modifier.clearAndSetSemantics { hideFromAccessibility() })
                                 .then(rainSurfaces.edge("dock", showRainImpacts))
-                                .border(1.dp, Color.White.copy(alpha = .14f), RoundedCornerShape(28.dp)),
+                                .glassEdge(RoundedCornerShape(28.dp), BorderStroke(1.dp, Color.White.copy(alpha = .14f))),
                             shape = RoundedCornerShape(28.dp),
                             color = palette.glass,
                         ) {
@@ -924,12 +983,33 @@ internal fun HomeFooter(
                             ) {
                                 dock.forEachIndexed { index, app ->
                                     val target = HomeEditTarget.Dock(index)
-                                    Box(Modifier.weight(1f).homeEditTarget(editBoard, target)) {
+                                    // Hold and drag reorders the Dock; it hides in edit mode, as in HyperOS.
+                                    val held = dockBoard.drag?.takeIf { it.source == target }
+                                    val slide = remember(app.key, index) {
+                                        val previous = dockHistory[app.key]
+                                        Animatable(
+                                            if (previous == null || previous == index || app.key == droppedDockKey) 0f
+                                            else (previous - index) * dockItemWidth,
+                                        )
+                                    }
+                                    LaunchedEffect(slide) {
+                                        if (slide.value != 0f) slide.animateTo(0f, tween(220, easing = FastOutSlowInEasing))
+                                    }
+                                    SideEffect { dockHistory[app.key] = index }
+                                    Box(
+                                        Modifier.weight(1f).homeEditTarget(dockBoard, target, showIdleBorder = false)
+                                            .then(if (editBoard == null && dockVisible) Modifier.homeHoldDrag(
+                                                dockBoard, target, app.label, moveDock,
+                                                onHold = {}, onPress = { selected = app }, onDragStart = { selected = null },
+                                            ) else Modifier)
+                                            .zIndex(if (held != null) 1f else 0f)
+                                            .onSizeChanged { dockItemWidth = it.width.toFloat() }
+                                            .graphicsLayer {
+                                                translationX = held?.let { it.position.x - it.origin.x } ?: slide.value
+                                            },
+                                    ) {
                                         AppTile(app, icons, Modifier.fillMaxWidth(), { launch(app) }, { selected = app },
                                             compact = landscape, handleClick = editBoard == null && dockVisible)
-                                        if (editBoard != null) {
-                                            Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, app.label, moveDock))
-                                        }
                                         LauncherContextMenu(
                                             selected == app, { selected = null },
                                             buildList {

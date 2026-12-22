@@ -34,6 +34,8 @@ import com.vendsar.venos.R
 import com.vendsar.venos.VenosLanguage
 import com.vendsar.venos.appearance.AdaptiveMode
 import com.vendsar.venos.appearance.LauncherPalette
+import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.GlassStyle
 import com.vendsar.venos.appearance.WeatherEffect
 import com.vendsar.venos.drawer.drawerEdgeSwipe
 import com.vendsar.venos.home.HomeAction
@@ -76,6 +78,8 @@ internal interface StudioPanelSettings {
     fun setCustomTheme(color: Int)
     fun importThemeImage()
     fun clearThemeImage()
+    val glassStyle: GlassStyle
+    fun selectGlassStyle(style: GlassStyle)
 }
 
 internal interface StudioLayoutSettings {
@@ -142,7 +146,7 @@ internal fun StudioSettings(
 ) {
     BackHandler(enabled = section != null) { selectSection(null) }
     val navigation = rememberNavigationSettingsState()
-    val palette = host.palette
+    val palette = LocalLauncherPalette.current
     Surface(
         modifier = Modifier.fillMaxSize().then(
             if (overHome) Modifier else Modifier.drawerEdgeSwipe(
@@ -197,7 +201,7 @@ internal fun StudioSettings(
                             }
                             StudioSection.Widgets -> studioWidgetItems(host, chooseAndroidWidget, previewTarget)
                             StudioSection.Backup -> studioBackupItems(host)
-                            StudioSection.Panels -> studioPanelItems(host, previewTarget)
+                            StudioSection.Panels -> studioPanelItems(host, host.palette, previewTarget)
                             StudioSection.Layout -> studioLayoutItems(host, previewTarget)
                             StudioSection.Atmosphere -> studioAtmosphereItems(host, chooseCity)
                             StudioSection.Gestures -> studioGestureItems(host)

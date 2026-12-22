@@ -28,6 +28,8 @@ internal interface ThemePreferences {
     fun custom(): Int?
     fun saveMode(mode: AdaptiveMode)
     fun saveCustom(color: Int)
+    fun glassStyle(): GlassStyle = GlassStyle.Default
+    fun saveGlassStyle(style: GlassStyle) {}
 }
 
 /**
@@ -48,6 +50,9 @@ internal class ThemeController(
         private set
     var custom by mutableStateOf<Int?>(null)
         private set
+    /** How panels look; applied over [palette] with [styled]. */
+    var glassStyle by mutableStateOf(GlassStyle.Default)
+        private set
     /** Whether a reference photo is saved for the current wallpaper. */
     var hasReference by mutableStateOf(false)
         private set
@@ -59,6 +64,7 @@ internal class ThemeController(
     fun start() {
         custom = preferences.custom()
         mode = preferences.mode()
+        glassStyle = preferences.glassStyle()
         refresh()
     }
 
@@ -90,6 +96,11 @@ internal class ThemeController(
         this.mode = mode
         preferences.saveMode(mode)
         refresh()
+    }
+
+    fun selectGlassStyle(style: GlassStyle) {
+        glassStyle = style
+        preferences.saveGlassStyle(style)
     }
 
     fun selectCustom(color: Int) {
@@ -131,4 +142,9 @@ internal class PreferencesThemePreferences(private val preferences: SharedPrefer
     override fun saveMode(mode: AdaptiveMode) = preferences.edit { putString("adaptive_mode", mode.name) }
 
     override fun saveCustom(color: Int) = preferences.edit { putInt("adaptive_custom", color) }
+
+    override fun glassStyle(): GlassStyle =
+        GlassStyle.entries.firstOrNull { it.name == preferences.getString("glass_style", null) } ?: GlassStyle.Default
+
+    override fun saveGlassStyle(style: GlassStyle) = preferences.edit { putString("glass_style", style.name) }
 }

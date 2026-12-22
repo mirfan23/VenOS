@@ -1,5 +1,8 @@
 package com.vendsar.venos.launcher
 
+import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.blursLayers
+import com.vendsar.venos.appearance.WallpaperBlur
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import android.accessibilityservice.AccessibilityService
@@ -563,6 +566,10 @@ internal fun ShellHost.LauncherShell() {
                 close = { screen = LauncherScreen.Home },
                 onDrawn = { searchReady = true },
             )
+        }
+        // Glass styles blur the wallpaper behind the Drawer and Smart Space; the global search has its own blur.
+        if (LocalLauncherPalette.current.style.blursLayers && !searchVisible && (drawerVisible || smartVisible)) {
+            WallpaperBlur { maxOf(drawerMotion.position, smartPosition) }
         }
         if (drawerVisible || preview == StudioPreviewTarget.Drawer || previewDrawerPosition > 0f) {
             DrawerLayer(

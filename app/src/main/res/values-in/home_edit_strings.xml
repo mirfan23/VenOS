@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_style_title">Gaya kaca</string>
+    <string name="glass_style_default">Bawaan</string>
+    <string name="glass_style_soft">Soft glass</string>
+    <string name="glass_style_frosted">Frosted glass</string>
+    <string name="home_edit_wallpaper">Wallpaper</string>
+    <string name="home_edit_effects">Efek</string>
+    <string name="home_edit_widgets">Widget</string>
+    <string name="home_edit_pages">Halaman</string>
+    <string name="home_edit_studio">Studio</string>
+    <string name="home_edit_choose_wallpaper">Pilih wallpaper</string>
+    <string name="home_edit_remove_widget">Hapus %1$s</string>
+    <string name="home_edit_ungroup_folder">Bubarkan %1$s</string>
+    <string name="home_edit_no_room_ungroup">Tidak ada ruang di halaman ini untuk aplikasi folder.</string>
+</resources>

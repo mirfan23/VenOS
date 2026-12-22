@@ -55,6 +55,8 @@ import com.vendsar.venos.appearance.LocalLauncherPalette
 import com.vendsar.venos.appearance.WallpaperThemeSource
 import com.vendsar.venos.appearance.WeatherEffect
 import com.vendsar.venos.appearance.animateLauncherPalette
+import com.vendsar.venos.appearance.styled
+import com.vendsar.venos.appearance.GlassStyle
 import com.vendsar.venos.controls.QuickControl
 import com.vendsar.venos.drawer.DrawerSettings
 import com.vendsar.venos.drawer.PreferencesDrawerSettingsStorage
@@ -315,7 +317,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val badges by MediaAccessService.badges.collectAsState()
-            val palette = animateLauncherPalette(theme.palette)
+            val palette = animateLauncherPalette(theme.palette.styled(theme.glassStyle))
             CompositionLocalProvider(LocalLauncherPalette provides palette, LocalNotificationBadges provides badges) {
                 MaterialTheme(
                     colorScheme = darkColorScheme(
@@ -672,6 +674,8 @@ class MainActivity : ComponentActivity() {
         override fun setCustomTheme(color: Int) = a.theme.selectCustom(color)
         override fun importThemeImage() = a.themeImagePicker.launch("image/*")
         override fun clearThemeImage() = a.theme.clearReference()
+        override val glassStyle get() = a.theme.glassStyle
+        override fun selectGlassStyle(style: GlassStyle) = a.theme.selectGlassStyle(style)
 
         override val compactHomeClock get() = a.homeWidgetSettings.compactClock
         override fun setCompactHomeClock(enabled: Boolean) = a.homeWidgetSettings.changeCompactClock(enabled)

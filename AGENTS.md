@@ -8,6 +8,8 @@ Use direction-aware motion for push and back, keep gesture-driven transitions at
 
 When the user asks to install or update VenOS on a phone over ADB, run `bash scripts/install-debug.sh` from the repository root. Pass the device serial as the first argument if multiple devices are connected. The script builds the current debug APK, installs it while preserving app data, then grants `WRITE_SECURE_SETTINGS` to VenOS after installation succeeds. If the script fails, report the failing step and its error.
 
+For daily use the user prefers the release build, which runs much smoother than debug: `bash scripts/install-release.sh` builds it, signs it with the local debug key so it replaces a debug install while keeping app data, installs it, and grants `WRITE_SECURE_SETTINGS`. A release install is not debuggable, so `run-as` cannot back up or restore VenOS preferences. Install the debug build first when a device test needs that, and measure performance on the release build.
+
 ## Development status
 
 Start with `docs/DEVELOPMENT_STATUS.md` for current priorities, verification, and pending checks. Read the relevant linked sections when a task needs history or diagnostic details.

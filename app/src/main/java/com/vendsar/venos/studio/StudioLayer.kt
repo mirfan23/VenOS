@@ -1,5 +1,24 @@
 package com.vendsar.venos.studio
 
+import com.vendsar.venos.home.HomeEditDone
+import com.vendsar.venos.home.HomeEditPanel
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.R
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import androidx.activity.compose.BackHandler
+import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -155,6 +174,11 @@ internal fun BoxScope.StudioLayer(
     close: () -> Unit,
 ) {
     if (overHome) {
+        var effectsOpen by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(editingHome) { if (!editingHome) effectsOpen = false }
+        BackHandler(enabled = effectsOpen) { effectsOpen = false }
+        val context = LocalContext.current
+        val wallpaperTitle = stringResource(R.string.home_edit_choose_wallpaper)
         val pageTools: @Composable (Boolean) -> Unit = { compact ->
             val layout = pages.layout
             StudioHomePages(
@@ -198,13 +222,41 @@ internal fun BoxScope.StudioLayer(
         ) {
             HomeEditTools(
                 modifier = Modifier,
-                showPages = navigation.homePagesExpanded,
-                onPages = navigation::toggleHomePages,
+                panel = when {
+                    effectsOpen -> HomeEditPanel.Effects
+                    navigation.homePagesExpanded -> HomeEditPanel.Pages
+                    else -> null
+                },
+                onWallpaper = {
+                    // Opens the system's wallpaper picker, as HyperOS opens its Themes app.
+                    runCatching {
+                        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), wallpaperTitle))
+                    }
+                },
+                onEffects = {
+                    if (navigation.homePagesExpanded) navigation.toggleHomePages()
+                    effectsOpen = !effectsOpen
+                },
                 onWidgets = chooseAndroidWidget,
-                onStudio = navigation::expandHomeSettings,
-                onDone = close,
+                onPages = {
+                    effectsOpen = false
+                    navigation.toggleHomePages()
+                },
+                onStudio = {
+                    effectsOpen = false
+                    navigation.expandHomeSettings()
+                },
                 pages = { pageTools(true) },
+                effects = { HomeEffectsPanel(host) },
             )
+        }
+        AnimatedVisibility(
+            visible = !navigation.homeSettingsExpanded,
+            modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(top = 6.dp, end = 16.dp)
+                .graphicsLayer { alpha = position() },
+            enter = fadeIn(tween(180)), exit = fadeOut(tween(140)),
+        ) {
+            HomeEditDone(Modifier, onDone = close)
         }
         AnimatedVisibility(
             visible = navigation.homeSettingsExpanded,
@@ -263,3 +315,21 @@ internal fun StudioPreviewLayer(preview: StudioPreviewTarget?, navigation: Studi
         if (target != null) StudioPreviewOverlay(target) { navigation.showPreview(null) }
     }
 }
+
+/** The Effects sheet of edit mode: the glass style of VenOS panels. */
+@Composable
+private fun HomeEffectsPanel(host: StudioSettingsHost) {
+    val palette = LocalLauncherPalette.current
+    Surface(
+        modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().keepStudioSurfaceTouches(),
+        shape = RoundedCornerShape(24.dp),
+        color = palette.panel.copy(alpha = .96f),
+        border = glassBorder(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.glass_style_title), color = Color.White, style = MaterialTheme.typography.titleSmall)
+            GlassStylePicker(host.palette, host.glassStyle, host::selectGlassStyle)
+        }
+    }
+}
+

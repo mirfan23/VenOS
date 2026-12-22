@@ -1,5 +1,7 @@
 package com.vendsar.venos.home
 
+import com.vendsar.venos.appearance.glassEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
@@ -134,7 +136,7 @@ internal fun HomePageIndicator(
                         scaleY = .3f + .7f * pill
                     }
                     .background(Color.White.copy(alpha = .20f), shape)
-                    .border(.5.dp, Color.White.copy(alpha = .24f), shape)
+                    .glassEdge(shape, BorderStroke(.5.dp, Color.White.copy(alpha = .24f)))
                     .then(
                         if (indicator == FooterIndicator.Search) {
                             Modifier.clickable(role = Role.Button, onClickLabel = label, onClick = openSearch)

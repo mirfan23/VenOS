@@ -28,6 +28,7 @@ internal data class LauncherPalette(
     val tint: Color,
     private val colors: AdaptiveColors? = null,
     private val weatherTint: Color? = colors?.let { Color(it.atmosphere) },
+    val style: GlassStyle = GlassStyle.Default,
 ) {
     private val brightest = maxOf(tint.red, tint.green, tint.blue)
     private val chroma = brightest - minOf(tint.red, tint.green, tint.blue)
@@ -43,7 +44,7 @@ internal data class LauncherPalette(
     val primary = colors?.let { Color(it.primary) } ?: accent
     val atmosphere = weatherTint
     val panel = colors?.let { Color(it.surface) } ?: shade(.84f, .21f)
-    val glass = (colors?.let { Color(it.glass) } ?: shade(.76f, .26f)).copy(alpha = .74f)
+    val glass = (colors?.let { Color(it.glass) } ?: shade(.76f, .26f)).copy(alpha = style.glassAlpha)
     val scrim = colors?.let { Color(it.base) } ?: shade(.88f, .14f)
 
     private fun shade(strength: Float, brightness: Float): Color =
@@ -70,6 +71,7 @@ internal fun animateLauncherPalette(target: LauncherPalette): LauncherPalette {
         primary,
         AdaptiveColors(base.toArgb(), surface.toArgb(), glass.toArgb(), primary.toArgb(), accent.toArgb(), atmosphere.toArgb()),
         atmosphere.takeIf { it.alpha > 0f },
+        target.style,
     )
 }
 

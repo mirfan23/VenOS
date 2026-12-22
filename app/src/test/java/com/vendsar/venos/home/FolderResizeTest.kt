@@ -89,6 +89,25 @@ class FolderResizeTest {
         assertTrue(!store.resizeFolder(0, 0, FolderSpan(5, 1)))
         assertEquals(saves, storage.pageSaves)
     }
+
+    @Test
+    fun ungroupingPutsAppsInTheFolderCellThenNearest() {
+        val three = mapOf("f" to HomeFolder("F", listOf("a", "b", "c"), FolderSpan(2, 2)), "g" to HomeFolder("G", listOf("d", "e")))
+        val ungrouped = row("x", "f", "_", "y", "_", "_", "_", "g").ungroupFolder(1, 4, three)!!
+        assertEquals(mapOf("g" to three.getValue("g")), ungrouped.folders)
+        assertEquals("a", ungrouped.slots[1])
+        // The folder's other cells were nearest.
+        assertEquals(setOf("b", "c"), setOf(ungrouped.slots[2], ungrouped.slots[5]))
+        assertEquals(listOf("x", "y", "g"), listOf(0, 3, 7).map(ungrouped.slots::get))
+    }
+
+    @Test
+    fun ungroupingRefusesWhenTheAppsDoNotFit() {
+        val full = List(16) { "app$it" }.toMutableList().apply { this[0] = "f" }
+        val many = mapOf("f" to HomeFolder("F", listOf("a", "b", "c")))
+        assertNull(full.ungroupFolder(0, 4, many))
+        assertNull(full.ungroupFolder(1, 4, many))
+    }
 }
 
 private class ResizeStorage : HomeLayoutStorage {
@@ -98,4 +117,5 @@ private class ResizeStorage : HomeLayoutStorage {
     override fun saveColumns(columns: Int) = Unit
     override fun saveDock(keys: List<String>) = Unit
     override fun saveAutoHideDock(enabled: Boolean) = Unit
+
 }

@@ -147,6 +147,8 @@ Rekaman kedua berdurasi 35 detik (21 Desember 2026, 22.07). Rekaman ini memuat d
 
 **Lembar Effects** berisi sakelar "Blur wallpaper".
 
+**Di VenOS (22 Desember 2026):** sudah dibuat dengan bilah Wallpaper, Efek, Widget, Halaman, dan Studio, pil Done, ⊖ pada widget dan folder, busur ubah ukuran, dan penanda sel kosong. Dock diurutkan dengan tekan lama lalu seret karena tersembunyi di mode Edit. Lembar Efek berisi pilihan gaya kaca, bukan Blur wallpaper. [Detail](CHANGELOG.md#mode-edit-dan-gaya-kaca-hyperos)
+
 **Tombol Wallpaper** membuka aplikasi Themes, di luar launcher.
 
 ## Tambah widget
@@ -190,6 +192,8 @@ Rekaman kedua berdurasi 35 detik (21 Desember 2026, 22.07). Rekaman ini memuat d
 
 **Animasi membuka Pusat Kontrol (sekitar 250 ms):** Home menjadi buram, lalu panel memudar masuk sambil mengecil dari sekitar 105% ke 100%.
 
+**Di VenOS (22 Desember 2026):** Bawaan, Soft glass, dan Frosted glass bisa dipilih di Efek atau Studio. Efeknya dibuat dengan warna tembus pandang dan tepi, tanpa blur per kartu. [Detail](CHANGELOG.md#mode-edit-dan-gaya-kaca-hyperos)
+
 ## Belum terlihat di rekaman
 
 - Cara menambah halaman Home.
@@ -202,6 +206,6 @@ Rekaman kedua berdurasi 35 detik (21 Desember 2026, 22.07). Rekaman ini memuat d
 |---|---|---|
 | Pil Search dan titik halaman | Titik halaman | Pil, perubahan bentuk pil ↔ titik, jeda 0,8 detik |
 | Ubah ukuran folder | Ukuran 2×2, Besar, XXL lewat Edit Folder | Pegangan busur yang mengikuti jari, ukuran 1×1–4×2, ikon yang bergerak, item tetangga yang bergeser |
-| Mode Edit | Editor dengan tombol Widget, Halaman, Studio | Penanda sel kosong, tombol "⊖" dan busur pada item, tombol bulat kaca |
+| Mode Edit | Sudah dibuat 22 Desember 2026 | — |
 | Laci dan pencarian | Laci dengan pencarian | Indeks A–Z, hasil pencarian di dekat kolom pencarian |
-| Soft glass dan Frosted glass | Transparansi panel, blur latar folder | Dua gaya kaca di Studio; bergantung pada prototipe blur latar jendela |
+| Soft glass dan Frosted glass | Sudah dibuat 22 Desember 2026 tanpa blur per kartu | Ubin aktif putih atau abu biru menyala |

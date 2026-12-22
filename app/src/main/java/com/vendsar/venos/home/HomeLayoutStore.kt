@@ -181,6 +181,14 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
         return true
     }
 
+    /** Removes the folder at [slot], putting its apps on the page. Returns false, saving nothing, without room for them. */
+    fun ungroupFolder(pageIndex: Int, slot: Int): Boolean {
+        val page = pages.getOrNull(pageIndex) ?: return false
+        val ungrouped = page.slots.ungroupFolder(slot, columns, folders) ?: return false
+        savePages(pages.mapIndexed { index, item -> if (index == pageIndex) item.copy(slots = ungrouped.slots) else item }, ungrouped.folders)
+        return true
+    }
+
     /** Swaps two grid slots, keeping larger folders whole. */
     fun swapSlots(pageIndex: Int, source: Int, target: Int) {
         val page = pages.getOrNull(pageIndex) ?: return

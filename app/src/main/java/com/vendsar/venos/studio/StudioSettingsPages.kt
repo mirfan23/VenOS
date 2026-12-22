@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.vendsar.venos.QuickControlsWidget
 import com.vendsar.venos.R
+import com.vendsar.venos.appearance.LauncherPalette
 import com.vendsar.venos.VenosLanguageSettings
 import com.vendsar.venos.WidgetSettingsActivity
 import com.vendsar.venos.home.GestureActionPicker
@@ -87,6 +88,8 @@ internal fun LazyListScope.studioBackupItems(settings: StudioBackupSettings) {
 @OptIn(ExperimentalLayoutApi::class)
 internal fun LazyListScope.studioPanelItems(
     settings: StudioPanelSettings,
+    /** The palette before the glass style, which the style samples are drawn from. */
+    palette: LauncherPalette,
     previewTarget: (StudioPreviewTarget) -> Unit,
 ) {
     item {
@@ -112,6 +115,12 @@ internal fun LazyListScope.studioPanelItems(
             onImport = settings::importThemeImage,
             onClear = settings::clearThemeImage,
         )
+    }
+    item("glass_style") {
+        StudioCard {
+            Text(stringResource(R.string.glass_style_title), style = MaterialTheme.typography.titleMedium)
+            GlassStylePicker(palette, settings.glassStyle, settings::selectGlassStyle)
+        }
     }
 }
 

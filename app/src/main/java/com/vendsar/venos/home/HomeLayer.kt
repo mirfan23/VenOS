@@ -1,5 +1,7 @@
 package com.vendsar.venos.home
 
+import com.vendsar.venos.R
+import androidx.compose.ui.res.stringResource
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -187,6 +189,7 @@ internal fun HomeLayer(
             },
             reportHeight = onFooterHeight,
             folderFocus = folderFocus,
+            editProgress = { studio?.progress?.invoke() ?: 0f },
         )
     }
 }
@@ -194,7 +197,8 @@ internal fun HomeLayer(
 private fun Modifier.studioFrame(frame: HomeStudioFrame): Modifier = graphicsLayer {
     val progress = frame.progress()
     val expanded = frame.expanded()
-    val compactScale = if (frame.landscape) .81f else .84f
+    // Edit mode shrinks Home by about 8%, as in HyperOS; landscape keeps room for the tools beside it.
+    val compactScale = if (frame.landscape) .81f else .92f
     val panelScale = if (frame.landscape) .47f else .44f
     val targetScale = compactScale + (panelScale - compactScale) * expanded
     val scale = 1f - (1f - targetScale) * progress
@@ -210,7 +214,8 @@ private fun Modifier.studioFrame(frame: HomeStudioFrame): Modifier = graphicsLay
     val progress = frame.progress()
     if (progress > 0f) {
         drawRoundRect(
-            color = Color.White.copy(alpha = .14f * progress),
+            // Only the small Home beside Studio's settings is framed; edit mode shows Home without a frame.
+            color = Color.White.copy(alpha = .14f * progress * frame.expanded()),
             cornerRadius = CornerRadius(28.dp.toPx() * progress),
             style = Stroke(2.dp.toPx()),
         )
@@ -257,6 +262,7 @@ private fun HomePage(
     var resizePreview by remember(page.id) { mutableStateOf<FolderResize?>(null) }
     val shownSlots = resizePreview?.slots ?: page.slots
     val shownFolders = resizePreview?.folders ?: layout.folders
+    val noRoomToUngroup = stringResource(R.string.home_edit_no_room_ungroup)
     HomeScreen(
         footerHeight = footerHeight,
         slots = shownSlots.map(appsByKey::get),
@@ -318,6 +324,9 @@ private fun HomePage(
             }
         },
         folderFocus = folderFocus,
+        ungroupFolder = { slot ->
+            if (!layout.ungroupFolder(pageIndex, slot)) host.toast(noRoomToUngroup)
+        },
         folderResize = FolderResizeActions(
             maxSpan = { slot -> maxSpan(slot, layout.columns, homeSlotCount(layout.columns, page.slots)) },
             preview = { slot, span ->

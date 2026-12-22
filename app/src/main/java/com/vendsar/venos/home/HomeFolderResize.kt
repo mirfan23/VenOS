@@ -1,5 +1,7 @@
 package com.vendsar.venos.home
 
+import androidx.compose.foundation.layout.BoxScope
+import com.vendsar.venos.appearance.glassEdge
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.VectorConverter
@@ -124,7 +126,7 @@ internal class FolderResizeState {
 
 /**
  * Slides a grid item from the cell it last occupied to [index], so items pushed aside by a growing folder
- * move instead of jumping. [history] remembers the last cell of each key on this page.
+ * move instead of jumping, and items new to the page grow in. [history] remembers the last cell of each key on this page.
  */
 @Composable
 internal fun Modifier.slideFromLastCell(key: String, index: Int, geometry: HomeGridGeometry, history: MutableMap<String, Int>): Modifier {
@@ -140,10 +142,18 @@ internal fun Modifier.slideFromLastCell(key: String, index: Int, geometry: HomeG
     LaunchedEffect(offset) {
         if (offset.value != Offset.Zero) offset.animateTo(Offset.Zero, tween(220, easing = FastOutSlowInEasing))
     }
+    // An item new to a page already shown, such as an app out of an ungrouped folder, grows in.
+    val appear = remember(key) { Animatable(if (history.isNotEmpty() && key !in history) 0f else 1f) }
+    LaunchedEffect(appear) {
+        if (appear.value < 1f) appear.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
+    }
     SideEffect { history[key] = index }
     return graphicsLayer {
         translationX = offset.value.x
         translationY = offset.value.y
+        alpha = appear.value
+        scaleX = .8f + .2f * appear.value
+        scaleY = scaleX
     }
 }
 
@@ -240,7 +250,7 @@ private fun FolderMenu(box: Rect, card: Rect, open: () -> Unit, edit: () -> Unit
         Modifier.offset { IntOffset(card.left.roundToInt(), y.roundToInt()) }
             .clip(shape)
             .background(palette.scrim.copy(alpha = .86f), shape)
-            .border(.5.dp, Color.White.copy(alpha = .16f), shape),
+            .glassEdge(shape, androidx.compose.foundation.BorderStroke(.5.dp, Color.White.copy(alpha = .16f))),
     ) {
         listOf("Buka" to open, "Edit" to edit).forEach { (label, action) ->
             Text(
@@ -255,7 +265,7 @@ private fun FolderMenu(box: Rect, card: Rect, open: () -> Unit, edit: () -> Unit
 
 /** A white quarter arc just outside the card's rounded bottom-right corner, the target for resizing. */
 @Composable
-private fun ResizeHandle(corner: Offset) {
+internal fun ResizeHandle(corner: Offset) {
     val density = LocalDensity.current
     val side = 40.dp
     val sidePx = with(density) { side.toPx() }
@@ -304,3 +314,55 @@ internal fun Modifier.blurredByFolderMenu(blur: () -> Float, dismiss: (() -> Uni
             dismiss()
         }
     })
+
+/**
+ * Starts a resize when a finger lands on one of [handles], the card corners of the folders in this layout.
+ * Read on the grid, which does not move, so the gesture survives the folder leaving its cell while it grows.
+ */
+@Composable
+internal fun Modifier.folderHandles(
+    handles: () -> List<Pair<Int, Offset>>,
+    begin: (Int) -> Unit,
+    follow: (Int, Offset) -> Unit,
+    end: (Int) -> Unit,
+): Modifier {
+    val currentHandles by rememberUpdatedState(handles)
+    val currentBegin by rememberUpdatedState(begin)
+    val currentFollow by rememberUpdatedState(follow)
+    val currentEnd by rememberUpdatedState(end)
+    return pointerInput(Unit) {
+        val reach = 30.dp.toPx()
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val index = currentHandles().filter { (_, corner) -> (down.position - corner).getDistance() <= reach }
+                .minByOrNull { (_, corner) -> (down.position - corner).getDistance() }?.first ?: return@awaitEachGesture
+            down.consume()
+            currentBegin(index)
+            try {
+                while (true) {
+                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                    change.consume()
+                    if (!change.pressed) break
+                    currentFollow(index, change.position - down.position)
+                }
+            } finally {
+                currentEnd(index)
+            }
+        }
+    }
+}
+
+/** The ⊖ that ungroups a folder and the arc that resizes it, around its card in a box of [box]. */
+@Composable
+internal fun BoxScope.FolderEditMarks(box: DpSize, single: Boolean, compact: Boolean, ungroupLabel: String, ungroup: () -> Unit) {
+    val density = LocalDensity.current
+    val card = with(density) { folderCardRect(Rect(0f, 0f, box.width.toPx(), box.height.toPx()), single, compact, density) }
+    Box(Modifier.matchParentSize()) {
+        ResizeHandle(card.bottomRight)
+        HomeEditRemoveBadge(
+            ungroupLabel,
+            Modifier.offset { IntOffset((card.left - 16.dp.toPx()).roundToInt(), (card.top - 16.dp.toPx()).roundToInt()) },
+            ungroup,
+        )
+    }
+}

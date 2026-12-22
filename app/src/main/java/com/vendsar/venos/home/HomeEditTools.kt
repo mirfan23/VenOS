@@ -1,5 +1,21 @@
 package com.vendsar.venos.home
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.border
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.MutableTransitionState
+import com.vendsar.venos.appearance.glassEdge
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -10,7 +26,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -20,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.getValue
@@ -88,53 +102,79 @@ internal fun Modifier.homeEditPinch(
     }
 }
 
+/** The panel above the edit tools: the page strip or the glass style picker. */
+internal enum class HomeEditPanel { Pages, Effects }
+
+/**
+ * The tools along the bottom in edit mode, round glass buttons with labels as in HyperOS, with the page strip
+ * or the glass style picker above them.
+ */
 @Composable
 internal fun HomeEditTools(
     modifier: Modifier,
-    showPages: Boolean,
-    onPages: () -> Unit,
+    panel: HomeEditPanel?,
+    onWallpaper: () -> Unit,
+    onEffects: () -> Unit,
     onWidgets: () -> Unit,
+    onPages: () -> Unit,
     onStudio: () -> Unit,
-    onDone: () -> Unit,
     pages: @Composable () -> Unit,
+    effects: @Composable () -> Unit,
 ) {
-    val palette = LocalLauncherPalette.current
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        AnimatedVisibility(showPages, enter = fadeIn(tween(180)), exit = fadeOut(tween(140))) { pages() }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        AnimatedVisibility(panel == HomeEditPanel.Pages, enter = fadeIn(tween(180)), exit = fadeOut(tween(140))) { pages() }
+        AnimatedVisibility(
+            panel == HomeEditPanel.Effects,
+            enter = fadeIn(tween(200)) + slideInVertically(tween(240)) { it / 4 },
+            exit = fadeOut(tween(140)) + slideOutVertically(tween(160)) { it / 4 },
+        ) { effects() }
         BoxWithConstraints {
-            val compact = maxWidth < 328.dp
-            val buttonWidth = if (compact) 57.dp else 64.dp
-            Surface(color = palette.panel, shape = RoundedCornerShape(24.dp)) {
-                Row(
-                    Modifier.padding(horizontal = if (compact) 4.dp else 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    HomeEditTool("Widget", R.drawable.launcher_menu_widgets, buttonWidth, onWidgets)
-                    HomeEditTool("Halaman", R.drawable.studio_pages, buttonWidth, onPages, selected = showPages)
-                    HomeEditTool("Studio", R.drawable.ic_venos_studio, buttonWidth, onStudio)
-                    TextButton(onClick = onDone) { Text(stringResource(R.string.launcher_done), color = palette.accent) }
-                }
+            val compact = maxWidth < 340.dp
+            Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp)) {
+                HomeEditTool(stringResource(R.string.home_edit_wallpaper), R.drawable.home_edit_wallpaper, compact, onWallpaper)
+                HomeEditTool(stringResource(R.string.home_edit_effects), R.drawable.home_edit_effects, compact, onEffects,
+                    selected = panel == HomeEditPanel.Effects)
+                HomeEditTool(stringResource(R.string.home_edit_widgets), R.drawable.launcher_menu_widgets, compact, onWidgets)
+                HomeEditTool(stringResource(R.string.home_edit_pages), R.drawable.studio_pages, compact, onPages,
+                    selected = panel == HomeEditPanel.Pages)
+                HomeEditTool(stringResource(R.string.home_edit_studio), R.drawable.ic_venos_studio, compact, onStudio)
             }
         }
     }
 }
 
 @Composable
-private fun HomeEditTool(
-    label: String, icon: Int, width: androidx.compose.ui.unit.Dp, action: () -> Unit, selected: Boolean = false,
-) {
+private fun HomeEditTool(label: String, icon: Int, compact: Boolean, action: () -> Unit, selected: Boolean = false) {
     val palette = LocalLauncherPalette.current
-    TextButton(
-        onClick = action,
-        modifier = Modifier.width(width).semantics { this.selected = selected },
-        contentPadding = PaddingValues(vertical = 6.dp),
+    val content by animateColorAsState(if (selected) palette.accent else Color.White, tween(160), label = "Tombol edit")
+    Column(
+        Modifier.width(if (compact) 60.dp else 64.dp).clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = action)
+            .semantics { this.selected = selected }
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val content = if (selected) palette.accent else MaterialTheme.colorScheme.onSurface
-            Icon(painterResource(icon), contentDescription = null, Modifier.size(23.dp), tint = content)
-            Text(label, color = content, style = MaterialTheme.typography.labelSmall)
+        Box(
+            Modifier.size(if (compact) 46.dp else 52.dp).background(palette.glass, CircleShape)
+                .glassEdge(CircleShape, BorderStroke(1.dp, if (selected) palette.accent else Color.White.copy(alpha = .14f))),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = content)
         }
+        Text(label, color = content, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+    }
+}
+
+/** The blue Done pill at the top right in edit mode, as in HyperOS. */
+@Composable
+internal fun HomeEditDone(modifier: Modifier, onDone: () -> Unit) {
+    val palette = LocalLauncherPalette.current
+    Surface(onClick = onDone, modifier = modifier, shape = RoundedCornerShape(50), color = palette.accent) {
+        Text(
+            stringResource(R.string.launcher_done), Modifier.padding(horizontal = 20.dp, vertical = 9.dp),
+            color = palette.scrim, style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -160,3 +200,24 @@ internal fun HomeEditRemoveTarget(board: HomeEditBoard, modifier: Modifier, read
         )
     }
 }
+
+/** The red ⊖ on a widget or folder in edit mode, growing in as edit mode opens. */
+@Composable
+internal fun HomeEditRemoveBadge(description: String, modifier: Modifier, onClick: () -> Unit) {
+    val shown = remember { MutableTransitionState(false) }.apply { targetState = true }
+    AnimatedVisibility(shown, modifier, enter = scaleIn(tween(200)) + fadeIn(tween(160)), exit = fadeOut(tween(120))) {
+        Box(
+            Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = description },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier.size(22.dp).background(Color(0xFFE5484D), CircleShape).border(1.5.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(width = 10.dp, height = 2.dp).background(Color.White, RoundedCornerShape(1.dp)))
+            }
+        }
+    }
+}
+

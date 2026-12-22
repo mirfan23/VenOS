@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glass_style_title">Glass style</string>
+    <string name="glass_style_default">Default</string>
+    <string name="glass_style_soft">Soft glass</string>
+    <string name="glass_style_frosted">Frosted glass</string>
+    <string name="home_edit_wallpaper">Wallpaper</string>
+    <string name="home_edit_effects">Effects</string>
+    <string name="home_edit_widgets">Widgets</string>
+    <string name="home_edit_pages">Pages</string>
+    <string name="home_edit_studio">Studio</string>
+    <string name="home_edit_choose_wallpaper">Choose wallpaper</string>
+    <string name="home_edit_remove_widget">Remove %1$s</string>
+    <string name="home_edit_ungroup_folder">Ungroup %1$s</string>
+    <string name="home_edit_no_room_ungroup">No room on this page for the folder\'s apps.</string>
+</resources>

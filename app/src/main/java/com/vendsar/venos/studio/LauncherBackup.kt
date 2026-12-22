@@ -23,7 +23,7 @@ internal object LauncherBackup {
         "home_summary" to true, "home_quick_controls" to true, "home_compact_clock" to false, "home_search_pill" to true,
         "drawer_folders" to "", "drawer_group_all" to false, "drawer_short_up" to false,
         "drawer_opacity" to .65f, "smart_opacity" to .65f, "smart_order" to "",
-        "adaptive_mode" to "", "adaptive_custom" to 0, "fullscreen_home" to true,
+        "adaptive_mode" to "", "glass_style" to "", "adaptive_custom" to 0, "fullscreen_home" to true,
         "entertainment_apps" to "", "entertainment_stats_extra_apps" to emptySet<String>(),
         "weather_place" to "", "weather_auto_location" to false,
     ) + SwipeDirection.entries.associate { "swipe_${it.name}" to "" }

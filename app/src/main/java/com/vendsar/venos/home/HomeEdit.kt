@@ -136,7 +136,12 @@ internal fun Modifier.homeEditTarget(
         label = "Batas area edit",
     )
     val fill by animateColorAsState(
-        if (destination) accent.copy(alpha = .22f) else Color.Transparent,
+        when {
+            destination -> accent.copy(alpha = .22f)
+            // Empty cells show as faint rounded squares, as in HyperOS.
+            showIdleBorder && empty -> Color.White.copy(alpha = .05f)
+            else -> Color.Transparent
+        },
         label = "Sorotan tujuan seret",
     )
     return onGloballyPositioned { board.register(target, it) }

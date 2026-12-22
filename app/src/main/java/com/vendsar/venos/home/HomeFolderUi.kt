@@ -1,5 +1,7 @@
 package com.vendsar.venos.home
 
+import com.vendsar.venos.appearance.glassEdge
+import androidx.compose.foundation.BorderStroke
 import android.os.Build
 import android.view.WindowManager
 import java.util.function.Consumer
@@ -125,7 +127,7 @@ internal fun HomeFolderTile(
                 Modifier.size(card ?: DpSize(if (compact) 44.dp else 56.dp, if (compact) 44.dp else 56.dp))
                     .then(surfaceModifier)
                     .background(palette.glass, shape)
-                    .border(1.dp, palette.accent.copy(alpha = .45f), shape),
+                    .glassEdge(shape, BorderStroke(1.dp, palette.accent.copy(alpha = .45f))),
             ) {
                 if (card == null) {
                     MiniFolderGrid(apps, icons, if (compact) 15.dp else 19.dp, Modifier.align(Alignment.Center))
