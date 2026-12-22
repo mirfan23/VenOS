@@ -17,6 +17,25 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Versi 0.7.0: Widget di kisi Home (Tahap 2a)
+
+Langkah pertama Tahap 2 dari [rencana widget Home](HOME_WIDGETS.md), untuk keluhan 1, 2, 4, dan 5.
+
+- Kisi Home berukuran tetap: kolom × baris, dengan bawaan 5 × 7 (4 × 6 dan 3 × 6). Jumlah baris (4–8) dipilih di Studio → Tata letak Home, di bawah pilihan kolom. Mengurangi baris ditolak bila ada item di baris yang hilang. `MaxHomeSlots` naik dari 20 ke 40.
+- Widget menjadi item kisi seperti folder besar. Kuncinya `widget-<uuid>` di slot, dan isinya (`HomeWidget`: jenis, ukuran sel, id widget Android) disimpan di `home_widgets`. Ukuran ikon tidak lagi bergantung pada jumlah widget.
+- Widget Android tidak lagi dibatasi satu. Setiap widget yang dipilih ditaruh di tempat kosong pertama halaman aktif, atau halaman berikutnya yang muat, dengan ukuran sel yang ditentukan aplikasinya (`targetCellWidth`/`targetCellHeight`, atau `minWidth`/`minHeight`), selebar kisi paling besar.
+- Widget VenOS (Ringkasan dan Kontrol Cepat) selalu ada di pemilih dan bisa ditambahkan lebih dari sekali. Lebarnya awalnya selebar kisi; batas terkecilnya 3 sel (Ringkasan 3 × 2, Kontrol Cepat 3 × 1). Ubah ukurannya menyusul di Tahap 2b.
+- Studio → Widgets kini hanya berisi tombol "Tambahkan widget". Sakelar Ringkasan dan Kontrol Cepat, serta tombol pilih dan lepas widget Android, dihapus.
+- Memindahkan widget atau folder besar mengikuti jarak geser jari, sehingga bagian yang dipegang tetap di bawah jari. Tempat mendarat digambar di kisi, dan ikon yang tertimpa pindah ke sel kosong terdekat (`swapWithWideFolders` → `placeWide`). Di luar mode Edit, widget dipindah dengan tekan lama lalu seret, termasuk ke halaman lain lewat tepi layar.
+- ⊖ dan Urungkan memakai cuplikan halaman dan widget. Widget Android yang dilepas tetap terikat sampai Urungkan habis. Widget yang tidak lagi dipakai, atau tidak terikat di perangkat ini (misalnya dari file cadangan), dihapus saat VenOS mulai.
+- Migrasi sekali jalan saat memuat (`migrateHomeBlocks`): blok yang tampil di tiap halaman menjadi widget di baris teratas, dengan urutan lama dan selebar kisi, lalu ikon dan folder turun sebanyak baris itu. Yang tidak muat pindah ke halaman baru. Nilai lama disimpan di `home_pages_before_grid` dan `android_widget_before_grid`.
+- Backup & Restore menyertakan `home_widgets` dan `home_grid_rows`. File lama tetap bisa diimpor; tata letaknya dipindah ke kisi saat dimuat.
+- Verifikasi: build lulus, 223 tes unit lulus (1 dilewati) termasuk 7 tes baru untuk migrasi, pemindahan widget, tambah, lepas, dan pulihkan widget, serta batas baris. Lint 0 error, 89 warning (sama). Di Xiaomi (build rilis 0.7.0, Soft glass):
+  - Migrasi: Ringkasan (2 baris), Kontrol Cepat, dan widget jadwal salat mengisi 4 baris teratas halaman 1, dan 13 ikon menyusul dalam urutan yang sama di 3 baris berikutnya.
+  - Mode Edit: menyeret Kontrol Cepat satu baris ke bawah menukarnya dengan widget jadwal salat, dan menyeretnya kembali memulihkan susunan. ⊖ mengosongkan barisnya tanpa menggeser item lain, dan Urungkan mengembalikannya.
+  - Widget Android kedua (Al-Qur'an 2 × 2) masuk ke halaman 2 karena halaman 1 penuh, dengan ukuran 2 × 2, tanpa dialog izin, dan pager pindah ke halaman itu. Setelah ⊖ dan Urungkan habis, halaman 2 kosong lagi.
+  - Studio → Tata letak Home: Baris 6 ditolak dengan toast karena baris ke-7 halaman 1 terisi, Baris 8 menambah satu baris di pratinjau, dan Baris 7 dipulihkan.
+
 ### Versi 0.6.0: Widget Home Tahap 1
 
 Tahap 1 dari [rencana widget Home](HOME_WIDGETS.md), untuk keluhan 3, 6, dan 7.

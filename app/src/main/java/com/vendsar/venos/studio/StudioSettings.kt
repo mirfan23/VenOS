@@ -50,15 +50,6 @@ import com.vendsar.venos.weather.WeatherPlace
 // Each Studio page reads only its own slice. MainActivity implements all of them through one adapter for
 // now; the state holders planned in docs/MAINACTIVITY_SPLIT.md take over their slice one by one.
 
-internal interface StudioWidgetSettings {
-    val androidWidgetAdded: Boolean
-    fun removeAndroidWidget()
-    val showQuickControls: Boolean
-    fun setShowQuickControls(show: Boolean)
-    val showHomeSummary: Boolean
-    fun setShowHomeSummary(show: Boolean)
-}
-
 internal interface StudioBackupSettings {
     val backupBusy: Boolean
     fun startBackupExport()
@@ -94,6 +85,10 @@ internal interface StudioLayoutSettings {
     fun updateDockAutoHide(enabled: Boolean)
     val gridColumns: Int
     fun changeGridColumns(columns: Int)
+    val gridRows: Int
+    fun changeGridRows(rows: Int)
+    /** Whether Home shows the weather, media and device widget, for the Studio preview. */
+    val homeHasSummary: Boolean
     val canCleanUpShortcuts: Boolean
     fun cleanUpShortcuts()
 }
@@ -126,7 +121,7 @@ internal interface StudioSystemSettings : NavigationSettingsHost {
 }
 
 internal interface StudioSettingsHost :
-    StudioWidgetSettings, StudioBackupSettings, StudioPanelSettings, StudioLayoutSettings,
+    StudioBackupSettings, StudioPanelSettings, StudioLayoutSettings,
     StudioAtmosphereSettings, StudioGestureSettings, StudioSystemSettings {
     val palette: LauncherPalette
     val occupiedHomeSlots: Int
@@ -194,13 +189,13 @@ internal fun StudioSettings(
                                 if (!overHome) item("preview") {
                                     StudioPreview(
                                         host.gridColumns, host.occupiedHomeSlots,
-                                        host.drawerOpacity, host.showHomeSummary, host.smartOpacity,
+                                        host.drawerOpacity, host.homeHasSummary, host.smartOpacity,
                                     )
                                 }
                                 item("sections") { StudioSections(selectSection, compact = overHome) }
                                 if (homePageControls != null) item("home-pages") { homePageControls() }
                             }
-                            StudioSection.Widgets -> studioWidgetItems(host, chooseAndroidWidget, previewTarget)
+                            StudioSection.Widgets -> studioWidgetItems(chooseAndroidWidget, previewTarget)
                             StudioSection.Backup -> studioBackupItems(host)
                             StudioSection.Panels -> studioPanelItems(host, host.palette, previewTarget)
                             StudioSection.Layout -> studioLayoutItems(host, previewTarget)

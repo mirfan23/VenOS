@@ -30,6 +30,8 @@ internal data class HomeArrangement(
     fun drop(app: String, slot: Int, newFolderKey: () -> String): HomeArrangement {
         if (slot !in 0 until MaxHomeSlots) return this
         val target = slots.getOrNull(slot) ?: EmptyHomeSlot
+        // A widget is no place for an app.
+        if (isHomeWidgetKey(target)) return this
         val folder = folders[target]
         if (target == app || folder?.apps?.contains(app) == true) return this
         val stripped = withoutApp(app)
@@ -61,8 +63,11 @@ internal data class HomeArrangement(
         return HomeArrangement(updatedSlots, updatedFolders)
     }
 
-    fun moveOut(app: String, capacity: Int = HomeShortcutLimit, columns: Int? = null): HomeArrangement {
-        val placement = columns?.let { slots.gridPlacement(it, folders) }
+    fun moveOut(
+        app: String, capacity: Int = HomeShortcutLimit, columns: Int? = null, rows: Int = MaxHomeRows,
+        widgets: Map<String, HomeWidget> = emptyMap(),
+    ): HomeArrangement {
+        val placement = columns?.let { slots.gridPlacement(it, rows, folders, widgets) }
         val free = (0 until capacity).firstOrNull { index ->
             placement?.isFree(index) ?: (slots.getOrElse(index) { EmptyHomeSlot } == EmptyHomeSlot)
         } ?: return this

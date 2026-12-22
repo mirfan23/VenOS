@@ -28,6 +28,8 @@ import com.vendsar.venos.home.EmptyHomeSlot
 import com.vendsar.venos.home.HomeFolder
 import com.vendsar.venos.home.gridPlacement
 import com.vendsar.venos.home.homeSlotCount
+import com.vendsar.venos.home.HomeWidget
+import com.vendsar.venos.home.isHomeWidgetKey
 
 internal data class ShortcutDrag(val app: LauncherApp, val position: Offset)
 
@@ -86,24 +88,25 @@ internal fun previewSlot(
     drag: ShortcutDrag,
     bounds: Rect,
     columns: Int,
+    rows: Int,
     keys: List<String>,
     folders: Map<String, HomeFolder> = emptyMap(),
+    widgets: Map<String, HomeWidget> = emptyMap(),
 ): Int? {
     if (bounds.width <= 0f || bounds.height <= 0f) return null
-    val capacity = homeSlotCount(columns, keys)
-    val rows = (capacity + columns - 1) / columns
+    val capacity = homeSlotCount(columns, rows)
     val x = ((drag.position.x - bounds.left) / bounds.width * columns).coerceIn(0f, columns.toFloat())
     val y = ((drag.position.y - bounds.top) / bounds.height * rows).coerceIn(0f, rows.toFloat())
     val column = x.toInt().coerceIn(0, columns - 1)
     val row = y.toInt().coerceIn(0, rows - 1)
     val underFinger = row * columns + column
-    val placement = keys.gridPlacement(columns, folders)
-    if (bounds.contains(drag.position)) {
-        if (underFinger in placement.anchors) return underFinger
-        placement.coveredAnchor(underFinger)?.let { return it }
-    }
+    val placement = keys.gridPlacement(columns, rows, folders, widgets)
+    // A large folder takes the app anywhere over it; a widget takes none, so the app goes to the closest free cell.
+    val anchorUnder = (if (underFinger in placement.anchors) underFinger else placement.coveredAnchor(underFinger))
+        ?.takeUnless { keys.getOrNull(it)?.let(::isHomeWidgetKey) == true }
+    if (bounds.contains(drag.position) && anchorUnder != null) return anchorUnder
     val key = keys.getOrNull(underFinger)
-    if (underFinger < capacity && key != null && key != EmptyHomeSlot &&
+    if (underFinger < capacity && key != null && key != EmptyHomeSlot && !isHomeWidgetKey(key) &&
         kotlin.math.abs(x - (column + .5f)) <= .32f && kotlin.math.abs(y - (row + .5f)) <= .36f
     ) return underFinger
     return (0 until capacity)

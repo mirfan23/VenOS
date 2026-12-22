@@ -741,17 +741,17 @@ internal fun EntertainmentMode(
                                         Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                                     ) {
+                                        EntertainmentCategoryChip(stringResource(R.string.ent_category_social), R.drawable.entertainment_social,
+                                            modifier = Modifier.weight(1f), enabled = interactive && socialApps.isNotEmpty()) {
+                                            socialOpen = true
+                                        }
+                                        EntertainmentCategoryChip(stringResource(R.string.ent_category_games), R.drawable.entertainment_game,
+                                            modifier = Modifier.weight(1f), enabled = interactive) { goTo(EntertainmentTab.Games) }
                                         EntertainmentCategoryChip(stringResource(R.string.ent_category_music), R.drawable.ss_music,
                                             modifier = Modifier.weight(1f), enabled = interactive) { goTo(EntertainmentTab.Music) }
                                         EntertainmentCategoryChip(stringResource(R.string.ent_category_video), R.drawable.entertainment_video,
                                             modifier = Modifier.weight(1f), enabled = interactive && appsByPackage["com.google.android.youtube"] != null) {
                                             appsByPackage["com.google.android.youtube"]?.let(launch)
-                                        }
-                                        EntertainmentCategoryChip(stringResource(R.string.ent_category_games), R.drawable.entertainment_game,
-                                            modifier = Modifier.weight(1f), enabled = interactive) { goTo(EntertainmentTab.Games) }
-                                        EntertainmentCategoryChip(stringResource(R.string.ent_category_social), R.drawable.entertainment_social,
-                                            modifier = Modifier.weight(1f), enabled = interactive && socialApps.isNotEmpty()) {
-                                            socialOpen = true
                                         }
                                         EntertainmentCategoryChip(stringResource(R.string.ent_category_camera), R.drawable.entertainment_camera,
                                             modifier = Modifier.weight(1f), enabled = interactive && cameraApp != null) {

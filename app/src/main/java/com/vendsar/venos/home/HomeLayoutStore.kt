@@ -14,16 +14,24 @@ internal data class HomeLayout(
     val folders: Map<String, HomeFolder>,
     val primaryPageId: String,
     val columns: Int,
+    /** Rows of cells under the clock. */
+    val rows: Int,
+    /** Widgets on the grid, by the key their anchor slot holds. */
+    val widgets: Map<String, HomeWidget>,
     /** App keys pinned to the Dock, or null when the user never changed the default Dock. */
     val dock: List<String>?,
     val autoHideDock: Boolean,
 )
 
+/** Pages and widgets as they were before a widget was taken off, so Undo can put it back. */
+internal data class HomeLayoutSnapshot(val pages: List<HomePage>, val widgets: Map<String, HomeWidget>)
+
 /** Persists each part of [HomeLayout]. Kept apart from [HomeLayoutStore] so the layout rules run in JVM tests. */
 internal interface HomeLayoutStorage {
-    fun savePages(pages: List<HomePage>, folders: Map<String, HomeFolder>, primaryPageId: String)
+    fun savePages(pages: List<HomePage>, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget>, primaryPageId: String)
     fun savePrimaryPage(id: String)
     fun saveColumns(columns: Int)
+    fun saveRows(rows: Int)
     fun saveDock(keys: List<String>)
     fun saveAutoHideDock(enabled: Boolean)
 }
@@ -42,6 +50,10 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
         private set
     var columns by mutableIntStateOf(initial.columns.coerceIn(MinColumns, MaxColumns))
         private set
+    var rows by mutableIntStateOf(initial.rows.coerceIn(MinHomeRows, MaxHomeRows))
+        private set
+    var widgets by mutableStateOf(initial.widgets)
+        private set
     var dock by mutableStateOf(initial.dock)
         private set
     var autoHideDock by mutableStateOf(initial.autoHideDock)
@@ -54,15 +66,87 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
 
     init {
         // Older layouts may place 2×2 folders where they no longer fit the grid.
-        val migrated = pages.map { page -> page.copy(slots = page.slots.arrangeWideFolders(columns, folders)) }
+        val migrated = pages.map { page -> page.copy(slots = page.slots.arrangeWideFolders(columns, rows, folders, widgets)) }
         if (migrated != pages) savePages(migrated)
     }
 
-    fun savePages(pages: List<HomePage>, folders: Map<String, HomeFolder> = this.folders) {
+    val capacity: Int get() = homeSlotCount(columns, rows)
+
+    fun placement(page: HomePage): HomeGridPlacement = page.slots.gridPlacement(columns, rows, folders, widgets)
+
+    fun savePages(
+        pages: List<HomePage>,
+        folders: Map<String, HomeFolder> = this.folders,
+        widgets: Map<String, HomeWidget> = this.widgets,
+    ) {
         this.pages = pages
         this.folders = folders
+        // A widget whose key left every page is gone.
+        val placed = pages.flatMap(HomePage::slots).toSet()
+        this.widgets = widgets.filterKeys { it in placed }
         primaryPageId = pages.primaryPageId(primaryPageId)
-        storage.savePages(pages, folders, primaryPageId)
+        storage.savePages(pages, folders, this.widgets, primaryPageId)
+    }
+
+    /**
+     * Puts [widget] on page [pageIndex], or on the next page with room for its size. Returns the page it went
+     * to, or null when no page has room.
+     */
+    fun addWidget(widget: HomeWidget, key: String, pageIndex: Int = this.pageIndex): Int? {
+        val fitted = widget.copy(span = FolderSpan(widget.span.width.coerceIn(1, columns), widget.span.height.coerceIn(1, rows)))
+        val withWidget = widgets + (key to fitted)
+        val order = (pageIndex until pages.size) + (0 until pageIndex)
+        for (index in order) {
+            val page = pages[index]
+            val free = page.slots.gridPlacement(columns, rows, folders, withWidget).firstFree(fitted.span) ?: continue
+            savePages(pages.mapIndexed { i, item -> if (i == index) item.copy(slots = item.slots.setHomeSlot(free, key)) else item }, widgets = withWidget)
+            return index
+        }
+        return null
+    }
+
+    /** Takes the widget at [slot] of page [pageIndex] off Home. Returns it, or null when there is none. */
+    fun removeWidget(pageIndex: Int, slot: Int): HomeWidget? {
+        val page = pages.getOrNull(pageIndex) ?: return null
+        val key = page.slots.getOrNull(slot) ?: return null
+        val widget = widgets[key] ?: return null
+        savePages(pages.mapIndexed { i, item -> if (i == pageIndex) item.copy(slots = item.slots.setHomeSlot(slot, EmptyHomeSlot)) else item })
+        return widget
+    }
+
+    /** The pages and widgets as they are now, for Undo. */
+    fun snapshot(): HomeLayoutSnapshot = HomeLayoutSnapshot(pages, widgets)
+
+    fun restore(snapshot: HomeLayoutSnapshot) {
+        val ids = pages.map(HomePage::id)
+        // Pages added or removed since keep their current state; only known pages go back.
+        val restored = pages.map { page -> snapshot.pages.firstOrNull { it.id == page.id } ?: page }
+        if (restored.map(HomePage::id) == ids) savePages(restored, widgets = widgets + snapshot.widgets)
+    }
+
+    /** Takes off every widget [gone] matches, such as Android widgets no longer bound on this device. */
+    fun dropWidgets(gone: (HomeWidget) -> Boolean) {
+        val keys = widgets.filterValues(gone).keys
+        if (keys.isEmpty()) return
+        savePages(pages.map { page -> page.copy(slots = page.slots.map { if (it in keys) EmptyHomeSlot else it }.dropLastWhile { it == EmptyHomeSlot }) })
+    }
+
+    /** Ids of the Android widgets on Home, to tell which bound widgets are still used. */
+    val appWidgetIds: Set<Int> get() = widgets.values.filter { it.kind == HomeWidgetKind.Android }.map { it.appWidgetId }.toSet()
+
+    /** Changes the number of rows. Returns false, changing nothing, when an item would fall outside the grid. */
+    fun changeRows(rows: Int): Boolean {
+        val target = rows.coerceIn(MinHomeRows, MaxHomeRows)
+        val capacity = homeSlotCount(columns, target)
+        val fits = pages.all { page ->
+            val placement = page.slots.gridPlacement(columns, this.rows, folders, widgets)
+            page.slots.indices.filter { page.slots[it] != EmptyHomeSlot && placement.coveredAnchor(it) == null }
+                .all { anchor -> placement.cellsOf(anchor).all { it < capacity } }
+        }
+        if (!fits) return false
+        this.rows = target
+        storage.saveRows(target)
+        return true
     }
 
     fun arrangement(page: HomePage): HomeArrangement = HomeArrangement(page.slots, folders.filterKeys { it in page.slots })
@@ -93,7 +177,7 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
             return
         }
         val current = arrangement(pages[pageIndex])
-        val free = current.slots.gridPlacement(columns, current.folders).firstFree() ?: return
+        val free = current.slots.gridPlacement(columns, rows, current.folders, widgets).firstFree() ?: return
         saveArrangement(current.copy(slots = current.slots.setHomeSlot(free, key)))
     }
 
@@ -127,9 +211,9 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
         val id = page.slots.getOrNull(slot) ?: return true
         if (id !in folders) return true
         val updatedFolders = folders + (id to folder)
-        val slots = if (!folder.isWide || slot in page.slots.gridPlacement(columns, updatedFolders).anchors) {
+        val slots = if (!folder.isWide || slot in page.slots.gridPlacement(columns, rows, updatedFolders, widgets).anchors) {
             page.slots
-        } else page.slots.relocateWideFolder(slot, columns, updatedFolders) ?: return false
+        } else page.slots.relocateWideFolder(slot, columns, rows, updatedFolders, widgets) ?: return false
         savePages(pages.mapIndexed { index, item -> if (index == pageIndex) item.copy(slots = slots) else item }, updatedFolders)
         return true
     }
@@ -155,7 +239,7 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
     fun moveOutOfFolder(pageIndex: Int, app: String): Boolean {
         val page = pages.getOrNull(pageIndex) ?: return false
         val current = arrangement(page)
-        val moved = current.moveOut(app, homeSlotCount(columns, page.slots), columns)
+        val moved = current.moveOut(app, capacity, columns, rows, widgets)
         if (moved == current) return false
         saveArrangement(moved, pageIndex)
         return true
@@ -175,7 +259,7 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
      */
     fun resizeFolder(pageIndex: Int, slot: Int, span: FolderSpan): Boolean {
         val page = pages.getOrNull(pageIndex) ?: return false
-        val resized = page.slots.resizeFolder(slot, span, columns, folders) ?: return false
+        val resized = page.slots.resizeFolder(slot, span, columns, rows, folders, widgets) ?: return false
         if (resized.slots == page.slots && resized.folders == folders) return true
         savePages(pages.mapIndexed { index, item -> if (index == pageIndex) item.copy(slots = resized.slots) else item }, resized.folders)
         return true
@@ -184,7 +268,7 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
     /** Removes the folder at [slot], putting its apps on the page. Returns false, saving nothing, without room for them. */
     fun ungroupFolder(pageIndex: Int, slot: Int): Boolean {
         val page = pages.getOrNull(pageIndex) ?: return false
-        val ungrouped = page.slots.ungroupFolder(slot, columns, folders) ?: return false
+        val ungrouped = page.slots.ungroupFolder(slot, columns, rows, folders, widgets) ?: return false
         savePages(pages.mapIndexed { index, item -> if (index == pageIndex) item.copy(slots = ungrouped.slots) else item }, ungrouped.folders)
         return true
     }
@@ -192,18 +276,13 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
     /** Swaps two grid slots, keeping larger folders whole. */
     fun swapSlots(pageIndex: Int, source: Int, target: Int) {
         val page = pages.getOrNull(pageIndex) ?: return
-        val moved = page.slots.swapWithWideFolders(source, target, columns, folders)
+        val moved = page.slots.swapWithWideFolders(source, target, columns, rows, folders, widgets)
         saveArrangement(arrangement(page).copy(slots = moved), pageIndex)
     }
 
-    fun placeBlock(pageIndex: Int, source: HomeBlock, target: HomeBlock) {
-        val id = pages.getOrNull(pageIndex)?.id ?: return
-        savePages(pages.map { page -> if (page.id == id) page.copy(blocks = page.blocks.placeBlock(source, target)) else page })
-    }
-
-    /** Moves a grid item or block to page [to]. Returns false when that page has no room for it. */
+    /** Moves a grid item to page [to]. Returns false when that page has no room for it. */
     fun moveToPage(from: Int, to: Int, source: HomeEditTarget): Boolean {
-        val moved = pages.moveAcrossPages(from, to, source, columns, folders)
+        val moved = pages.moveAcrossPages(from, to, source, columns, rows, folders, widgets)
         if (moved == pages) return false
         savePages(moved)
         return true
@@ -212,14 +291,18 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
     /** Changes the grid width. Returns false, changing nothing, when a page would lose room for its icons. */
     fun changeColumns(columns: Int): Boolean {
         val target = columns.coerceIn(MinColumns, MaxColumns)
-        val updated = pages.map { page -> page.copy(slots = page.slots.arrangeWideFolders(target, folders)) }
+        // Widgets keep their size but never grow wider than the grid.
+        val narrowed = widgets.mapValues { (_, widget) ->
+            widget.copy(span = widget.span.copy(width = widget.span.width.coerceAtMost(target)))
+        }
+        val updated = pages.map { page -> page.copy(slots = page.slots.arrangeWideFolders(target, rows, folders, narrowed)) }
         val fits = pages.indices.all { index ->
-            val old = pages[index].slots.gridPlacement(this.columns, folders).anchors.size
-            updated[index].slots.gridPlacement(target, folders).anchors.size >= old
+            val old = pages[index].slots.gridPlacement(this.columns, rows, folders, widgets).anchors.size
+            updated[index].slots.gridPlacement(target, rows, folders, narrowed).anchors.size >= old
         }
         if (!fits) return false
         this.columns = target
-        savePages(updated)
+        savePages(updated, widgets = narrowed)
         storage.saveColumns(target)
         return true
     }
@@ -285,7 +368,15 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
 }
 
 /** Stores the layout in the launcher preferences, under the keys LauncherBackup also reads. */
-internal class PreferencesHomeLayoutStorage(private val preferences: SharedPreferences) : HomeLayoutStorage {
+/**
+ * Stores the layout in the launcher preferences, under the keys LauncherBackup also reads.
+ * [androidWidgetSpan] gives the size the Android widget with that id asks for, used once when the old widget
+ * blocks move into the grid.
+ */
+internal class PreferencesHomeLayoutStorage(
+    private val preferences: SharedPreferences,
+    private val androidWidgetSpan: (Int, Int) -> FolderSpan? = { _, _ -> null },
+) : HomeLayoutStorage {
     fun load(): HomeLayout {
         val legacyBlocks = homeBlocks(
             preferences.getString("home_block_order", null),
@@ -294,22 +385,68 @@ internal class PreferencesHomeLayoutStorage(private val preferences: SharedPrefe
         val legacySlots = preferences.getString("home_grid", null).orEmpty()
             .split('|').filter(String::isNotEmpty).take(MaxHomeSlots)
         val pages = decodeHomePages(preferences.getString("home_pages", null), HomePage("home", legacySlots, legacyBlocks))
+        val folders = parseHomeFolders(preferences.getString("home_folders", null))
+        val columns = preferences.getInt("home_grid_columns", HomeLayoutStore.DefaultColumns)
+            .coerceIn(HomeLayoutStore.MinColumns, HomeLayoutStore.MaxColumns)
+        val rows = preferences.getInt("home_grid_rows", defaultHomeRows(columns)).coerceIn(MinHomeRows, MaxHomeRows)
+        val primary = pages.primaryPageId(preferences.getString("primary_home_page", null))
+        val storedWidgets = preferences.getString("home_widgets", null)
+        val layout = if (storedWidgets != null) MigratedHomeLayout(pages, parseHomeWidgets(storedWidgets)) else {
+            val androidId = preferences.getInt("android_widget", NoAppWidget)
+            migrateHomeBlocks(
+                pages, folders, columns, rows,
+                shown = { block ->
+                    when (block) {
+                        HomeBlock.Summary -> preferences.getBoolean("home_summary", true)
+                        HomeBlock.Controls -> preferences.getBoolean("home_quick_controls", true)
+                        HomeBlock.Android -> androidId != NoAppWidget
+                        HomeBlock.Apps -> false
+                    }
+                },
+                widgetFor = { block ->
+                    when (block) {
+                        HomeBlock.Summary -> HomeWidget(HomeWidgetKind.Summary, HomeWidgetKind.Summary.defaultSpan(columns))
+                        HomeBlock.Controls -> HomeWidget(HomeWidgetKind.Controls, HomeWidgetKind.Controls.defaultSpan(columns))
+                        HomeBlock.Android -> HomeWidget(
+                            HomeWidgetKind.Android, androidWidgetSpan(androidId, columns) ?: FolderSpan(columns, 1), androidId,
+                        )
+                        HomeBlock.Apps -> null
+                    }
+                },
+                newKey = ::newHomeWidgetKey,
+                newPageId = { java.util.UUID.randomUUID().toString() },
+            ).also { migrated ->
+                // The single Android widget now lives in the grid; the old key would show it twice. The old values
+                // stay under their own keys, so the layout can be put back by hand if the move goes wrong.
+                preferences.edit {
+                    preferences.getString("home_pages", null)?.let { putString("home_pages_before_grid", it) }
+                    if (androidId != NoAppWidget) putInt("android_widget_before_grid", androidId)
+                    putString("home_pages", migrated.pages.encodeHomePages())
+                    putString("home_widgets", migrated.widgets.encodeHomeWidgets())
+                    remove("android_widget")
+                }
+            }
+        }
         return HomeLayout(
-            pages = pages,
-            folders = parseHomeFolders(preferences.getString("home_folders", null)),
-            primaryPageId = pages.primaryPageId(preferences.getString("primary_home_page", null)),
-            columns = preferences.getInt("home_grid_columns", HomeLayoutStore.DefaultColumns)
-                .coerceIn(HomeLayoutStore.MinColumns, HomeLayoutStore.MaxColumns),
+            pages = layout.pages,
+            folders = folders,
+            primaryPageId = layout.pages.primaryPageId(primary),
+            columns = columns,
+            rows = rows,
+            widgets = layout.widgets,
             dock = preferences.getString("favorites", null)?.split('|')?.filter(String::isNotEmpty),
             autoHideDock = preferences.getBoolean("auto_hide_dock", false),
         )
     }
 
-    override fun savePages(pages: List<HomePage>, folders: Map<String, HomeFolder>, primaryPageId: String) {
+    override fun savePages(
+        pages: List<HomePage>, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget>, primaryPageId: String,
+    ) {
         preferences.edit {
             putString("primary_home_page", primaryPageId)
             putString("home_pages", pages.encodeHomePages())
             putString("home_folders", folders.encodeHomeFolders())
+            putString("home_widgets", widgets.encodeHomeWidgets())
         }
     }
 
@@ -317,7 +454,11 @@ internal class PreferencesHomeLayoutStorage(private val preferences: SharedPrefe
 
     override fun saveColumns(columns: Int) = preferences.edit { putInt("home_grid_columns", columns) }
 
+    override fun saveRows(rows: Int) = preferences.edit { putInt("home_grid_rows", rows) }
+
     override fun saveDock(keys: List<String>) = preferences.edit { putString("favorites", keys.joinToString("|")) }
 
     override fun saveAutoHideDock(enabled: Boolean) = preferences.edit { putBoolean("auto_hide_dock", enabled) }
 }
+
+internal fun newHomeWidgetKey(): String = HomeWidgetKeyPrefix + java.util.UUID.randomUUID()

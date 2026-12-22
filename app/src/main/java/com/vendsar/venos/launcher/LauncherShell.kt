@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.derivedStateOf
@@ -71,7 +72,12 @@ import com.vendsar.venos.home.HomeLayoutStore
 import com.vendsar.venos.home.HomeStudioFrame
 import com.vendsar.venos.home.HomeWidgetDrag
 import com.vendsar.venos.home.HomeWidgetSettings
-import com.vendsar.venos.home.HomeBlock
+import com.vendsar.venos.home.FolderSpan
+import com.vendsar.venos.home.HomeLayoutSnapshot
+import com.vendsar.venos.home.HomeWidget
+import com.vendsar.venos.home.HomeWidgetKind
+import com.vendsar.venos.home.defaultSpan
+import com.vendsar.venos.home.newHomeWidgetKey
 import com.vendsar.venos.home.HomeEditBoard
 import com.vendsar.venos.home.HomeEditGhost
 import com.vendsar.venos.home.HomeEditTarget
@@ -225,7 +231,7 @@ internal fun ShellHost.LauncherShell() {
     fun finishShortcutDrag(drop: ShortcutDrag) {
         if (homePager.isScrollInProgress) return
         val key = drop.app.key
-        val target = previewSlot(drop, pageGridBounds[homeLayout.pages[homeLayout.pageIndex].id] ?: Rect.Zero, homeLayout.columns, homeLayout.currentSlots, homeLayout.folders)
+        val target = previewSlot(drop, pageGridBounds[homeLayout.pages[homeLayout.pageIndex].id] ?: Rect.Zero, homeLayout.columns, homeLayout.rows, homeLayout.currentSlots, homeLayout.folders, homeLayout.widgets)
         if (target == null) {
             Toast.makeText(context, "Kisi Home penuh", Toast.LENGTH_SHORT).show()
             return
@@ -366,32 +372,50 @@ internal fun ShellHost.LauncherShell() {
     )
     // Whether the Studio sheet of edit mode still shows, while it closes too; derived so frames skip recomposing.
     val studioSheetShown by remember { derivedStateOf { expandedHomeScale > .36f } }
-    // The last widget taken off with ⊖, which Undo can bring back for a few seconds.
-    var undoWidget by remember { mutableStateOf<HomeBlock?>(null) }
-    fun removeHomeWidget(block: HomeBlock) {
-        if (undoWidget == HomeBlock.Android) homeWidgets.forget()
-        val removed = homeWidgetSettings.remove(block) || block == HomeBlock.Android && homeWidgets.detach()
-        undoWidget = if (removed) block else null
+    // The layout before the last widget was taken off with ⊖, which Undo brings back for a few seconds. A removed
+    // Android widget stays bound until then, so Undo returns it without setting it up again.
+    var undoWidget by remember { mutableStateOf<Pair<HomeLayoutSnapshot, HomeWidget>?>(null) }
+    fun forgetRemovedWidget(removed: HomeWidget) {
+        if (removed.kind == HomeWidgetKind.Android && removed.appWidgetId !in homeLayout.appWidgetIds) {
+            homeWidgets.delete(removed.appWidgetId)
+        }
+    }
+    fun removeHomeWidget(pageIndex: Int, slot: Int) {
+        undoWidget?.let { (_, previous) -> forgetRemovedWidget(previous) }
+        val before = homeLayout.snapshot()
+        undoWidget = homeLayout.removeWidget(pageIndex, slot)?.let { before to it }
     }
     fun undoWidgetRemoval() {
-        when (undoWidget) {
-            HomeBlock.Summary -> homeWidgetSettings.showSummary(true)
-            HomeBlock.Controls -> homeWidgetSettings.showQuickControls(true)
-            HomeBlock.Android -> homeWidgets.restore()
-            else -> Unit
-        }
+        undoWidget?.let { (snapshot, _) -> homeLayout.restore(snapshot) }
         undoWidget = null
     }
     LaunchedEffect(undoWidget) {
-        val block = undoWidget ?: return@LaunchedEffect
+        val (_, removed) = undoWidget ?: return@LaunchedEffect
         delay(5_000)
-        if (block == HomeBlock.Android) homeWidgets.forget()
+        forgetRemovedWidget(removed)
         undoWidget = null
+    }
+    // Android widgets chosen in the picker join the grid once bound and set up.
+    DisposableEffect(homeWidgets, homeLayout) {
+        // A restored backup may name widgets bound on another device.
+        homeLayout.dropWidgets { it.kind == HomeWidgetKind.Android && homeWidgets.spanOf(it.appWidgetId, 1) == null }
+        homeWidgets.keepOnly(homeLayout.appWidgetIds)
+        homeWidgets.onAdded = { id ->
+            val (width, height) = homeWidgets.spanOf(id, homeLayout.columns) ?: (homeLayout.columns to 1)
+            val page = homeLayout.addWidget(
+                HomeWidget(HomeWidgetKind.Android, FolderSpan(width, height), id), newHomeWidgetKey(),
+            )
+            if (page == null) {
+                homeWidgets.delete(id)
+                Toast.makeText(context, "Tidak ada ruang untuk widget ini di Home.", Toast.LENGTH_SHORT).show()
+            } else if (page != homeLayout.pageIndex) goToPage(page)
+        }
+        onDispose { homeWidgets.onAdded = null }
     }
     val directWidgetBoard = remember { HomeEditBoard() }
     var widgetDragOrigin by remember { mutableStateOf<Int?>(null) }
     var widgetEdgePage by remember { mutableStateOf<Int?>(null) }
-    val widgetMoving = directWidgetBoard.drag?.source is HomeEditTarget.Block
+    val widgetMoving = directWidgetBoard.drag != null
     LaunchedEffect(widgetMoving) {
         if (widgetMoving) widgetDragOrigin = homeLayout.pageIndex
         else {
@@ -622,7 +646,7 @@ internal fun ShellHost.LauncherShell() {
                 dock = dock,
                 icons = icons,
                 grid = grid,
-                gridFull = homeLayout.currentSlots.gridPlacement(homeLayout.columns, homeLayout.folders).firstFree() == null,
+                gridFull = homeLayout.placement(homeLayout.pages[homeLayout.pageIndex]).firstFree() == null,
                 dragging = shell.drag != null,
                 close = { screen = LauncherScreen.Home },
                 onRelease = ::settleDrawer,
@@ -707,17 +731,22 @@ internal fun ShellHost.LauncherShell() {
         resumed = resumed,
         widgetProviders = { app -> app?.let(::widgetsForApp) ?: appWidgetProviders },
         packageManager = packageManager,
-        venOSWidgets = buildList {
-            if (!homeWidgetSettings.summary) add(VenOSWidgetChoice(
-                "summary", "Cuaca, media, dan perangkat", "Cuaca, lagu yang diputar, baterai, RAM, dan penyimpanan.", "4 × 2",
-            ))
-            if (!homeWidgetSettings.quickControls) add(VenOSWidgetChoice(
-                "controls", "Kontrol Cepat", "Wi-Fi, Bluetooth, senter, dan pintasan lain.", "4 × 1",
-            ))
-        },
+        venOSWidgets = listOf(
+            VenOSWidgetChoice(
+                HomeWidgetKind.Summary.name, HomeWidgetKind.Summary.label,
+                "Cuaca, lagu yang diputar, baterai, RAM, dan penyimpanan.", "${homeLayout.columns} × 2",
+            ),
+            VenOSWidgetChoice(
+                HomeWidgetKind.Controls.name, HomeWidgetKind.Controls.label,
+                "Wi-Fi, Bluetooth, senter, dan pintasan lain.", "${homeLayout.columns} × 1",
+            ),
+        ),
         chooseWidget = homeWidgets::choose,
         chooseVenOSWidget = { choice ->
-            if (choice.key == "summary") homeWidgetSettings.showSummary(true) else homeWidgetSettings.showQuickControls(true)
+            val kind = HomeWidgetKind.valueOf(choice.key)
+            val page = homeLayout.addWidget(HomeWidget(kind, kind.defaultSpan(homeLayout.columns)), newHomeWidgetKey())
+            if (page == null) Toast.makeText(context, "Tidak ada ruang untuk widget ini di Home.", Toast.LENGTH_SHORT).show()
+            else if (page != homeLayout.pageIndex) goToPage(page)
         },
         useLocation = ::requestAutomaticWeather,
         choosePlace = weather::selectPlace,

@@ -4,6 +4,9 @@ import android.content.SharedPreferences
 import com.vendsar.venos.home.HomeBlock
 import com.vendsar.venos.home.MaxHomePages
 import com.vendsar.venos.home.MaxHomeSlots
+import com.vendsar.venos.home.MaxHomeRows
+import com.vendsar.venos.home.MinHomeRows
+import com.vendsar.venos.home.parseHomeWidgets
 import com.vendsar.venos.home.SwipeDirection
 import com.vendsar.venos.home.parseHomeFolders
 import org.json.JSONArray
@@ -16,10 +19,13 @@ internal object LauncherBackup {
     private const val Version = 1
     private const val MaxBytes = 2 * 1024 * 1024
 
-    // Only portable launcher configuration is included. Widget bindings, permissions and session state belong to the device.
+    // Only portable launcher configuration is included. Widget bindings, permissions and session state belong to the device:
+    // an Android widget in home_widgets that is not bound here is dropped from Home when VenOS starts.
+    // home_summary and home_quick_controls are kept so older files still import; a layout without home_widgets
+    // moves those widgets into the grid as it loads.
     private val keys = mapOf(
-        "home_pages" to "", "home_folders" to "", "primary_home_page" to "",
-        "favorites" to "", "home_grid_columns" to 4, "auto_hide_dock" to false,
+        "home_pages" to "", "home_folders" to "", "home_widgets" to "", "primary_home_page" to "",
+        "favorites" to "", "home_grid_columns" to 4, "home_grid_rows" to 7, "auto_hide_dock" to false,
         "home_summary" to true, "home_quick_controls" to true, "home_compact_clock" to false, "home_search_pill" to true,
         "drawer_folders" to "", "drawer_group_all" to false, "drawer_short_up" to false,
         "drawer_opacity" to .65f, "smart_opacity" to .65f, "smart_order" to "",
@@ -88,6 +94,10 @@ internal object LauncherBackup {
         require(JSONObject(folders).length() == parseHomeFolders(folders).size)
         values["drawer_folders"]?.let { JSONObject(it as String) }
         values["home_grid_columns"]?.let { require((it as Int) in 3..5) }
+        values["home_grid_rows"]?.let { require((it as Int) in MinHomeRows..MaxHomeRows) }
+        values["home_widgets"]?.let { widgets ->
+            require(JSONObject(widgets as String).length() == parseHomeWidgets(widgets).size)
+        }
         return values
     }
 

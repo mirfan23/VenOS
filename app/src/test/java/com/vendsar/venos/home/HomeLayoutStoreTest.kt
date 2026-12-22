@@ -16,7 +16,7 @@ class HomeLayoutStoreTest {
         var autoHideDock: Boolean? = null
         var pageSaves = 0
 
-        override fun savePages(pages: List<HomePage>, folders: Map<String, HomeFolder>, primaryPageId: String) {
+        override fun savePages(pages: List<HomePage>, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget>, primaryPageId: String) {
             this.pages = pages
             this.folders = folders
             primary = primaryPageId
@@ -25,6 +25,7 @@ class HomeLayoutStoreTest {
 
         override fun savePrimaryPage(id: String) { primary = id }
         override fun saveColumns(columns: Int) { this.columns = columns }
+        override fun saveRows(rows: Int) = Unit
         override fun saveDock(keys: List<String>) { dock = keys }
         override fun saveAutoHideDock(enabled: Boolean) { autoHideDock = enabled }
     }
@@ -36,7 +37,7 @@ class HomeLayoutStoreTest {
         folders: Map<String, HomeFolder> = emptyMap(),
         primary: String = pages.first().id,
         columns: Int = 4,
-    ) = HomeLayoutStore(storage, HomeLayout(pages.toList(), folders, primary, columns, dock = null, autoHideDock = false))
+    ) = HomeLayoutStore(storage, HomeLayout(pages.toList(), folders, primary, columns, 4, emptyMap(), dock = null, autoHideDock = false))
 
     private fun full(count: Int, prefix: String = "app") = List(count) { "$prefix$it" }
 
@@ -57,11 +58,11 @@ class HomeLayoutStoreTest {
         // Index 3 is the last column of a 4-column grid, so a 2×2 folder cannot start there.
         val layout = store(HomePage("home", listOf("x", "y", "z", "folder:wide")), folders = wide)
         val moved = layout.pages.single().slots
-        assertTrue(moved.indexOf("folder:wide") in moved.gridPlacement(4, wide).anchors)
+        assertTrue(moved.indexOf("folder:wide") in moved.gridPlacement(4, 4, wide).anchors)
         assertEquals(1, storage.pageSaves)
 
         val valid = FakeStorage()
-        HomeLayoutStore(valid, HomeLayout(listOf(HomePage("home", moved)), wide, "home", 4, null, false))
+        HomeLayoutStore(valid, HomeLayout(listOf(HomePage("home", moved)), wide, "home", 4, 4, emptyMap(), null, false))
         assertEquals(0, valid.pageSaves)
     }
 
@@ -138,7 +139,7 @@ class HomeLayoutStoreTest {
         assertFalse(layout.changeColumns(5))
 
         val plain = FakeStorage()
-        val roomy = HomeLayoutStore(plain, HomeLayout(listOf(HomePage("home", full(6))), emptyMap(), "home", 4, null, false))
+        val roomy = HomeLayoutStore(plain, HomeLayout(listOf(HomePage("home", full(6))), emptyMap(), "home", 4, 4, emptyMap(), null, false))
         assertTrue(roomy.changeColumns(5))
         assertEquals(5, roomy.columns)
         assertEquals(5, plain.columns)
@@ -151,12 +152,12 @@ class HomeLayoutStoreTest {
         val roomy = store(HomePage("home", listOf("x", "y", "z", "folder:f")), folders = mapOf("folder:f" to folder))
         assertTrue(roomy.updateFolderLayout(0, 3, folder.copy(span = FolderSpan(2, 2))))
         val slots = roomy.pages.single().slots
-        assertTrue(slots.indexOf("folder:f") in slots.gridPlacement(4, roomy.folders).anchors)
+        assertTrue(slots.indexOf("folder:f") in slots.gridPlacement(4, 4, roomy.folders).anchors)
         assertEquals(FolderSpan(2, 2), roomy.folders.getValue("folder:f").span)
 
         val crowded = FakeStorage()
         val packed = full(15).toMutableList().apply { add(3, "folder:f") }
-        val layout = HomeLayoutStore(crowded, HomeLayout(listOf(HomePage("home", packed)), mapOf("folder:f" to folder), "home", 4, null, false))
+        val layout = HomeLayoutStore(crowded, HomeLayout(listOf(HomePage("home", packed)), mapOf("folder:f" to folder), "home", 4, 4, emptyMap(), null, false))
         assertFalse(layout.updateFolderLayout(0, 3, folder.copy(span = FolderSpan(2, 2))))
         assertEquals(FolderSpan.Single, layout.folders.getValue("folder:f").span)
         assertEquals(0, crowded.pageSaves)
@@ -271,10 +272,5 @@ class HomeLayoutStoreTest {
         assertTrue(layout.moveToPage(0, 2, HomeEditTarget.Grid(0)))
         assertEquals(listOf("x"), layout.pages[2].slots)
 
-        val blocks = store(HomePage("first", blocks = listOf(HomeBlock.Summary, HomeBlock.Apps)), HomePage("second"))
-        assertTrue(blocks.moveToPage(0, 1, HomeEditTarget.Block(HomeBlock.Summary)))
-        assertEquals(listOf(HomeBlock.Summary, HomeBlock.Apps), blocks.pages[1].blocks)
-        blocks.placeBlock(1, HomeBlock.Summary, HomeBlock.Apps)
-        assertEquals(listOf(HomeBlock.Apps, HomeBlock.Summary), blocks.pages[1].blocks)
     }
 }

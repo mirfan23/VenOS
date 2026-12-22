@@ -115,7 +115,8 @@ internal fun HomeLayer(
     chooseCity: () -> Unit,
     openControlCenter: () -> Unit,
     openEntertainment: () -> Unit,
-    removeWidget: (HomeBlock) -> Unit,
+    /** Takes the widget at a slot of a page off Home, with Undo. */
+    removeWidget: (Int, Int) -> Unit,
     pickAppWidget: (LauncherApp) -> Unit,
     canPickAppWidget: (LauncherApp) -> Boolean,
     updateDrag: (ShortcutDrag?) -> Unit,
@@ -248,7 +249,8 @@ private fun HomePage(
     chooseCity: () -> Unit,
     openControlCenter: () -> Unit,
     openEntertainment: () -> Unit,
-    removeWidget: (HomeBlock) -> Unit,
+    /** Takes the widget at a slot of a page off Home, with Undo. */
+    removeWidget: (Int, Int) -> Unit,
     pickAppWidget: (LauncherApp) -> Unit,
     canPickAppWidget: (LauncherApp) -> Boolean,
     updateDrag: (ShortcutDrag?) -> Unit,
@@ -267,26 +269,26 @@ private fun HomePage(
         footerHeight = footerHeight,
         slots = shownSlots.map(appsByKey::get),
         folderSlots = shownSlots.map(shownFolders::get),
+        widgetKeys = shownSlots.map { key -> key.takeIf { it in layout.widgets } },
         appsByKey = appsByKey,
         renameFolder = { slot, name -> layout.renameFolder(pageIndex, slot, name) },
         saveFolder = { slot, folder ->
             if (!layout.updateFolderLayout(pageIndex, slot, folder)) host.toast("Tidak ada ruang untuk ukuran folder ini.")
         },
-        incomingWidget = (widgetDrag.board.drag?.source as? HomeEditTarget.Block)?.block
-            .takeIf { widgetDrag.edgePage == pageIndex },
+        incomingWidget = widgetDrag.board.drag?.label?.takeIf { widgetDrag.edgePage == pageIndex },
         reorderFolder = { slot, ordered -> layout.reorderFolder(pageIndex, slot, ordered) },
         moveFromFolder = { app ->
             if (!layout.moveOutOfFolder(pageIndex, app.key)) host.toast("Kosongkan satu slot di Home dulu.")
         },
         highlightedSlot = drag?.takeIf { currentPage }?.let {
-            previewSlot(it, gridBounds[page.id] ?: Rect.Zero, layout.columns, page.slots, layout.folders)
+            previewSlot(it, gridBounds[page.id] ?: Rect.Zero, layout.columns, layout.rows, page.slots, layout.folders, layout.widgets)
         },
         isDragging = drag != null,
         reportGridBounds = { gridBounds[page.id] = it },
         gridColumns = layout.columns,
-        slotCount = homeSlotCount(layout.columns, shownSlots),
-        placement = remember(shownSlots, layout.columns, shownFolders) {
-            shownSlots.gridPlacement(layout.columns, shownFolders)
+        slotCount = layout.capacity,
+        placement = remember(shownSlots, layout.columns, layout.rows, shownFolders, layout.widgets) {
+            shownSlots.gridPlacement(layout.columns, layout.rows, shownFolders, layout.widgets)
         },
         atmosphere = atmosphere,
         atmosphereVisible = currentPage && conditions.atmosphereVisible,
@@ -297,17 +299,18 @@ private fun HomePage(
         weatherCity = weather.effectivePlace?.name,
         weatherOffline = weather.unavailable,
         compactHomeClock = widgets.compactClock,
-        blockOrder = page.blocks,
-        hostedWidgetAdded = androidWidget.added,
+        widgets = layout.widgets,
+        gridRows = layout.rows,
         editBoard = editBoard.takeIf { currentPage },
         directWidgetBoard = widgetDrag.board.takeIf {
             (widgetDrag.origin?.let { it == pageIndex } ?: currentPage) && conditions.inFront
         },
         moveEditItem = { source, target ->
             when {
-                target == HomeEditTarget.Remove -> when (source) {
-                    is HomeEditTarget.Grid -> layout.clearSlot(pageIndex, source.slot)
-                    is HomeEditTarget.Block -> removeWidget(source.block)
+                target == HomeEditTarget.Remove -> when {
+                    source is HomeEditTarget.Grid && page.slots.getOrNull(source.slot) in layout.widgets ->
+                        removeWidget(pageIndex, source.slot)
+                    source is HomeEditTarget.Grid -> layout.clearSlot(pageIndex, source.slot)
                     else -> Unit
                 }
                 target is HomeEditTarget.Page -> {
@@ -316,8 +319,6 @@ private fun HomePage(
                         goToPage(target.index)
                     } else host.toast("Halaman tujuan tidak punya slot kosong.")
                 }
-                source is HomeEditTarget.Block && target is HomeEditTarget.Block ->
-                    layout.placeBlock(pageIndex, source.block, target.block)
                 source is HomeEditTarget.Grid && target is HomeEditTarget.Grid ->
                     layout.swapSlots(pageIndex, source.slot, target.slot)
                 else -> Unit
@@ -328,13 +329,13 @@ private fun HomePage(
             if (!layout.ungroupFolder(pageIndex, slot)) host.toast(noRoomToUngroup)
         },
         folderResize = FolderResizeActions(
-            maxSpan = { slot -> maxSpan(slot, layout.columns, homeSlotCount(layout.columns, page.slots)) },
+            maxSpan = { slot -> maxSpan(slot, layout.columns, layout.capacity) },
             preview = { slot, span ->
                 if (span == null) {
                     resizePreview = null
                     true
                 } else {
-                    val resized = page.slots.resizeFolder(slot, span, layout.columns, layout.folders)
+                    val resized = page.slots.resizeFolder(slot, span, layout.columns, layout.rows, layout.folders, layout.widgets)
                     if (resized != null) resizePreview = resized
                     resized != null
                 }
@@ -350,20 +351,18 @@ private fun HomePage(
         openClockMode = { if (currentPage && conditions.homeScreen) host.openClockMode() },
         openClock = host::openClock,
         atmospherePreview = weather.atmospherePreview,
-        showSummary = widgets.summary,
         pickAppWidget = pickAppWidget,
         canPickAppWidget = canPickAppWidget,
-        widgetActions = { block ->
+        widgetActions = { slot, widget ->
             buildList {
-                if (block == HomeBlock.Summary) {
+                if (widget.kind == HomeWidgetKind.Summary) {
                     add(LauncherMenuAction("Buka Smart Space") { openSmartSpace() })
                     add(LauncherMenuAction("Segarkan cuaca") { weather.refresh() })
                 }
-                add(LauncherMenuAction("Lepas widget") { removeWidget(block) })
+                add(LauncherMenuAction("Lepas widget") { removeWidget(pageIndex, slot) })
             }
         },
-        hostedWidget = { androidWidget.Content() },
-        showQuickControls = widgets.quickControls,
+        androidWidget = { id, size -> androidWidget.View(id, size.width, size.height) },
         summaryTrack = media.track,
         summaryMediaSession = media.session.takeUnless { localSelected },
         openSummaryMedia = { if (localSelected || !media.openSource()) openSmartSpace() },

@@ -10,11 +10,9 @@ import com.vendsar.venos.drawer.matchesDrawerCategory
 
 class HomeEditTest {
     @Test
-    fun widgetPlacementCanCrossTheAppGridAndPersistsMissingBlockDefaults() {
+    fun savedBlockOrderKeepsMissingBlockDefaults() {
         val starting = homeBlocks("Summary|Controls|Apps", androidFirst = false)
         assertEquals(listOf(HomeBlock.Summary, HomeBlock.Controls, HomeBlock.Apps, HomeBlock.Android), starting)
-        assertEquals(listOf(HomeBlock.Summary, HomeBlock.Apps, HomeBlock.Controls, HomeBlock.Android),
-            starting.placeBlock(HomeBlock.Controls, HomeBlock.Apps))
     }
 
     @Test

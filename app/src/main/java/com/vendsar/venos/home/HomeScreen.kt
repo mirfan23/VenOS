@@ -70,6 +70,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Rect
@@ -147,10 +148,13 @@ internal fun HomeScreen(
     footerHeight: androidx.compose.ui.unit.Dp,
     slots: List<LauncherApp?>,
     folderSlots: List<HomeFolder?>,
+    /** Widget keys by slot, null where no widget is anchored. */
+    widgetKeys: List<String?>,
     appsByKey: Map<String, LauncherApp>,
     renameFolder: (Int, String) -> Unit,
     saveFolder: (Int, HomeFolder) -> Unit,
-    incomingWidget: HomeBlock?,
+    /** Label of a widget dragged here from another page, shown where it will land. */
+    incomingWidget: String?,
     reorderFolder: (Int, List<String>) -> Unit,
     moveFromFolder: (LauncherApp) -> Unit,
     highlightedSlot: Int?,
@@ -168,11 +172,12 @@ internal fun HomeScreen(
     weatherCity: String?,
     weatherOffline: Boolean,
     compactHomeClock: Boolean,
-    blockOrder: List<HomeBlock>,
-    hostedWidgetAdded: Boolean,
+    /** Widgets on this page, by the key their anchor slot holds. */
+    widgets: Map<String, HomeWidget>,
+    gridRows: Int,
     editBoard: HomeEditBoard?,
     directWidgetBoard: HomeEditBoard?,
-    widgetActions: (HomeBlock) -> List<LauncherMenuAction>,
+    widgetActions: (Int, HomeWidget) -> List<LauncherMenuAction>,
     pickAppWidget: (LauncherApp) -> Unit,
     canPickAppWidget: (LauncherApp) -> Boolean,
     moveEditItem: (HomeEditTarget, HomeEditTarget) -> Unit,
@@ -187,9 +192,8 @@ internal fun HomeScreen(
     openCalendar: () -> Unit,
     atmospherePreview: WeatherEffect?,
     weatherNeedsLocation: Boolean,
-    showSummary: Boolean,
-    hostedWidget: @Composable () -> Unit,
-    showQuickControls: Boolean,
+    /** An Android widget by its id, sized to the cells it covers. */
+    androidWidget: @Composable (Int, DpSize) -> Unit,
     summaryTrack: SmartTrack?,
     summaryMediaSession: android.media.session.MediaController?,
     openSummaryMedia: () -> Unit,
@@ -208,12 +212,30 @@ internal fun HomeScreen(
     val folderBounds = remember { mutableMapOf<Int, androidx.compose.ui.geometry.Rect>() }
     var folderAnchor by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     var gridSelection by remember { mutableStateOf<LauncherApp?>(null) }
-    var widgetSelection by remember { mutableStateOf<HomeBlock?>(null) }
+    var widgetSelection by remember { mutableStateOf<Int?>(null) }
     val folderDragBoard = remember { HomeEditBoard() }
     // A long press on a folder shows its menu and resize handle over the blurred Home.
     var folderMenu by remember { mutableStateOf<Int?>(null) }
     val folderResizing = remember { FolderResizeState() }
     val gridGeometry = remember { HomeGridGeometry() }
+    // A widget or large folder moves by how far the finger went, so the part held stays under the finger.
+    fun largeItemDestination(anchor: Int, move: HomeEditMove): Int? {
+        val span = placement.spanAt(anchor)
+        val bounds = gridGeometry.coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: return null
+        val cellWidth = bounds.width / gridColumns
+        val cellHeight = bounds.height / gridRows
+        if (cellWidth <= 0f || cellHeight <= 0f) return null
+        val delta = move.position - move.origin
+        val column = (anchor % gridColumns + (delta.x / cellWidth).roundToInt()).coerceIn(0, (gridColumns - span.width).coerceAtLeast(0))
+        val row = (anchor / gridColumns + (delta.y / cellHeight).roundToInt()).coerceIn(0, (gridRows - span.height).coerceAtLeast(0))
+        return row * gridColumns + column
+    }
+    fun moveWith(board: HomeEditBoard?): (HomeEditTarget, HomeEditTarget) -> Unit = { source, target ->
+        val move = board?.drag ?: board?.lastMove
+        if (source is HomeEditTarget.Grid && target is HomeEditTarget.Grid && source.slot in placement.anchors && move != null) {
+            largeItemDestination(source.slot, move)?.takeIf { it != source.slot }?.let { moveEditItem(source, HomeEditTarget.Grid(it)) }
+        } else moveEditItem(source, target)
+    }
     val gridHistory = remember { mutableMapOf<String, Int>() }
     val homeCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val resizeScope = rememberCoroutineScope()
@@ -402,73 +424,10 @@ internal fun HomeScreen(
 
             }
         }
-        val visibleBlocks = blockOrder.filter {
-            when (it) {
-                HomeBlock.Summary -> showSummary
-                HomeBlock.Controls -> showQuickControls
-                HomeBlock.Android -> hostedWidgetAdded
-                HomeBlock.Apps -> true
-            }
-        }
-        val widget: @Composable (HomeBlock) -> Unit = { block ->
-            val target = HomeEditTarget.Block(block)
-            val moving = directWidgetBoard?.drag?.source == target
-            Box(
-                Modifier.fillMaxWidth().occupiedBy("widget-${block.name}")
-                    .testTag("home-widget-${block.name}")
-                    .homeEditTarget(editBoard ?: directWidgetBoard, target, showIdleBorder = editBoard != null)
-                    .then(if (directWidgetBoard != null) {
-                        Modifier.homeHoldDrag(directWidgetBoard, target, block.label, moveEditItem, onHold = { widgetSelection = block })
-                    } else Modifier)
-                    .zIndex(if (moving) 1f else 0f)
-                    .padding(top = if (landscape) 4.dp else 8.dp),
-            ) {
-                Box(Modifier.fillMaxWidth().then(rainSurfaces.edge("widget-${block.name}", showRainImpacts)).graphicsLayer {
-                    val move = directWidgetBoard?.drag?.takeIf { it.source == target }
-                    if (move != null) {
-                        translationX = move.position.x - move.origin.x
-                        translationY = move.position.y - move.origin.y
-                        alpha = .82f
-                    } else {
-                        translationX = 0f
-                        translationY = 0f
-                        alpha = 1f
-                    }
-                }) {
-                    when (block) {
-                        HomeBlock.Summary -> HomeDeviceWidget(
-                            weather = weather, location = weatherCity, track = summaryTrack,
-                            session = summaryMediaSession,
-                            active = atmosphereVisible, openWeather = openWeatherFromHome, openMedia = openSummaryMedia,
-                            refresh = refreshSummary, mediaControl = controlSummaryMedia, modifier = Modifier.fillMaxWidth(),
-                        )
-                        HomeBlock.Controls -> HomeQuickControls(active = atmosphereVisible, modifier = Modifier.fillMaxWidth())
-                        HomeBlock.Android -> hostedWidget()
-                        HomeBlock.Apps -> Unit
-                    }
-                }
-                if (editBoard != null) {
-                    Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, block.label, moveEditItem))
-                    HomeEditRemoveBadge(
-                        stringResource(R.string.home_edit_remove_widget, block.label),
-                        Modifier.align(Alignment.TopStart).offset(x = (-10).dp, y = (-4).dp),
-                    ) { moveEditItem(target, HomeEditTarget.Remove) }
-                }
-                LauncherContextMenu(widgetSelection == block, { widgetSelection = null }, widgetActions(block))
-            }
-        }
-        // A widget added or removed opens or closes its space instead of moving everything at once.
-        val animatedWidget: @Composable (HomeBlock) -> Unit = { block ->
-            androidx.compose.animation.AnimatedVisibility(
-                block in visibleBlocks,
-                enter = fadeIn(tween(200)) + expandVertically(tween(260, easing = FastOutSlowInEasing)),
-                exit = fadeOut(tween(160)) + shrinkVertically(tween(240, easing = FastOutSlowInEasing)),
-            ) { widget(block) }
-        }
         val widgetDropPreview: @Composable () -> Unit = {
             androidx.compose.animation.AnimatedVisibility(incomingWidget != null) {
                 Text(
-                    incomingWidget?.label.orEmpty(),
+                    incomingWidget.orEmpty(),
                     Modifier.fillMaxWidth().testTag("home-widget-drop-preview").padding(vertical = 5.dp)
                         .background(palette.glass, RoundedCornerShape(14.dp))
                         .border(2.dp, palette.accent, RoundedCornerShape(14.dp)).padding(10.dp),
@@ -477,7 +436,7 @@ internal fun HomeScreen(
             }
         }
         val shortcuts: @Composable (Modifier) -> Unit = { modifier ->
-            val rows = (slotCount + gridColumns - 1) / gridColumns
+            val rows = gridRows
             val gridDensity = LocalDensity.current
             // In edit mode every folder has a resize handle at the corner of its card, in grid coordinates.
             val editHandles: () -> List<Pair<Int, Offset>> = {
@@ -492,10 +451,7 @@ internal fun HomeScreen(
             }
             val gridCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
             BoxWithConstraints(
-                modifier.fillMaxWidth().homeEditTarget(
-                    (editBoard ?: directWidgetBoard).takeUnless { landscape }, HomeEditTarget.Block(HomeBlock.Apps),
-                    showIdleBorder = editBoard != null,
-                )
+                modifier.fillMaxWidth()
                     .onGloballyPositioned {
                         gridCoordinates[0] = it
                         gridGeometry.coordinates = it
@@ -516,11 +472,57 @@ internal fun HomeScreen(
                 fun spanArea(span: FolderSpan) = DpSize(cellWidth * span.width, cellHeight * span.height)
 
                 @Composable
+                fun WidgetAt(index: Int, key: String, item: HomeWidget, area: DpSize, cellWidth: Dp, cellHeight: Dp) {
+                    val target = HomeEditTarget.Grid(index)
+                    val label = item.kind.label
+                    val moving = (editBoard ?: directWidgetBoard)?.drag?.source == target
+                    Box(
+                        Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
+                            .size(area)
+                            .slideFromLastCell(key, index, gridGeometry, gridHistory)
+                            .occupiedBy("widget-$key")
+                            .testTag("home-widget-${item.kind.name}")
+                            .then(if (editBoard == null && directWidgetBoard != null) {
+                                Modifier.homeHoldDrag(directWidgetBoard, target, label, moveWith(directWidgetBoard),
+                                    onHold = { widgetSelection = index })
+                            } else Modifier)
+                            .graphicsLayer { alpha = if (moving) .45f else 1f }
+                            .padding(horizontal = 3.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth().then(if (item.kind == HomeWidgetKind.Android) Modifier.fillMaxHeight() else Modifier)
+                                .then(rainSurfaces.edge("widget-$key", showRainImpacts)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            when (item.kind) {
+                                HomeWidgetKind.Summary -> HomeDeviceWidget(
+                                    weather = weather, location = weatherCity, track = summaryTrack,
+                                    session = summaryMediaSession,
+                                    active = atmosphereVisible, openWeather = openWeatherFromHome, openMedia = openSummaryMedia,
+                                    refresh = refreshSummary, mediaControl = controlSummaryMedia, modifier = Modifier.fillMaxWidth(),
+                                )
+                                HomeWidgetKind.Controls -> HomeQuickControls(active = atmosphereVisible, modifier = Modifier.fillMaxWidth())
+                                HomeWidgetKind.Android -> androidWidget(item.appWidgetId, DpSize(area.width - 6.dp, area.height - 8.dp))
+                            }
+                        }
+                        if (editBoard != null) {
+                            Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, label, moveWith(editBoard)))
+                            HomeEditRemoveBadge(
+                                stringResource(R.string.home_edit_remove_widget, label),
+                                Modifier.align(Alignment.TopStart).offset(x = (-10).dp, y = (-4).dp),
+                            ) { moveEditItem(target, HomeEditTarget.Remove) }
+                        }
+                        LauncherContextMenu(widgetSelection == index, { widgetSelection = null }, widgetActions(index, item))
+                    }
+                }
+
+                @Composable
                 fun FolderAt(index: Int, folder: HomeFolder, area: DpSize? = null) {
                     val source = HomeEditTarget.Grid(index)
                     val dragModifier = if (editBoard == null) {
                         Modifier.homeHoldDrag(
-                            folderDragBoard, source, folder.title, moveEditItem,
+                            folderDragBoard, source, folder.title, moveWith(folderDragBoard),
                             onHold = {}, onPress = { folderMenu = index }, onDragStart = { folderMenu = null },
                         ).semantics { onLongClick("Menu folder") { folderMenu = index; true } }
                     } else Modifier
@@ -551,7 +553,10 @@ internal fun HomeScreen(
                                 val reserved = index in placement.anchors || placement.coveredAnchor(index) != null ||
                                     index == folderResizing.anchor
                                 if (reserved) {
-                                    Spacer(Modifier.weight(1f))
+                                    // Still a target, so a widget or large folder can move over cells it covers.
+                                    Spacer(Modifier.weight(1f).fillMaxHeight()
+                                        .homeEditTarget(gridEditBoard, HomeEditTarget.Grid(index), showIdleBorder = false)
+                                        .homeEditTarget(directWidgetBoard.takeIf { editBoard == null }, HomeEditTarget.Grid(index), showIdleBorder = false))
                                     return@cell
                                 }
                                 val editTarget = HomeEditTarget.Grid(index)
@@ -569,6 +574,7 @@ internal fun HomeScreen(
                                                 .then(if (editBoard != null) Modifier.padding(2.dp) else Modifier)
                                                 .homeEditTarget(gridEditBoard, editTarget, showIdleBorder = editBoard != null,
                                                     empty = app == null && folder == null)
+                                                .homeEditTarget(directWidgetBoard.takeIf { editBoard == null }, editTarget, showIdleBorder = false)
                                         } else Modifier,
                                     ),
                                     contentAlignment = Alignment.Center,
@@ -649,11 +655,33 @@ internal fun HomeScreen(
                     ) {
                         FolderAt(index, folder, area)
                         if (editBoard != null) {
-                            Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, folder.title, moveEditItem))
+                            Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, folder.title, moveWith(editBoard)))
                             FolderEditMarks(area, single = false, compactGrid,
                                 stringResource(R.string.home_edit_ungroup_folder, folder.title)) { ungroupFolder(index) }
                         }
                     }
+                }
+                placement.anchors.forEach { index ->
+                    val key = widgetKeys.getOrNull(index) ?: return@forEach
+                    val item = widgets[key] ?: return@forEach
+                    androidx.compose.runtime.key(key) {
+                    WidgetAt(index, key, item, spanArea(placement.spanAt(index)), cellWidth, cellHeight)
+                    }
+                }
+                // Where a dragged widget or large folder will land, drawn over the cells it will cover.
+                val landing = (editBoard ?: directWidgetBoard)?.drag?.let { move ->
+                    val source = (move.source as? HomeEditTarget.Grid)?.slot ?: return@let null
+                    if (source !in placement.anchors || move.target == null) return@let null
+                    largeItemDestination(source, move)?.let { it to placement.spanAt(source) }
+                }
+                if (landing != null) {
+                    val (anchor, span) = landing
+                    Box(
+                        Modifier.offset(x = cellWidth * (anchor % gridColumns), y = cellHeight * (anchor / gridColumns))
+                            .size(spanArea(span)).padding(3.dp)
+                            .background(palette.accent.copy(alpha = .16f), RoundedCornerShape(18.dp))
+                            .border(2.dp, palette.accent, RoundedCornerShape(18.dp)),
+                    )
                 }
                 folderResizing.anchor?.let { index ->
                     val folder = folderSlots.getOrNull(index) ?: return@let
@@ -704,9 +732,6 @@ internal fun HomeScreen(
                 Column(Modifier.weight(.9f).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     header()
                     widgetDropPreview()
-                    blockOrder.filterNot { it == HomeBlock.Apps }.forEach { block ->
-                        androidx.compose.runtime.key(block) { animatedWidget(block) }
-                    }
                 }
                 Column(Modifier.weight(1.1f).fillMaxHeight()) {
                     shortcuts(Modifier.weight(1f))
@@ -717,12 +742,7 @@ internal fun HomeScreen(
             Column(contentModifier, verticalArrangement = Arrangement.SpaceBetween) {
                 header()
                 widgetDropPreview()
-                blockOrder.forEach { block ->
-                    androidx.compose.runtime.key(block) {
-                        if (block == HomeBlock.Apps) shortcuts(Modifier.weight(1f))
-                        else animatedWidget(block)
-                    }
-                }
+                shortcuts(Modifier.weight(1f).padding(top = 8.dp))
                 Spacer(Modifier.height(footerHeight))
             }
         }
@@ -881,7 +901,7 @@ internal fun HomeFooter(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val movingWidget = widgetBoard.drag?.source is HomeEditTarget.Block
+                        val movingWidget = widgetBoard.drag != null
                         if (movingWidget && pageIndex > 0) {
                             Text("‹ Halaman $pageIndex", Modifier.homeEditTarget(widgetBoard, HomeEditTarget.Page(pageIndex - 1))
                                 .padding(horizontal = 8.dp, vertical = 3.dp), color = palette.accent,

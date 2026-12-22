@@ -41,6 +41,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -79,49 +80,11 @@ internal class HomeWidgetHosting(
 
     val added: Boolean get() = id != InvalidId
 
-    // A widget taken off Home stays bound until its Undo expires; a restart deletes one left behind.
-    private val removedKey = "${preferenceKey}_removed"
-
-    init {
-        val left = preferences.getInt(removedKey, InvalidId)
-        if (left != InvalidId) {
-            preferences.edit { remove(removedKey) }
-            host.deleteAppWidgetId(left)
-        }
-    }
-
-    /** Takes the widget off Home but keeps it bound, so [restore] can bring it back. */
-    fun detach(): Boolean {
-        val old = id
-        if (old == InvalidId) return false
-        forget()
-        preferences.edit {
-            remove(preferenceKey)
-            putInt(removedKey, old)
-        }
-        id = InvalidId
-        return true
-    }
-
-    fun restore() {
-        val old = preferences.getInt(removedKey, InvalidId)
-        if (old == InvalidId) return
-        val current = id
-        preferences.edit {
-            putInt(preferenceKey, old)
-            remove(removedKey)
-        }
-        id = old
-        if (current != InvalidId && current != old) host.deleteAppWidgetId(current)
-    }
-
-    /** Deletes the widget [detach] kept for Undo. */
-    fun forget() {
-        val old = preferences.getInt(removedKey, InvalidId)
-        if (old == InvalidId) return
-        preferences.edit { remove(removedKey) }
-        host.deleteAppWidgetId(old)
-    }
+    /**
+     * Set by Home: the host then keeps any number of widgets, which Home places itself. Each new widget is
+     * handed over once bound and set up, instead of replacing the single one stored under [preferenceKey].
+     */
+    var onAdded: ((Int) -> Unit)? = null
 
     fun start() = host.startListening()
     fun stop() = host.stopListening()
@@ -200,7 +163,11 @@ internal class HomeWidgetHosting(
     }
 
     private fun save(widget: Int) {
-        forget()
+        onAdded?.let { added ->
+            preferences.edit { remove(pendingKey) }
+            added(widget)
+            return
+        }
         val old = id
         preferences.edit {
             putInt(preferenceKey, widget)
@@ -208,6 +175,48 @@ internal class HomeWidgetHosting(
         }
         id = widget
         if (old != InvalidId && old != widget) host.deleteAppWidgetId(old)
+    }
+
+    /** Deletes a widget Home no longer shows. */
+    fun delete(widget: Int) {
+        if (widget != InvalidId) host.deleteAppWidgetId(widget)
+    }
+
+    /** Deletes bound widgets that are neither in [used] nor being set up, such as ones left by an Undo cut short. */
+    fun keepOnly(used: Set<Int>) {
+        val pendingWidget = pending
+        host.appWidgetIds.filter { it !in used && it != pendingWidget }.forEach(host::deleteAppWidgetId)
+    }
+
+    /** The cells the widget asks for, at most as wide as the grid, or null when it is gone. */
+    fun spanOf(widget: Int, columns: Int): Pair<Int, Int>? {
+        val info = manager.getAppWidgetInfo(widget) ?: return null
+        val (width, height) = info.cellSize(activity.resources.displayMetrics.density)
+        return width.coerceAtMost(columns) to height
+    }
+
+    /** One of Home's widgets, sized to its cells. */
+    @Composable
+    fun View(widget: Int, width: Dp, height: Dp, modifier: Modifier = Modifier) {
+        val info = remember(widget) { manager.getAppWidgetInfo(widget) }
+        if (info == null) {
+            Box(modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = .08f)),
+                contentAlignment = Alignment.Center) {
+                Text("Widget tidak tersedia", color = Color.White.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
+            }
+            return
+        }
+        key(widget) {
+            AndroidView(
+                factory = { context -> host.createView(context, widget, info) },
+                update = { view ->
+                    val w = width.value.toInt()
+                    val h = height.value.toInt()
+                    view.updateAppWidgetSize(null, w, h, w, h)
+                },
+                modifier = modifier.fillMaxSize(),
+            )
+        }
     }
 
     @Composable
@@ -249,7 +258,7 @@ private sealed interface PickerRow {
 }
 
 /** Cell size the widget asks for: the Android 12 target cells, otherwise the classic size formula. */
-private fun AppWidgetProviderInfo.cellSize(density: Float): Pair<Int, Int> {
+internal fun AppWidgetProviderInfo.cellSize(density: Float): Pair<Int, Int> {
     if (Build.VERSION.SDK_INT >= 31 && targetCellWidth > 0 && targetCellHeight > 0) {
         return targetCellWidth.coerceIn(1, 5) to targetCellHeight.coerceIn(1, 5)
     }

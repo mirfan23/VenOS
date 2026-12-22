@@ -25,29 +25,18 @@ class HomeShortcutsTest {
     }
 
     @Test
-    fun oneExtraRowIsAvailableForEveryGridSize() {
-        assertEquals(15, homeSlotCount(3, emptyList()))
-        assertEquals(16, homeSlotCount(4, emptyList()))
-        assertEquals(20, homeSlotCount(5, emptyList()))
+    fun capacityIsColumnsTimesRows() {
+        assertEquals(18, homeSlotCount(3, 6))
+        assertEquals(24, homeSlotCount(4, defaultHomeRows(4)))
+        assertEquals(35, homeSlotCount(5, defaultHomeRows(5)))
+        assertEquals(MaxHomeSlots, homeSlotCount(5, MaxHomeRows))
     }
 
     @Test
-    fun fiveColumnsCanFillTheEntireExtraRow() {
-        val occupied = List(15) { "app-$it" }
-        val capacity = homeSlotCount(5, occupied)
-        val filled = (16..20).fold(occupied) { layout, index ->
-            layout.toggleHomeSlot("app-$index", capacity)
-        }
-        assertEquals(listOf("app-16", "app-17", "app-18", "app-19", "app-20"), filled.takeLast(5))
+    fun aFullGridTakesNoMore() {
+        val capacity = homeSlotCount(5, 7)
+        val filled = (0 until capacity).fold(emptyList<String>()) { layout, index -> layout.toggleHomeSlot("app-$index", capacity) }
+        assertEquals("app-34", filled.last())
         assertEquals(filled, filled.toggleHomeSlot("extra", capacity))
-    }
-
-    @Test
-    fun switchingColumnsKeepsPreviouslyOccupiedLastSlotVisible() {
-        val filled = listOf("clock").setHomeSlot(19, "camera")
-        assertEquals(20, homeSlotCount(3, filled))
-        assertEquals(20, homeSlotCount(4, filled))
-        assertEquals("camera", filled[19])
-        assertEquals(15, homeSlotCount(3, filled.toggleHomeSlot("camera")))
     }
 }

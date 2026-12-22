@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import com.vendsar.venos.appearance.LocalLauncherPalette
 
+/** The parts Home used to stack above its icons, before widgets joined the grid. Read only to move old layouts. */
 internal enum class HomeBlock(val label: String) {
     Summary("Ringkasan Smart Space"), Controls("Kontrol Cepat"), Android("Widget Android"), Apps("Kisi aplikasi"),
 }
@@ -46,18 +47,8 @@ internal fun homeBlocks(raw: String?, androidFirst: Boolean): List<HomeBlock> {
     return (saved + defaults).distinct()
 }
 
-internal fun List<HomeBlock>.placeBlock(source: HomeBlock, target: HomeBlock): List<HomeBlock> {
-    val destination = indexOf(target)
-    if (source == HomeBlock.Apps || source == target || source !in this || destination < 0) return this
-    return toMutableList().apply {
-        remove(source)
-        add(destination, source)
-    }
-}
-
 internal sealed interface HomeEditTarget {
     data object Remove : HomeEditTarget
-    data class Block(val block: HomeBlock) : HomeEditTarget
     data class Grid(val slot: Int) : HomeEditTarget
     data class Dock(val slot: Int) : HomeEditTarget
     data class Page(val index: Int) : HomeEditTarget
@@ -110,7 +101,15 @@ internal class HomeEditBoard {
                 coordinates.boundsInRoot().contains(position)
         }?.key
 
-    fun clear() { drag = null; edgeDropPage = null }
+    /** The drag that just ended, for a drop that needs to know how far the finger went. */
+    var lastMove: HomeEditMove? = null
+        private set
+
+    fun clear() {
+        drag?.let { lastMove = it }
+        drag = null
+        edgeDropPage = null
+    }
 }
 
 @Composable

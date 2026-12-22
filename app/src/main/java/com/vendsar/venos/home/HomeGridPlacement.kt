@@ -22,7 +22,7 @@ internal fun maxSpan(anchor: Int, columns: Int, capacity: Int): FolderSpan =
 internal class HomeGridPlacement(
     private val slots: List<String>,
     private val columns: Int,
-    val capacity: Int = homeSlotCount(columns, slots),
+    val capacity: Int,
     spanOf: (Int, String) -> FolderSpan,
 ) {
     private val spans = buildMap {
@@ -65,33 +65,80 @@ internal class HomeGridPlacement(
     }
 }
 
-internal fun List<String>.gridPlacement(columns: Int, folders: Map<String, HomeFolder>): HomeGridPlacement =
-    HomeGridPlacement(this, columns) { _, key -> folders[key]?.span ?: FolderSpan.Single }
+/** The cells an item covers: a folder's chosen size, a widget's size, otherwise one cell. */
+internal fun itemSpan(key: String, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget>): FolderSpan =
+    folders[key]?.span ?: widgets[key]?.span ?: FolderSpan.Single
 
-internal fun List<String>.relocateWideFolder(index: Int, columns: Int, folders: Map<String, HomeFolder>): List<String>? {
+internal fun List<String>.gridPlacement(
+    columns: Int, rows: Int, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget> = emptyMap(),
+): HomeGridPlacement =
+    HomeGridPlacement(this, columns, homeSlotCount(columns, rows)) { _, key -> itemSpan(key, folders, widgets) }
+
+internal fun List<String>.relocateWideFolder(
+    index: Int, columns: Int, rows: Int, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget> = emptyMap(),
+): List<String>? {
     val id = getOrNull(index) ?: return null
-    val span = folders[id]?.span ?: return null
+    val span = itemSpan(id, folders, widgets)
     val cleared = setHomeSlot(index, EmptyHomeSlot)
-    val free = cleared.gridPlacement(columns, folders).firstFree(span, preferred = index) ?: return null
+    val free = cleared.gridPlacement(columns, rows, folders, widgets).firstFree(span, preferred = index) ?: return null
     return cleared.setHomeSlot(free, id)
 }
 
-internal fun List<String>.arrangeWideFolders(columns: Int, folders: Map<String, HomeFolder>): List<String> =
-    filter { folders[it]?.isWide == true }.fold(this) { arranged, id ->
+internal fun List<String>.arrangeWideFolders(
+    columns: Int, rows: Int, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget> = emptyMap(),
+): List<String> =
+    filter { !itemSpan(it, folders, widgets).isSingle }.fold(this) { arranged, id ->
         val index = arranged.indexOf(id)
-        if (index in arranged.gridPlacement(columns, folders).anchors) arranged
-        else arranged.relocateWideFolder(index, columns, folders) ?: arranged
+        if (index in arranged.gridPlacement(columns, rows, folders, widgets).anchors) arranged
+        else arranged.relocateWideFolder(index, columns, rows, folders, widgets) ?: arranged
     }
 
+/**
+ * Moves the item at [source] to [target]. A one-cell item swaps places with what is there. A larger item takes
+ * the cells at [target], and what it covers moves to the nearest free cells, as when a folder grows.
+ */
 internal fun List<String>.swapWithWideFolders(
-    source: Int, target: Int, columns: Int, folders: Map<String, HomeFolder>,
+    source: Int, target: Int, columns: Int, rows: Int,
+    folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget> = emptyMap(),
 ): List<String> {
-    val occupied = gridPlacement(columns, folders)
+    val occupied = gridPlacement(columns, rows, folders, widgets)
+    val key = getOrNull(source)?.takeUnless { it == EmptyHomeSlot } ?: return this
+    val span = itemSpan(key, folders, widgets)
+    if (!span.isSingle) return placeWide(source, target, span, columns, rows, folders, widgets) ?: this
     if (occupied.coveredAnchor(target) != null) return this
     val moved = swapHomeSlots(source, target)
-    val movedPlacement = moved.gridPlacement(columns, folders)
+    val movedPlacement = moved.gridPlacement(columns, rows, folders, widgets)
     val wideIds = occupied.anchors.map { this[it] }
     return if (wideIds.all { moved.indexOf(it) in movedPlacement.anchors }) moved else this
+}
+
+/** Puts the large item at [source] at [target], moving what it covers to the nearest free cells. */
+private fun List<String>.placeWide(
+    source: Int, target: Int, span: FolderSpan, columns: Int, rows: Int,
+    folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget>,
+): List<String>? {
+    if (source == target) return null
+    val key = this[source]
+    val capacity = homeSlotCount(columns, rows)
+    val cells = spanCells(target, span, columns, capacity)
+    if (cells.isEmpty()) return null
+    val without = setHomeSlot(source, EmptyHomeSlot)
+    val before = without.gridPlacement(columns, rows, folders, widgets)
+    val displaced = cells.mapNotNull { cell ->
+        before.coveredAnchor(cell) ?: cell.takeIf { without.getOrElse(it) { EmptyHomeSlot } != EmptyHomeSlot }
+    }.distinct().sortedWith(compareBy({ -before.spanAt(it).width * before.spanAt(it).height }, { it }))
+    var slots = displaced.fold(without) { cleared, index -> cleared.setHomeSlot(index, EmptyHomeSlot) }.setHomeSlot(target, key)
+    for (index in displaced) {
+        val placement = slots.gridPlacement(columns, rows, folders, widgets)
+        if (target !in placement.anchors) return null
+        // Prefer the cells the moved item left, then the nearest free ones.
+        val free = placement.firstFree(before.spanAt(index), preferred = source) ?: return null
+        slots = slots.setHomeSlot(free, without[index])
+    }
+    val after = slots.gridPlacement(columns, rows, folders, widgets)
+    if (target !in after.anchors) return null
+    if (before.anchors.any { slots.indexOf(without[it]) !in after.anchors }) return null
+    return slots
 }
 
 /** A page after a folder resize: its slots and the folders with the new size. */
@@ -103,11 +150,12 @@ internal data class FolderResize(val slots: List<String>, val folders: Map<Strin
  * leaves the grid or a moved item finds no room.
  */
 internal fun List<String>.resizeFolder(
-    anchor: Int, span: FolderSpan, columns: Int, folders: Map<String, HomeFolder>,
+    anchor: Int, span: FolderSpan, columns: Int, rows: Int, folders: Map<String, HomeFolder>,
+    widgets: Map<String, HomeWidget> = emptyMap(),
 ): FolderResize? {
     val id = getOrNull(anchor) ?: return null
     val folder = folders[id] ?: return null
-    val before = gridPlacement(columns, folders)
+    val before = gridPlacement(columns, rows, folders, widgets)
     if (before.coveredAnchor(anchor) != null) return null
     val capacity = before.capacity
     val target = spanCells(anchor, span, columns, capacity)
@@ -122,12 +170,12 @@ internal fun List<String>.resizeFolder(
     for (index in displaced) {
         val key = this[index]
         val itemSpan = before.spanAt(index)
-        val placement = slots.gridPlacement(columns, updatedFolders)
+        val placement = slots.gridPlacement(columns, rows, updatedFolders, widgets)
         if (anchor !in placement.anchors && !span.isSingle) return null
         val free = placement.firstFree(itemSpan, preferred = index) ?: return null
         slots = slots.setHomeSlot(free, key)
     }
-    val after = slots.gridPlacement(columns, updatedFolders)
+    val after = slots.gridPlacement(columns, rows, updatedFolders, widgets)
     if (!span.isSingle && anchor !in after.anchors) return null
     if (before.anchors.filter { it != anchor }.any { slots.indexOf(this[it]) !in after.anchors }) return null
     return FolderResize(slots, updatedFolders)
@@ -137,15 +185,15 @@ internal fun List<String>.resizeFolder(
  * Removes the folder at [anchor] and puts its apps back on the page: the first in the folder's own cell, the
  * rest in the free cells closest to it, in the folder's order. Returns null when the page has no room for all.
  */
-internal fun List<String>.ungroupFolder(anchor: Int, columns: Int, folders: Map<String, HomeFolder>): FolderResize? {
+internal fun List<String>.ungroupFolder(
+    anchor: Int, columns: Int, rows: Int, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget> = emptyMap(),
+): FolderResize? {
     val id = getOrNull(anchor) ?: return null
     val folder = folders[id] ?: return null
     val remaining = folders - id
     var slots = setHomeSlot(anchor, EmptyHomeSlot)
     for (app in folder.apps) {
-        val free = HomeGridPlacement(slots, columns, homeSlotCount(columns, this)) { _, key ->
-            remaining[key]?.span ?: FolderSpan.Single
-        }.firstFree(preferred = anchor) ?: return null
+        val free = slots.gridPlacement(columns, rows, remaining, widgets).firstFree(preferred = anchor) ?: return null
         slots = slots.setHomeSlot(free, app)
     }
     return FolderResize(slots, remaining)

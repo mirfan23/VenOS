@@ -74,6 +74,8 @@ import com.vendsar.venos.home.HomeLayoutStore
 import com.vendsar.venos.home.HomeWidgetSettings
 import com.vendsar.venos.home.PreferencesHomeWidgetStorage
 import com.vendsar.venos.home.PreferencesHomeLayoutStorage
+import com.vendsar.venos.home.FolderSpan
+import com.vendsar.venos.home.HomeWidgetKind
 import com.vendsar.venos.home.SwipeDirection
 import com.vendsar.venos.home.encodeHomeFolders
 import com.vendsar.venos.home.encodeHomePages
@@ -296,7 +298,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        homeLayout = PreferencesHomeLayoutStorage(preferences).let { HomeLayoutStore(it, it.load()) }
+        homeLayout = PreferencesHomeLayoutStorage(preferences) { id, columns ->
+            homeWidgets.spanOf(id, columns)?.let { (width, height) -> FolderSpan(width, height) }
+        }.let { HomeLayoutStore(it, it.load()) }
         if (savedInstanceState?.getBoolean("entertainment_active") ?: entertainmentExtras.active) {
             screen = LauncherScreen.Entertainment
         }
@@ -649,11 +653,6 @@ class MainActivity : ComponentActivity() {
         override val palette get() = a.theme.palette
         override val occupiedHomeSlots get() = a.homeLayout.currentSlots.count { it != EmptyHomeSlot }
 
-        override val androidWidgetAdded get() = a.homeWidgets.added
-        override fun removeAndroidWidget() = a.homeWidgets.remove()
-        override val showQuickControls get() = a.homeWidgetSettings.quickControls
-        override fun setShowQuickControls(show: Boolean) = a.homeWidgetSettings.showQuickControls(show)
-
         override val backupBusy get() = a.backup.busy
         override fun startBackupExport() = a.exportBackup.launch("VenOS-${java.time.LocalDate.now()}.json")
         override fun startBackupImport() =
@@ -681,14 +680,19 @@ class MainActivity : ComponentActivity() {
         override fun setCompactHomeClock(enabled: Boolean) = a.homeWidgetSettings.changeCompactClock(enabled)
         override val homeSearchPill get() = a.homeWidgetSettings.searchPill
         override fun setHomeSearchPill(show: Boolean) = a.homeWidgetSettings.showSearchPill(show)
-        override val showHomeSummary get() = a.homeWidgetSettings.summary
-        override fun setShowHomeSummary(show: Boolean) = a.homeWidgetSettings.showSummary(show)
         override val autoHideDock get() = a.homeLayout.autoHideDock
         override fun updateDockAutoHide(enabled: Boolean) = a.homeLayout.changeAutoHideDock(enabled)
         override val gridColumns get() = a.homeLayout.columns
         override fun changeGridColumns(columns: Int) {
             if (!a.homeLayout.changeColumns(columns)) {
                 Toast.makeText(a, "Kisi ini tidak cukup untuk folder 2×2.", Toast.LENGTH_SHORT).show()
+            }
+        }
+        override val gridRows get() = a.homeLayout.rows
+        override val homeHasSummary get() = a.homeLayout.widgets.values.any { it.kind == HomeWidgetKind.Summary }
+        override fun changeGridRows(rows: Int) {
+            if (!a.homeLayout.changeRows(rows)) {
+                Toast.makeText(a, "Kosongkan baris bawah dulu sebelum mengurangi baris.", Toast.LENGTH_SHORT).show()
             }
         }
         override val canCleanUpShortcuts get() = a.appsLoaded && a.missingHomeApps().isNotEmpty()

@@ -77,7 +77,7 @@
     <string name="studio_layout_title">Tata letak Home</string>
     <string name="studio_layout_summary">Kisi, jam, pencarian, dan Dock</string>
     <string name="studio_widgets_title">Widget</string>
-    <string name="studio_widgets_summary">Widget Android, ringkasan, dan Kontrol Cepat</string>
+    <string name="studio_widgets_summary">Widget di kisi Home</string>
     <string name="studio_panels_title">Tampilan panel</string>
     <string name="studio_panels_summary">Transparansi laci dan Smart Space</string>
     <string name="studio_atmosphere_title">Atmosphere</string>

@@ -1,6 +1,5 @@
 <resources>
     <string name="studio_edit_hint">Seret widget atau ikon pada pratinjau Home untuk memindahkannya.</string>
-    <string name="studio_home_quick_controls">Kontrol Cepat di Home VenOS</string>
     <string name="studio_panel_transparency">Transparansi panel</string>
     <string name="studio_preview_drawer">Pratinjau laci</string>
     <string name="studio_preview_smart">Pratinjau Smart Space</string>
@@ -8,7 +7,6 @@
     <string name="studio_grid_settings">Pengaturan kisi Home</string>
     <string name="studio_preview_home">Pratinjau Home</string>
     <string name="studio_compact_clock">Jam ringkas</string>
-    <string name="studio_summary_widgets">Widget cuaca, media, dan perangkat di Home</string>
     <string name="studio_dock_always">Selalu tampil</string>
     <string name="studio_dock_auto">Sembunyikan otomatis</string>
     <string name="studio_grid_title">Kisi Home</string>
@@ -32,4 +30,7 @@
     <string name="studio_columns">%1$d kolom</string>
     <string name="studio_preview_slots">%1$d kolom · %2$d pintasan di kisi</string>
     <string name="studio_preview_drawer_overlay">Pratinjau Laci aplikasi</string>
+    <string name="studio_widgets_hint">Widget berada di kisi Home bersama ikon. Seret di mode Edit, atau lepas dengan ⊖.</string>
+    <string name="studio_add_widget">Tambahkan widget</string>
+    <string name="studio_rows">Baris: %1$d</string>
 </resources>

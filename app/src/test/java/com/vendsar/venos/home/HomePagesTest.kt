@@ -18,7 +18,7 @@ class HomePagesTest {
     fun movesFolderToFirstFreeSlotAndPreservesItsKey() {
         val page = HomePage("first", listOf("app", "folder:bank"))
         val next = HomePage("second", listOf("another"))
-        val result = listOf(page, next).moveAcrossPages(0, 1, HomeEditTarget.Grid(1), 4)
+        val result = listOf(page, next).moveAcrossPages(0, 1, HomeEditTarget.Grid(1), 4, 4)
         assertEquals(listOf("app"), result[0].slots)
         assertEquals(listOf("another", "folder:bank"), result[1].slots)
     }
@@ -27,24 +27,15 @@ class HomePagesTest {
     fun movesAppAcrossPagesWithoutShiftingOtherIcons() {
         val first = HomePage("first", listOf("before", "moving", "after"))
         val second = HomePage("second", listOf("other", EmptyHomeSlot, "last"))
-        val result = listOf(first, second).moveAcrossPages(0, 1, HomeEditTarget.Grid(1), 4)
+        val result = listOf(first, second).moveAcrossPages(0, 1, HomeEditTarget.Grid(1), 4, 4)
         assertEquals(listOf("before", EmptyHomeSlot, "after"), result[0].slots)
         assertEquals(listOf("other", "moving", "last"), result[1].slots)
     }
 
     @Test
-    fun movingWidgetMountsItOnOnePageOnly() {
-        val page = HomePage("first", blocks = HomeBlock.entries)
-        val next = HomePage("second")
-        val result = listOf(page, next).moveAcrossPages(0, 1, HomeEditTarget.Block(HomeBlock.Android), 4)
-        assertEquals(page.blocks - HomeBlock.Android, result[0].blocks)
-        assertEquals(listOf(HomeBlock.Android, HomeBlock.Apps), result[1].blocks)
-    }
-
-    @Test
     fun fullDestinationPreservesBothPages() {
         val pages = listOf(HomePage("first", listOf("app")), HomePage("second", List(16) { "app$it" }))
-        assertEquals(pages, pages.moveAcrossPages(0, 1, HomeEditTarget.Grid(0), 4))
+        assertEquals(pages, pages.moveAcrossPages(0, 1, HomeEditTarget.Grid(0), 4, 4))
     }
 
     @Test

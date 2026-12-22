@@ -1,13 +1,15 @@
 package com.vendsar.venos.home
 
 internal const val HomeShortcutLimit = 16
-internal const val MaxHomeSlots = 20
+/** Rows of Home cells under the clock; Studio chooses between these. */
+internal const val MinHomeRows = 4
+internal const val MaxHomeRows = 8
+internal const val MaxHomeSlots = 5 * MaxHomeRows
 
-internal fun homeSlotCount(columns: Int, slots: List<String>): Int {
-    val defaultRows = if (columns == 3) 5 else 4
-    val needed = maxOf(columns * defaultRows, slots.size)
-    return (((needed + columns - 1) / columns) * columns).coerceAtMost(MaxHomeSlots)
-}
+/** Rows a page starts with, as in HyperOS: 5 × 7, or 4 × 6 and 3 × 6. */
+internal fun defaultHomeRows(columns: Int): Int = if (columns >= 5) 7 else 6
+
+internal fun homeSlotCount(columns: Int, rows: Int): Int = (columns * rows).coerceAtMost(MaxHomeSlots)
 
 internal const val EmptyHomeSlot = "_"
 

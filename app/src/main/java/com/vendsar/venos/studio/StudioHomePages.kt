@@ -46,15 +46,16 @@ import com.vendsar.venos.appearance.LocalLauncherPalette
 import com.vendsar.venos.appearance.glassBorder
 import com.vendsar.venos.appearance.floatingSheet
 import com.vendsar.venos.home.EmptyHomeSlot
-import com.vendsar.venos.home.HomeBlock
 import com.vendsar.venos.home.HomeEditBoard
 import com.vendsar.venos.home.HomeEditTarget
 import com.vendsar.venos.home.HomeFolder
 import com.vendsar.venos.home.HomePage
 import com.vendsar.venos.home.MaxHomePages
 import com.vendsar.venos.home.gridPlacement
+import com.vendsar.venos.home.HomeWidget
+import com.vendsar.venos.home.isHomeWidgetKey
+import com.vendsar.venos.home.itemSpan
 import com.vendsar.venos.home.homeEditTarget
-import com.vendsar.venos.home.homeSlotCount
 import com.vendsar.venos.home.FolderSpan
 import com.vendsar.venos.home.primaryPageId
 import com.vendsar.venos.home.spanCells
@@ -65,7 +66,9 @@ internal fun StudioHomePages(
     pages: List<HomePage>,
     selected: Int,
     columns: Int,
+    rows: Int,
     folders: Map<String, HomeFolder> = emptyMap(),
+    widgets: Map<String, HomeWidget> = emptyMap(),
     board: HomeEditBoard?,
     choose: (Int) -> Unit,
     add: () -> Unit,
@@ -84,8 +87,8 @@ internal fun StudioHomePages(
             title = { Text("Hapus halaman ${pages.indexOf(page) + 1}?") },
             text = {
                 Text(if (page.slots.any { it != EmptyHomeSlot }) {
-                    "Ikon dan folder pada halaman ini akan dilepas dari Home. Widget dipindahkan ke halaman terdekat."
-                } else "Widget yang ada akan dipindahkan ke halaman terdekat.")
+                    "Ikon, folder, dan widget pada halaman ini akan dilepas dari Home."
+                } else "Halaman ini kosong.")
             },
             confirmButton = { TextButton(onClick = { pendingRemoval = null; remove(page.id) }) { Text("Hapus") } },
             dismissButton = { TextButton(onClick = { pendingRemoval = null }) { Text("Batal") } },
@@ -102,9 +105,10 @@ internal fun StudioHomePages(
             itemsIndexed(pages, key = { _, page -> page.id }) { index, page ->
                 val target = HomeEditTarget.Page(index)
                 val arriving = board?.drag?.takeIf { it.target == target }?.source
-                val placement = page.slots.gridPlacement(columns, folders)
+                val placement = page.slots.gridPlacement(columns, rows, folders, widgets)
                 val movingSpan = (arriving as? HomeEditTarget.Grid)
-                    ?.let { folders[pages.getOrNull(selected)?.slots?.getOrNull(it.slot)]?.span } ?: FolderSpan.Single
+                    ?.let { pages.getOrNull(selected)?.slots?.getOrNull(it.slot) }
+                    ?.let { itemSpan(it, folders, widgets) } ?: FolderSpan.Single
                 val freeSlot = if (arriving is HomeEditTarget.Grid) placement.firstFree(movingSpan) else null
                 Box(Modifier.animateItem().padding(top = 7.dp, end = 7.dp)) {
                     Column(
@@ -122,16 +126,22 @@ internal fun StudioHomePages(
                             )
                             val ink = if (index == selected) palette.accent.copy(alpha = .9f)
                             else Color.White.copy(alpha = .35f)
-                            page.blocks.filter { it != HomeBlock.Apps }.forEachIndexed { row, _ ->
-                                drawRoundRect(ink, Offset(size.width * .15f, size.height * (.12f + row * .12f)),
-                                    Size(size.width * .70f, size.height * .07f), CornerRadius(2.dp.toPx()))
-                            }
+                            val cellWidth = size.width * .74f / columns
+                            val cellHeight = size.height * .66f / rows
                             fun slotCenter(slot: Int) = Offset(
-                                size.width * (.13f + (slot % columns + .5f) * .74f / columns),
-                                size.height * (.49f + slot / columns * .085f),
+                                size.width * .13f + (slot % columns + .5f) * cellWidth,
+                                size.height * .26f + (slot / columns + .5f) * cellHeight,
                             )
                             page.slots.forEachIndexed { slot, key ->
-                                if (key != EmptyHomeSlot) {
+                                if (key == EmptyHomeSlot) return@forEachIndexed
+                                if (isHomeWidgetKey(key) && slot in placement.anchors) {
+                                    // A widget shows as a bar over the cells it covers.
+                                    val span = placement.spanAt(slot)
+                                    val topLeft = slotCenter(slot) - Offset(cellWidth * .42f, cellHeight * .38f)
+                                    drawRoundRect(ink, topLeft,
+                                        Size(cellWidth * (span.width - .16f), cellHeight * (span.height - .24f)),
+                                        CornerRadius(2.dp.toPx()))
+                                } else {
                                     val cells = if (slot in placement.anchors) placement.cellsOf(slot) else setOf(slot)
                                     cells.forEach { drawCircle(ink, size.width * .053f, slotCenter(it)) }
                                 }
@@ -139,10 +149,6 @@ internal fun StudioHomePages(
                             freeSlot?.let { slot ->
                                 val cells = spanCells(slot, movingSpan, columns, placement.capacity)
                                 cells.forEach { drawCircle(palette.accent, size.width * .082f, slotCenter(it)) }
-                            }
-                            if (arriving is HomeEditTarget.Block) {
-                                drawRoundRect(palette.accent, Offset(size.width * .15f, size.height * .04f),
-                                    Size(size.width * .70f, size.height * .07f), CornerRadius(2.dp.toPx()))
                             }
                         }
                         Text(stringResource(R.string.ui_pages_number, index + 1), style = MaterialTheme.typography.labelSmall)

@@ -42,7 +42,8 @@ internal fun List<HomePage>.encodeHomePages(): String = JSONArray().apply {
 }.toString()
 
 internal fun List<HomePage>.moveAcrossPages(
-    from: Int, to: Int, source: HomeEditTarget, columns: Int, folders: Map<String, HomeFolder> = emptyMap(),
+    from: Int, to: Int, source: HomeEditTarget, columns: Int, rows: Int,
+    folders: Map<String, HomeFolder> = emptyMap(), widgets: Map<String, HomeWidget> = emptyMap(),
 ): List<HomePage> {
     if (from == to) return this
     val origin = getOrNull(from) ?: return this
@@ -50,21 +51,12 @@ internal fun List<HomePage>.moveAcrossPages(
     return when (source) {
         is HomeEditTarget.Grid -> {
             val item = origin.slots.getOrNull(source.slot)?.takeUnless { it == EmptyHomeSlot } ?: return this
-            val free = destination.slots.gridPlacement(columns, folders).firstFree(folders[item]?.span ?: FolderSpan.Single) ?: return this
+            val free = destination.slots.gridPlacement(columns, rows, folders, widgets)
+                .firstFree(itemSpan(item, folders, widgets)) ?: return this
             mapIndexed { index, page ->
                 when (index) {
                     from -> page.copy(slots = page.slots.setHomeSlot(source.slot, EmptyHomeSlot))
                     to -> page.copy(slots = page.slots.setHomeSlot(free, item))
-                    else -> page
-                }
-            }
-        }
-        is HomeEditTarget.Block -> {
-            if (source.block == HomeBlock.Apps || source.block !in origin.blocks) return this
-            mapIndexed { index, page ->
-                when (index) {
-                    from -> page.copy(blocks = page.blocks - source.block)
-                    to -> page.copy(blocks = (listOf(source.block) + page.blocks).distinct())
                     else -> page
                 }
             }

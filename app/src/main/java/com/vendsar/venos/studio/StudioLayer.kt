@@ -188,7 +188,9 @@ internal fun BoxScope.StudioLayer(
                 primaryPageId = layout.primaryPageId,
                 makePrimary = layout::setPrimaryPage,
                 columns = layout.columns,
+                rows = layout.rows,
                 folders = layout.folders,
+                widgets = layout.widgets,
                 board = editBoard.takeIf { editingHome },
                 choose = pages.choose,
                 add = {

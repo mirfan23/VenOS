@@ -57,6 +57,10 @@ Keputusan pengguna (22 Desember 2026): Tahap 1 dulu, lalu Tahap 2.
 
 **Tahap 2: widget bebas di kisi untuk keluhan 1, 2, 4, dan 5**
 
+Keputusan tambahan (22 Desember 2026): sakelar widget di Studio diganti tombol "Tambahkan widget"; migrasi menaruh widget di baris atas dan ikon di bawahnya; lebar widget VenOS bisa diubah, dengan batas terkecil dan paling lebar selebar kisi.
+
+Dikerjakan bertahap: 2a (selesai di 0.7.0, [detail](CHANGELOG.md#versi-070-widget-di-kisi-home-tahap-2a)) memindahkan widget ke kisi dengan jumlah baris, migrasi, widget Android tanpa batas, pindah, ⊖, dan Urungkan. 2b menambah ubah ukuran widget dengan pegangan. 2c menambah Cuaca, Media, dan Perangkat sebagai widget terpisah.
+
 - Kisi Home menjadi rapat dengan ukuran sel tetap. Ikon, folder, dan widget berbagi sel. Widget menempati lebar × tinggi sel, dan ukuran ikon tidak bergantung pada jumlah widget.
 - Jumlah baris kisi bisa dipilih di Studio. Bawaannya 5 × 7 (4 × 6 untuk 4 kolom).
 - Widget Android tidak lagi dibatasi satu dan bisa ditaruh di halaman mana pun. Ukuran awalnya diambil dari ukuran yang dinyatakan widget (`targetCellWidth`/`targetCellHeight` di Android 12 ke atas, atau `minWidth`/`minHeight`). Ukurannya bisa diubah lewat tekan lama dan pegangan, sesuai `resizeMode` dan batas `minResizeWidth`/`maxResizeWidth`. Mekanismenya memakai ulang ubah ukuran folder, termasuk ikon yang tergeser pindah ke sel kosong terdekat.

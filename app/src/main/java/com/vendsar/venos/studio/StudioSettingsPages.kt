@@ -32,26 +32,21 @@ import com.vendsar.venos.navigation.NavigationDiagnostics
 import com.vendsar.venos.navigation.NavigationSettingsState
 import com.vendsar.venos.weather.PreviewWeatherEffects
 import com.vendsar.venos.weather.previewLabel
+import com.vendsar.venos.home.MaxHomeRows
+import com.vendsar.venos.home.MinHomeRows
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 internal fun LazyListScope.studioWidgetItems(
-    settings: StudioWidgetSettings,
-    chooseAndroidWidget: () -> Unit,
+    addWidget: () -> Unit,
     previewTarget: (StudioPreviewTarget) -> Unit,
 ) {
     item {
         StudioCard {
-            Text("Widget VenOS", style = MaterialTheme.typography.titleMedium)
-            OutlinedButton(onClick = chooseAndroidWidget) {
-                Text(if (settings.androidWidgetAdded) "Ganti widget Android" else "Pilih widget Android")
-            }
-            if (settings.androidWidgetAdded) TextButton(onClick = settings::removeAndroidWidget) { Text("Lepas widget Android") }
+            Text(stringResource(R.string.studio_widgets_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.studio_widgets_hint))
+            Button(onClick = addWidget) { Text(stringResource(R.string.studio_add_widget)) }
             TextButton(onClick = { previewTarget(StudioPreviewTarget.Home) }) { Text(stringResource(R.string.studio_preview_home)) }
-            SettingSwitch(stringResource(R.string.studio_summary_widgets), settings.showHomeSummary,
-                settings::setShowHomeSummary)
-            SettingSwitch(stringResource(R.string.studio_home_quick_controls), settings.showQuickControls,
-                settings::setShowQuickControls)
         }
     }
 }
@@ -147,6 +142,15 @@ internal fun LazyListScope.studioLayoutItems(
                         selected = settings.gridColumns == columns,
                         onClick = { settings.changeGridColumns(columns) },
                         label = { Text(stringResource(R.string.studio_columns, columns)) },
+                    )
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (MinHomeRows..MaxHomeRows).forEach { rows ->
+                    FilterChip(
+                        selected = settings.gridRows == rows,
+                        onClick = { settings.changeGridRows(rows) },
+                        label = { Text(stringResource(R.string.studio_rows, rows)) },
                     )
                 }
             }
