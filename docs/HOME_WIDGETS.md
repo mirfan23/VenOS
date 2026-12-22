@@ -43,24 +43,23 @@ Sumber:
 
 **Bilah mode Edit:** Wallpaper, Effects, Widgets, Settings. Saat menyeret, bilah ini diganti gambar mini halaman.
 
-## Rencana perbaikan (usulan, menunggu keputusan pengguna)
+## Rencana perbaikan
+
+Keputusan pengguna (22 Desember 2026): Tahap 1 dulu, lalu Tahap 2.
 
 **Tahap 1: perbaikan cepat untuk keluhan 3, 6, dan 7**
 
-- Studio → Widgets: "Tambahkan widget" menaruh widget di Home VenOS. Opsi memasang ke HyperOS dipisah dengan label yang jelas, misalnya "Pasang di launcher lain".
-- `WidgetSettingsActivity` diberi tombol kembali, dan gestur Back di aktivitas VenOS diperiksa lalu diperbaiki.
+- Tombol yang memasang widget ke Home HyperOS dihapus dari Studio: "Tambahkan widget" (membuka `WidgetSettingsActivity`) dan "Tambahkan Kontrol Cepat" (`QuickControlsWidget.requestPin`). Penyedia widget `VenOSWidget` dan `QuickControlsWidget` tetap ada, jadi widget yang sudah terpasang di HyperOS tidak rusak.
+- Semua sakelar widget berkumpul di Studio → Widgets. Sakelar "Cuaca, media, dan perangkat di Home" pindah dari Studio → Tata letak Home ke Studio → Widgets, di samping "Kontrol Cepat di Home VenOS".
+- `WidgetSettingsActivity` tetap terbuka dari ketukan widget VenOS di Home HyperOS. Aktivitas ini diberi tombol kembali, dan gestur Back-nya diperiksa.
 - Setelah ⊖ muncul tombol "Urungkan". Widget VenOS yang tersembunyi tetap ada di pemilih, jadi bisa ditambahkan lagi.
-- Pemilih widget mengikuti lembar "Add widgets" HyperOS: pratinjau besar dua kolom dengan ukuran sel, dikelompokkan per aplikasi, dengan pencarian. Widget VenOS ditaruh di urutan teratas.
+- Pemilih widget mengikuti lembar "Add widgets" HyperOS: pratinjau besar dua kolom dengan ukuran sel, dikelompokkan per aplikasi, dengan pencarian. Widget VenOS ditaruh di urutan teratas, dan memilih widget menaruhnya di Home VenOS.
 
 **Tahap 2: widget bebas di kisi untuk keluhan 1, 2, 4, dan 5**
 
 - Kisi Home menjadi rapat dengan ukuran sel tetap. Ikon, folder, dan widget berbagi sel. Widget menempati lebar × tinggi sel, dan ukuran ikon tidak bergantung pada jumlah widget.
+- Jumlah baris kisi bisa dipilih di Studio. Bawaannya 5 × 7 (4 × 6 untuk 4 kolom).
 - Widget Android tidak lagi dibatasi satu dan bisa ditaruh di halaman mana pun. Ukuran awalnya diambil dari ukuran yang dinyatakan widget (`targetCellWidth`/`targetCellHeight` di Android 12 ke atas, atau `minWidth`/`minHeight`). Ukurannya bisa diubah lewat tekan lama dan pegangan, sesuai `resizeMode` dan batas `minResizeWidth`/`maxResizeWidth`. Mekanismenya memakai ulang ubah ukuran folder, termasuk ikon yang tergeser pindah ke sel kosong terdekat.
+- Widget Ringkasan VenOS tersedia dua-duanya: widget gabungan seperti sekarang, dan tiga widget terpisah (Cuaca, Media, Perangkat).
 - Menyeret widget mengikuti HyperOS: sel tampil, tepi layar memindah halaman, dan ikon yang tertimpa berpindah.
 - Susunan lama dipindah otomatis: blok widget yang tampil menjadi widget di bagian atas halaman 1, dan posisi ikon dipertahankan.
-
-**Pertanyaan untuk pengguna**
-
-1. Kerjakan Tahap 1 dulu lalu Tahap 2, atau langsung Tahap 2?
-2. Kerapatan kisi: ukuran tetap ala HyperOS (misalnya 5×7, dan 4×6 untuk 4 kolom), atau jumlah baris dihitung dari tinggi layar?
-3. Widget Ringkasan VenOS: tetap satu widget besar, atau dipecah menjadi Cuaca, Media, dan Perangkat sebagai tiga widget terpisah seperti di HyperOS?
