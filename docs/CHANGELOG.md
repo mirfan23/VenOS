@@ -17,6 +17,41 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Ubah ukuran folder
+
+- Folder Home kini dapat berukuran lebar × tinggi berapa pun dalam kisi, mengadaptasi HyperOS 4 ([referensi](HYPEROS4_REFERENCE.md#ubah-ukuran-folder)). Ukuran disimpan sebagai `width` dan `height` di `home_folders`. Folder lama dengan `expanded` atau `xxl` dibaca sebagai 2×2. Pilihan Ringkas, Besar, dan XXL di dialog Edit diganti oleh pegangan.
+- Tekan lama pada folder:
+  - Home dan wallpaper buram dalam 300 ms, lalu salinan tajam folder tampil di atasnya.
+  - Menu "Buka" dan "Edit" muncul di atas kartu, dan busur pegangan muncul di sudut kanan bawah.
+  - Menyeret folder setelah tekan lama tetap memindahkannya, dan menu hilang saat seret dimulai.
+  - Back atau ketukan di luar menutup menu. Edit kini hanya mengganti nama.
+- Menyeret pegangan:
+  - Menu dan blur hilang, dan kartu mengikuti jari.
+  - Ukuran dalam sel menempel ke ukuran terdekat yang muat, dengan getar ringan setiap kali berubah.
+  - Halaman langsung memperlihatkan hasilnya: aplikasi dan folder di sel yang dilewati pindah ke sel kosong terdekat, folder besar lebih dulu. Ukuran yang tidak muat dilewati.
+  - Saat jari dilepas, kartu menempel ke ukuran itu dalam 220 ms, lalu tata letak disimpan.
+  - Selama masih diseret, mengecilkan folder mengembalikan ikon ke tempat asalnya. Setelah dilepas, sel yang ditinggalkan tetap kosong.
+- Ikon di dalam folder besar mengisi kisi yang muat di kartu. Kalau tidak cukup, slot terakhir berisi kisi mini 2×2. Ikon bergeser beranimasi ketika kisinya berubah.
+- Aplikasi dan folder yang pindah sel di Home bergeser dari sel lamanya dalam 220 ms.
+- Kode:
+  - `FolderSpan`, `resizeFolder`, `spanCells`, dan `maxSpan` ada di `home/HomeGridPlacement.kt`.
+  - Gestur, menu, pegangan, dan animasi ada di `home/HomeFolderResize.kt`.
+  - Blur wallpaper dipindah ke `appearance/WallpaperBlur.kt` dan dipakai bersama pencarian global.
+- 218 tes unit lulus (8 baru di `FolderResizeTest`, 1 dilewati). Tes perangkat untuk dialog Edit dan tile folder disesuaikan. Lint 0 error dan 91 warning.
+- Diuji di Xiaomi 15T Pro (Android 17) dengan folder Games, pada kisi 5 kolom:
+  - Tekan lama menampilkan blur, menu, dan pegangan. Back menutup menu, Edit membuka dialog nama, dan Buka membuka folder.
+  - Menyeret pegangan dua kolom ke kanan dan satu baris ke bawah menjadikan Games 3×2. YouTube, Gallery, Bank, YT Music, dan Mi Remote pindah ke sel kosong terdekat dan tersimpan.
+  - Menyeret kembali menjadikan folder 1×1. Rekaman memperlihatkan blur memudar, kartu mengikuti jari, ikon menyusun ulang, dan kartu menempel.
+  - Tekan lama lalu seret masih memindahkan folder ke slot kosong.
+  - Tata letak pengguna dikembalikan dari backup setelah uji, dan `home_pages` serta `home_folders` sama persis. Navigasi terverifikasi `installed=2 ready=2` dan tidak ada crash.
+- Belum: pil Search dan Dock di footer tidak ikut buram saat menu folder tampil. Mengubah ukuran di mode Edit Home dan lewat aksesibilitas belum tersedia.
+
+### Jarak pil pencarian dan Dock
+
+- Pil pencarian (atau titik halaman) kini berjarak 10 dp dari Dock yang terlihat. Sebelumnya keduanya menempel, menurut tangkapan layar pengguna.
+- Jarak itu mengikuti posisi Dock. Pada Dock yang disembunyikan otomatis, jaraknya 0 saat Dock tersembunyi dan bertambah bersama Dock saat muncul, baik dengan animasi maupun dengan jari.
+- Kompilasi berhasil. Di Xiaomi 15T Pro, setelah Dock dimunculkan, pil berjarak jelas dari Dock, dan rekaman layar menunjukkan jarak itu tumbuh bersama Dock.
+
 ### Pencarian global dari pil Search
 
 - Pil di atas Dock kini membuka pencarian global, seperti di HyperOS 4 ([referensi](HYPEROS4_REFERENCE.md#pencarian-global-dari-pil-search)). Sebelumnya pil membuka pencarian laci; sambungan sementara itu dihapus dari `AppDrawer` dan `DrawerLayer`.

@@ -93,7 +93,7 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
             return
         }
         val current = arrangement(pages[pageIndex])
-        val free = current.slots.gridPlacement(columns, current.folders).firstFree(wide = false) ?: return
+        val free = current.slots.gridPlacement(columns, current.folders).firstFree() ?: return
         saveArrangement(current.copy(slots = current.slots.setHomeSlot(free, key)))
     }
 
@@ -119,8 +119,8 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
     }
 
     /**
-     * Saves a folder's size and contents, moving it when it grows to 2×2 and no longer fits where it is.
-     * Returns false when the page has no free 2×2 block for it.
+     * Saves a folder's contents and size, moving it when it no longer fits where it is.
+     * Returns false when the page has no free block of its size.
      */
     fun updateFolderLayout(pageIndex: Int, slot: Int, folder: HomeFolder): Boolean {
         val page = pages.getOrNull(pageIndex) ?: return true
@@ -169,7 +169,19 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
         saveArrangement(current.copy(slots = current.slots.setHomeSlot(slot, EmptyHomeSlot), folders = current.folders - key), pageIndex)
     }
 
-    /** Swaps two grid slots, keeping 2×2 folders whole. */
+    /**
+     * Resizes the folder at [slot] to [span], moving the items it grows over to the nearest free cells.
+     * Returns false, saving nothing, when the size leaves the grid or the page has no room for them.
+     */
+    fun resizeFolder(pageIndex: Int, slot: Int, span: FolderSpan): Boolean {
+        val page = pages.getOrNull(pageIndex) ?: return false
+        val resized = page.slots.resizeFolder(slot, span, columns, folders) ?: return false
+        if (resized.slots == page.slots && resized.folders == folders) return true
+        savePages(pages.mapIndexed { index, item -> if (index == pageIndex) item.copy(slots = resized.slots) else item }, resized.folders)
+        return true
+    }
+
+    /** Swaps two grid slots, keeping larger folders whole. */
     fun swapSlots(pageIndex: Int, source: Int, target: Int) {
         val page = pages.getOrNull(pageIndex) ?: return
         val moved = page.slots.swapWithWideFolders(source, target, columns, folders)

@@ -3,7 +3,18 @@ package com.vendsar.venos.home
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal data class HomeFolder(val title: String, val apps: List<String>, val expanded: Boolean = false, val xxl: Boolean = false) {
+/** How many Home grid cells a folder covers, [width] columns by [height] rows. */
+internal data class FolderSpan(val width: Int, val height: Int) {
+    val isSingle: Boolean get() = width == 1 && height == 1
+
+    override fun toString() = "${width}×$height"
+
+    companion object {
+        val Single = FolderSpan(1, 1)
+    }
+}
+
+internal data class HomeFolder(val title: String, val apps: List<String>, val span: FolderSpan = FolderSpan.Single) {
     fun reordered(visibleOrder: List<String>): HomeFolder {
         val visible = visibleOrder.toSet()
         if (visible.size != visibleOrder.size || !apps.containsAll(visible)) return this
@@ -69,7 +80,12 @@ internal fun parseHomeFolders(raw: String?): Map<String, HomeFolder> {
                 val entry = data.optJSONObject(id) ?: continue
                 val list = entry.optJSONArray("apps") ?: continue
                 val apps = (0 until list.length()).map { list.optString(it) }.filter(String::isNotBlank).distinct()
-                if (apps.size >= 2) put(id, HomeFolder(entry.optString("title", "Folder"), apps, entry.optBoolean("expanded"), entry.optBoolean("xxl")))
+                // Layouts before sized folders stored large folders as "expanded" or "xxl", both 2×2.
+                val legacyLarge = entry.optBoolean("expanded") || entry.optBoolean("xxl")
+                val span = if (entry.has("width") && entry.has("height")) {
+                    FolderSpan(entry.optInt("width", 1).coerceAtLeast(1), entry.optInt("height", 1).coerceAtLeast(1))
+                } else if (legacyLarge) FolderSpan(2, 2) else FolderSpan.Single
+                if (apps.size >= 2) put(id, HomeFolder(entry.optString("title", "Folder"), apps, span))
             }
         }
     }.getOrDefault(emptyMap())
@@ -77,6 +93,7 @@ internal fun parseHomeFolders(raw: String?): Map<String, HomeFolder> {
 
 internal fun Map<String, HomeFolder>.encodeHomeFolders(): String = JSONObject().apply {
     for ((id, folder) in this@encodeHomeFolders) {
-        put(id, JSONObject().put("title", folder.title).put("apps", JSONArray(folder.apps)).put("expanded", folder.expanded).put("xxl", folder.xxl))
+        put(id, JSONObject().put("title", folder.title).put("apps", JSONArray(folder.apps))
+            .put("width", folder.span.width).put("height", folder.span.height))
     }
 }.toString()

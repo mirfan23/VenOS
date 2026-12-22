@@ -4,14 +4,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HomeGridPlacementTest {
-    private val folders = mapOf("folder" to HomeFolder("Bank", listOf("a", "b"), expanded = true))
+    private val folders = mapOf("folder" to HomeFolder("Bank", listOf("a", "b"), FolderSpan(2, 2)))
 
     @Test
     fun wideFolderReservesFourCells() {
         val placement = listOf("folder").gridPlacement(4, folders)
         assertEquals(setOf(0), placement.anchors)
         assertEquals(listOf(0, 0, 0), listOf(1, 4, 5).map(placement::coveredAnchor))
-        assertEquals(2, placement.firstFree(wide = false))
+        assertEquals(2, placement.firstFree())
     }
 
     @Test

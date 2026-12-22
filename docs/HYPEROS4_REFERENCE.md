@@ -109,6 +109,8 @@ Rekaman kedua berdurasi 35 detik (21 Desember 2026, 22.07). Rekaman ini memuat d
 
 **Di mode Edit**, ikon di sekitar folder bergeser untuk memberi ruang saat folder diperbesar, lalu kembali ke tempatnya saat folder dikecilkan.
 
+**Di VenOS (22 Desember 2026):** sudah dibuat lewat tekan lama, dengan ukuran lebar × tinggi berapa pun dan ikon lain yang bergeser. [Detail](CHANGELOG.md#ubah-ukuran-folder)
+
 ## Menyeret item
 
 - Setelah tekan lama lalu seret, blur hilang dan Home mengecil sekitar 5%.

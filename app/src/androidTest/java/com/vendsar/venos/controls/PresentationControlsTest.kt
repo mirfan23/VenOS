@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -32,6 +33,7 @@ import com.vendsar.venos.drawer.DrawerFolders
 import com.vendsar.venos.home.EditHomeFolder
 import com.vendsar.venos.home.HomeEditBoard
 import com.vendsar.venos.home.HomeEditTarget
+import com.vendsar.venos.home.FolderSpan
 import com.vendsar.venos.home.HomeFolder
 import com.vendsar.venos.home.HomeFolderTile
 import com.vendsar.venos.home.HomePage
@@ -92,8 +94,8 @@ class PresentationControlsTest {
                 LauncherApp("Contoh $it", ComponentName(context.packageName, "Example$it"), "")
             }
             HomeFolderTile(
-                HomeFolder("Contoh folder", apps.map(LauncherApp::key), expanded = true),
-                apps, icons, launch = { result = it.label }, open = { result = "folder" },
+                HomeFolder("Contoh folder", apps.map(LauncherApp::key), FolderSpan(2, 2)),
+                apps, icons, area = DpSize(170.dp, 190.dp), launch = { result = it.label }, open = { result = "folder" },
             )
         }
         compose.onNodeWithContentDescription("Contoh 2").performClick()
@@ -113,11 +115,11 @@ class PresentationControlsTest {
             val app = LauncherApp("Contoh", ComponentName(context.packageName, "Example"), "")
             Box(Modifier.size(250.dp, 100.dp)) {
                 HomeFolderTile(
-                    HomeFolder("Folder", listOf(app.key), expanded = true), listOf(app),
-                    LauncherIcons(context.packageManager), launch = { action = "launch" },
+                    HomeFolder("Folder", listOf(app.key), FolderSpan(2, 2)), listOf(app),
+                    LauncherIcons(context.packageManager), area = DpSize(170.dp, 190.dp), launch = { action = "launch" },
                     modifier = Modifier.homeHoldDrag(board, source, "Folder", { from, to ->
                         action = if (from == source && to == destination) "moved" else "wrong destination"
-                    }) { action = "edit" },
+                    }, onHold = { action = "edit" }),
                     open = { action = "open" },
                 )
                 Box(Modifier.offset(x = 150.dp).size(78.dp)
@@ -146,19 +148,18 @@ class PresentationControlsTest {
     }
 
     @Test
-    fun homeFolderEditorSavesNewTitleAndXxlTogether() {
+    fun homeFolderEditorSavesNewTitleAndKeepsSize() {
         var saved: HomeFolder? = null
         compose.setContent {
             val context = LocalContext.current
-            EditHomeFolder(HomeFolder("Awal", emptyList()), emptyList(), LauncherIcons(context.packageManager),
+            EditHomeFolder(HomeFolder("Awal", emptyList(), FolderSpan(3, 1)), emptyList(), LauncherIcons(context.packageManager),
                 close = {}, save = { saved = it })
         }
         compose.onNodeWithText("Nama folder").performTextReplacement("Pekerjaan")
-        compose.onNodeWithText("XXL").performClick()
         assertEquals(null, saved)
         compose.onNodeWithText("Simpan").performClick()
         assertEquals("Pekerjaan", saved?.title)
-        assertEquals(true, saved?.xxl)
+        assertEquals(FolderSpan(3, 1), saved?.span)
     }
 
     @Test

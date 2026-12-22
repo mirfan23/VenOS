@@ -178,10 +178,16 @@ internal fun Modifier.homeHoldDrag(
     label: String,
     onMove: (HomeEditTarget, HomeEditTarget) -> Unit,
     onHold: () -> Unit,
+    /** Runs as soon as the press becomes long, while the finger is still down. */
+    onPress: () -> Unit = {},
+    /** Runs when the held item starts to move. */
+    onDragStart: () -> Unit = {},
 ): Modifier {
     val haptic = LocalHapticFeedback.current
     val commit by rememberUpdatedState(onMove)
     val held by rememberUpdatedState(onHold)
+    val pressed by rememberUpdatedState(onPress)
+    val dragStarted by rememberUpdatedState(onDragStart)
     return onGloballyPositioned { board.registerHandle(source, it) }.pointerInput(board, source, label, haptic) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -197,6 +203,7 @@ internal fun Modifier.homeHoldDrag(
             }
             if (interrupted != null) return@awaitEachGesture
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            pressed()
             try {
                 var moving = false
                 while (true) {
@@ -205,6 +212,7 @@ internal fun Modifier.homeHoldDrag(
                     finger.consume()
                     if (!moving && (finger.position - down.position).getDistance() > viewConfiguration.touchSlop) {
                         moving = true
+                        dragStarted()
                         board.update(source, down.position, label)
                     }
                     if (moving) board.update(source, finger.position, label)

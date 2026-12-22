@@ -10,6 +10,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,6 +25,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -70,6 +75,10 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -89,7 +98,8 @@ internal fun HomeFolderTile(
     apps: List<LauncherApp>,
     icons: LauncherIcons,
     compact: Boolean = false,
-    spanSize: androidx.compose.ui.unit.Dp? = null,
+    /** The cells a larger folder covers. Null draws the one-cell folder. */
+    area: DpSize? = null,
     launch: ((LauncherApp) -> Unit)?,
     edit: (() -> Unit)? = null,
     reportBounds: (Rect) -> Unit = {},
@@ -109,70 +119,124 @@ internal fun HomeFolderTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 5.dp),
         ) {
-            val shape = RoundedCornerShape(16.dp)
-            val large = folder.expanded || folder.xxl
-            val columns = if (folder.xxl) 3 else 2
-            val iconSize = if (spanSize != null) {
-                ((spanSize - 16.dp - 3.dp * (columns - 1)) / columns).coerceAtLeast(10.dp)
-            } else if (folder.xxl) {
-                if (compact) 14.dp else 18.dp
-            } else if (large) {
-                if (compact) 20.dp else 24.dp
-            } else if (compact) 15.dp else 19.dp
-            Column(
-                Modifier.animateContentSize()
-                    .size(spanSize ?: if (large) { if (compact) 52.dp else 66.dp } else { if (compact) 44.dp else 56.dp })
+            val shape = RoundedCornerShape(if (area == null) 16.dp else 22.dp)
+            val card = area?.let { folderCardSize(it, compact) }
+            Box(
+                Modifier.size(card ?: DpSize(if (compact) 44.dp else 56.dp, if (compact) 44.dp else 56.dp))
                     .then(surfaceModifier)
                     .background(palette.glass, shape)
-                    .border(1.dp, palette.accent.copy(alpha = .45f), shape)
-                    .padding(if (compact) 4.dp else 6.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .border(1.dp, palette.accent.copy(alpha = .45f), shape),
             ) {
-                repeat(columns) { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        repeat(columns) { column ->
-                            val index = row * columns + column
-                            val app = apps.getOrNull(index)
-                            if (large && index == columns * columns - 1) {
-                                Box(
-                                    Modifier.size(iconSize).combinedClickable(
-                                        role = Role.Button, onClick = open, onLongClick = edit, onLongClickLabel = "Edit folder",
-                                    )
-                                        .semantics { contentDescription = "Buka folder ${folder.title}" },
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        repeat(2) { miniRow ->
-                                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                repeat(2) { miniColumn ->
-                                                    val mini = apps.getOrNull(index + miniRow * 2 + miniColumn)
-                                                    val miniSize = (iconSize / 3).coerceAtLeast(4.dp)
-                                                    if (mini != null) SmallFolderIcon(mini, icons, miniSize)
-                                                    else Box(Modifier.size(miniSize).background(palette.accent.copy(alpha = .30f), RoundedCornerShape(2.dp)))
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                Box(
-                                    Modifier.size(iconSize).then(if (large && app != null && launch != null) {
-                                        Modifier.combinedClickable(
-                                            role = Role.Button, onClick = { launch(app) }, onLongClick = edit, onLongClickLabel = "Edit folder",
-                                        ).semantics { contentDescription = app.displayName }
-                                    } else Modifier),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (app != null) SmallFolderIcon(app, icons, iconSize)
-                                }
-                            }
-                        }
-                    }
+                if (card == null) {
+                    MiniFolderGrid(apps, icons, if (compact) 15.dp else 19.dp, Modifier.align(Alignment.Center))
+                } else {
+                    FolderCardIcons(folder, apps, icons, card, compact, launch, edit, open)
                 }
             }
             Text(folder.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+/** The card inside the cells of a larger folder, leaving room for its title. */
+internal fun folderCardSize(area: DpSize, compact: Boolean): DpSize = DpSize(
+    (area.width - 14.dp).coerceAtLeast(36.dp),
+    (area.height - if (compact) 26.dp else 32.dp).coerceAtLeast(36.dp),
+)
+
+private val FolderIconGap = 6.dp
+private val FolderCardPadding = 9.dp
+
+/** Columns and rows of icons that fit a folder card, and their size. */
+internal data class FolderIconGrid(val columns: Int, val rows: Int, val icon: Dp) {
+    val slots get() = columns * rows
+}
+
+internal fun folderIconGrid(card: DpSize, compact: Boolean): FolderIconGrid {
+    val target = if (compact) 38.dp else 46.dp
+    val innerWidth = card.width - FolderCardPadding * 2
+    val innerHeight = card.height - FolderCardPadding * 2
+    val columns = ((innerWidth + FolderIconGap) / (target + FolderIconGap)).toInt().coerceAtLeast(1)
+    val rows = ((innerHeight + FolderIconGap) / (target + FolderIconGap)).toInt().coerceAtLeast(1)
+    val icon = minOf(
+        (innerWidth - FolderIconGap * (columns - 1)) / columns,
+        (innerHeight - FolderIconGap * (rows - 1)) / rows,
+        if (compact) 48.dp else 56.dp,
+    ).coerceAtLeast(12.dp)
+    return FolderIconGrid(columns, rows, icon)
+}
+
+/** Full icons in a grid that fits the card. Each icon slides to its new place when the card changes size. */
+@Composable
+private fun BoxScope.FolderCardIcons(
+    folder: HomeFolder,
+    apps: List<LauncherApp>,
+    icons: LauncherIcons,
+    card: DpSize,
+    compact: Boolean,
+    launch: ((LauncherApp) -> Unit)?,
+    edit: (() -> Unit)?,
+    open: () -> Unit,
+) {
+    val grid = folderIconGrid(card, compact)
+    val overflow = apps.size > grid.slots
+    val shown = if (overflow) grid.slots - 1 else minOf(apps.size, grid.slots)
+    val usedWidth = grid.icon * grid.columns + FolderIconGap * (grid.columns - 1)
+    val usedHeight = grid.icon * grid.rows + FolderIconGap * (grid.rows - 1)
+    val left = (card.width - usedWidth) / 2
+    val top = (card.height - usedHeight) / 2
+    val motion = tween<Dp>(220, easing = FastOutSlowInEasing)
+    fun place(index: Int) = DpOffset(
+        left + (grid.icon + FolderIconGap) * (index % grid.columns),
+        top + (grid.icon + FolderIconGap) * (index / grid.columns),
+    )
+    apps.take(shown).forEachIndexed { index, app ->
+        key(app.key) {
+            val target = place(index)
+            val x by animateDpAsState(target.x, motion, label = "Ikon folder x")
+            val y by animateDpAsState(target.y, motion, label = "Ikon folder y")
+            val size by animateDpAsState(grid.icon, motion, label = "Ikon folder")
+            Box(
+                Modifier.offset { IntOffset(x.roundToPx(), y.roundToPx()) }.size(size).then(if (launch != null) {
+                    Modifier.combinedClickable(
+                        role = Role.Button, onClick = { launch(app) }, onLongClick = edit, onLongClickLabel = "Edit folder",
+                    ).semantics { contentDescription = app.displayName }
+                } else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                SmallFolderIcon(app, icons, size)
+            }
+        }
+    }
+    if (overflow) {
+        val target = place(shown)
+        val x by animateDpAsState(target.x, motion, label = "Sisa folder x")
+        val y by animateDpAsState(target.y, motion, label = "Sisa folder y")
+        Box(
+            Modifier.offset { IntOffset(x.roundToPx(), y.roundToPx()) }.size(grid.icon).combinedClickable(
+                role = Role.Button, onClick = open, onLongClick = edit, onLongClickLabel = "Edit folder",
+            ).semantics { contentDescription = "Buka folder ${folder.title}" },
+            contentAlignment = Alignment.Center,
+        ) {
+            MiniFolderGrid(apps.drop(shown), icons, (grid.icon / 3).coerceAtLeast(4.dp))
+        }
+    }
+}
+
+/** Up to four small icons in a 2×2 grid, for one-cell folders and the overflow slot of larger ones. */
+@Composable
+private fun MiniFolderGrid(apps: List<LauncherApp>, icons: LauncherIcons, size: Dp, modifier: Modifier = Modifier) {
+    val palette = LocalLauncherPalette.current
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(2) { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                repeat(2) { column ->
+                    val app = apps.getOrNull(row * 2 + column)
+                    if (app != null) SmallFolderIcon(app, icons, size)
+                    else Box(Modifier.size(size).background(palette.accent.copy(alpha = .18f), RoundedCornerShape(3.dp)))
+                }
+            }
         }
     }
 }
@@ -401,22 +465,14 @@ internal fun EditHomeFolder(
     save: (HomeFolder) -> Unit,
 ) {
     var title by rememberSaveable { mutableStateOf(folder.title) }
-    var size by rememberSaveable { mutableStateOf(if (folder.xxl) 2 else if (folder.expanded) 1 else 0) }
-    val preview = folder.copy(title = title.ifBlank { folder.title }, expanded = size == 1, xxl = size == 2)
+    val preview = folder.copy(title = title.ifBlank { folder.title })
     androidx.compose.material3.AlertDialog(
         onDismissRequest = close,
         title = { Text(stringResource(R.string.ui_folder_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 OutlinedTextField(title, { title = it.take(32) }, label = { Text(stringResource(R.string.ui_folder_name)) }, singleLine = true)
-                HomeFolderTile(preview, apps, icons, launch = null, open = {})
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    listOf("Ringkas", "Besar", "XXL").forEachIndexed { index, label ->
-                        androidx.compose.material3.FilterChip(
-                            selected = size == index, onClick = { size = index }, label = { Text(label) },
-                        )
-                    }
-                }
+                HomeFolderTile(preview.copy(span = FolderSpan.Single), apps, icons, launch = null, open = {})
             }
         },
         confirmButton = { TextButton(onClick = { save(preview.copy(title = title.trim())); close() },

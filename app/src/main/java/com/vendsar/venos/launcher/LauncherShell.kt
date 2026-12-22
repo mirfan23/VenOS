@@ -575,7 +575,7 @@ internal fun ShellHost.LauncherShell() {
                 dock = dock,
                 icons = icons,
                 grid = grid,
-                gridFull = homeLayout.currentSlots.gridPlacement(homeLayout.columns, homeLayout.folders).firstFree(wide = false) == null,
+                gridFull = homeLayout.currentSlots.gridPlacement(homeLayout.columns, homeLayout.folders).firstFree() == null,
                 dragging = shell.drag != null,
                 close = { screen = LauncherScreen.Home },
                 onRelease = ::settleDrawer,

@@ -1,5 +1,6 @@
 package com.vendsar.venos.home
 
+import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +10,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -78,6 +81,7 @@ internal class HomeWidgetDrag(
     val landedOnPage: () -> Unit,
 )
 
+@SuppressLint("ModifierParameter") // [surface] wraps all of Home; [modifier] stays the pager's, as before.
 @Composable
 internal fun HomeLayer(
     layout: HomeLayoutStore,
@@ -246,14 +250,18 @@ private fun HomePage(
     val page = layout.pages[pageIndex]
     val currentPage = pageIndex == layout.pageIndex
     val localSelected = media.localSelected
+    // While a folder's handle is dragged, the page shows where everything would go at the size under the finger.
+    var resizePreview by remember(page.id) { mutableStateOf<FolderResize?>(null) }
+    val shownSlots = resizePreview?.slots ?: page.slots
+    val shownFolders = resizePreview?.folders ?: layout.folders
     HomeScreen(
         footerHeight = footerHeight,
-        slots = page.slots.map(appsByKey::get),
-        folderSlots = page.slots.map(layout.folders::get),
+        slots = shownSlots.map(appsByKey::get),
+        folderSlots = shownSlots.map(shownFolders::get),
         appsByKey = appsByKey,
         renameFolder = { slot, name -> layout.renameFolder(pageIndex, slot, name) },
         saveFolder = { slot, folder ->
-            if (!layout.updateFolderLayout(pageIndex, slot, folder)) host.toast("Sediakan blok kosong 2×2 untuk folder ini.")
+            if (!layout.updateFolderLayout(pageIndex, slot, folder)) host.toast("Tidak ada ruang untuk ukuran folder ini.")
         },
         incomingWidget = (widgetDrag.board.drag?.source as? HomeEditTarget.Block)?.block
             .takeIf { widgetDrag.edgePage == pageIndex },
@@ -267,9 +275,9 @@ private fun HomePage(
         isDragging = drag != null,
         reportGridBounds = { gridBounds[page.id] = it },
         gridColumns = layout.columns,
-        slotCount = homeSlotCount(layout.columns, page.slots),
-        placement = remember(page.slots, layout.columns, layout.folders) {
-            page.slots.gridPlacement(layout.columns, layout.folders)
+        slotCount = homeSlotCount(layout.columns, shownSlots),
+        placement = remember(shownSlots, layout.columns, shownFolders) {
+            shownSlots.gridPlacement(layout.columns, shownFolders)
         },
         atmosphere = atmosphere,
         atmosphereVisible = currentPage && conditions.atmosphereVisible,
@@ -306,6 +314,23 @@ private fun HomePage(
                 else -> Unit
             }
         },
+        folderResize = FolderResizeActions(
+            maxSpan = { slot -> maxSpan(slot, layout.columns, homeSlotCount(layout.columns, page.slots)) },
+            preview = { slot, span ->
+                if (span == null) {
+                    resizePreview = null
+                    true
+                } else {
+                    val resized = page.slots.resizeFolder(slot, span, layout.columns, layout.folders)
+                    if (resized != null) resizePreview = resized
+                    resized != null
+                }
+            },
+            commit = { slot, span ->
+                if (!layout.resizeFolder(pageIndex, slot, span)) host.toast("Tidak ada ruang untuk ukuran folder ini.")
+                resizePreview = null
+            },
+        ),
         openCalendar = host::openCalendar,
         openEntertainment = openEntertainment,
         openControlCenter = { if (currentPage && conditions.homeScreen) openControlCenter() },

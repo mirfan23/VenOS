@@ -50,7 +50,7 @@ internal fun List<HomePage>.moveAcrossPages(
     return when (source) {
         is HomeEditTarget.Grid -> {
             val item = origin.slots.getOrNull(source.slot)?.takeUnless { it == EmptyHomeSlot } ?: return this
-            val free = destination.slots.gridPlacement(columns, folders).firstFree(folders[item]?.isWide == true) ?: return this
+            val free = destination.slots.gridPlacement(columns, folders).firstFree(folders[item]?.span ?: FolderSpan.Single) ?: return this
             mapIndexed { index, page ->
                 when (index) {
                     from -> page.copy(slots = page.slots.setHomeSlot(source.slot, EmptyHomeSlot))

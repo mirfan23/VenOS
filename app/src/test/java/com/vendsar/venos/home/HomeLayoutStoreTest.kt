@@ -53,7 +53,7 @@ class HomeLayoutStoreTest {
 
     @Test
     fun movesWideFolderThatNoLongerFitsWhenOpenedAndSavesOnlyThen() {
-        val wide = mapOf("folder:wide" to HomeFolder("Wide", listOf("a", "b"), expanded = true))
+        val wide = mapOf("folder:wide" to HomeFolder("Wide", listOf("a", "b"), FolderSpan(2, 2)))
         // Index 3 is the last column of a 4-column grid, so a 2×2 folder cannot start there.
         val layout = store(HomePage("home", listOf("x", "y", "z", "folder:wide")), folders = wide)
         val moved = layout.pages.single().slots
@@ -123,7 +123,7 @@ class HomeLayoutStoreTest {
 
     @Test
     fun changingColumnsIsRefusedWhenAWideFolderWouldLoseItsBlock() {
-        val folders = mapOf("folder:wide" to HomeFolder("Wide", listOf("a", "b"), xxl = true))
+        val folders = mapOf("folder:wide" to HomeFolder("Wide", listOf("a", "b"), FolderSpan(2, 2)))
         val slots = listOf("folder:wide", EmptyHomeSlot, "p2", "p3", EmptyHomeSlot, EmptyHomeSlot) + full(10, "q")
         val layout = store(HomePage("home", slots), folders = folders)
         val saves = storage.pageSaves
@@ -149,16 +149,16 @@ class HomeLayoutStoreTest {
     fun growingAFolderMovesItToAFree2x2BlockOrReportsThatThereIsNone() {
         val folder = HomeFolder("F", listOf("a", "b"))
         val roomy = store(HomePage("home", listOf("x", "y", "z", "folder:f")), folders = mapOf("folder:f" to folder))
-        assertTrue(roomy.updateFolderLayout(0, 3, folder.copy(expanded = true)))
+        assertTrue(roomy.updateFolderLayout(0, 3, folder.copy(span = FolderSpan(2, 2))))
         val slots = roomy.pages.single().slots
         assertTrue(slots.indexOf("folder:f") in slots.gridPlacement(4, roomy.folders).anchors)
-        assertTrue(roomy.folders.getValue("folder:f").expanded)
+        assertEquals(FolderSpan(2, 2), roomy.folders.getValue("folder:f").span)
 
         val crowded = FakeStorage()
         val packed = full(15).toMutableList().apply { add(3, "folder:f") }
         val layout = HomeLayoutStore(crowded, HomeLayout(listOf(HomePage("home", packed)), mapOf("folder:f" to folder), "home", 4, null, false))
-        assertFalse(layout.updateFolderLayout(0, 3, folder.copy(expanded = true)))
-        assertFalse(layout.folders.getValue("folder:f").expanded)
+        assertFalse(layout.updateFolderLayout(0, 3, folder.copy(span = FolderSpan(2, 2))))
+        assertEquals(FolderSpan.Single, layout.folders.getValue("folder:f").span)
         assertEquals(0, crowded.pageSaves)
     }
 

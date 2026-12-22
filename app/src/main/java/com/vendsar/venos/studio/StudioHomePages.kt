@@ -53,9 +53,9 @@ import com.vendsar.venos.home.MaxHomePages
 import com.vendsar.venos.home.gridPlacement
 import com.vendsar.venos.home.homeEditTarget
 import com.vendsar.venos.home.homeSlotCount
-import com.vendsar.venos.home.isWide
+import com.vendsar.venos.home.FolderSpan
 import com.vendsar.venos.home.primaryPageId
-import com.vendsar.venos.home.wideCells
+import com.vendsar.venos.home.spanCells
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -101,9 +101,9 @@ internal fun StudioHomePages(
                 val target = HomeEditTarget.Page(index)
                 val arriving = board?.drag?.takeIf { it.target == target }?.source
                 val placement = page.slots.gridPlacement(columns, folders)
-                val movingWide = arriving is HomeEditTarget.Grid &&
-                    folders[pages.getOrNull(selected)?.slots?.getOrNull(arriving.slot)]?.isWide == true
-                val freeSlot = if (arriving is HomeEditTarget.Grid) placement.firstFree(movingWide) else null
+                val movingSpan = (arriving as? HomeEditTarget.Grid)
+                    ?.let { folders[pages.getOrNull(selected)?.slots?.getOrNull(it.slot)]?.span } ?: FolderSpan.Single
+                val freeSlot = if (arriving is HomeEditTarget.Grid) placement.firstFree(movingSpan) else null
                 Box(Modifier.animateItem().padding(top = 7.dp, end = 7.dp)) {
                     Column(
                         Modifier
@@ -130,12 +130,12 @@ internal fun StudioHomePages(
                             )
                             page.slots.forEachIndexed { slot, key ->
                                 if (key != EmptyHomeSlot) {
-                                    val cells = if (slot in placement.anchors) wideCells(slot, columns, homeSlotCount(columns, page.slots)) else setOf(slot)
+                                    val cells = if (slot in placement.anchors) placement.cellsOf(slot) else setOf(slot)
                                     cells.forEach { drawCircle(ink, size.width * .053f, slotCenter(it)) }
                                 }
                             }
                             freeSlot?.let { slot ->
-                                val cells = if (movingWide) wideCells(slot, columns, homeSlotCount(columns, page.slots)) else setOf(slot)
+                                val cells = spanCells(slot, movingSpan, columns, placement.capacity)
                                 cells.forEach { drawCircle(palette.accent, size.width * .082f, slotCenter(it)) }
                             }
                             if (arriving is HomeEditTarget.Block) {

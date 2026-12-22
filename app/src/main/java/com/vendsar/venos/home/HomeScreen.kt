@@ -58,6 +58,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
@@ -94,6 +103,7 @@ import com.vendsar.venos.NavigationService
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.AtmosphereState
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.WallpaperBlur
 import com.vendsar.venos.appearance.WeatherEffect
 import com.vendsar.venos.controls.HomeQuickControls
 import com.vendsar.venos.drawer.trackSurfaceDrag
@@ -156,6 +166,7 @@ internal fun HomeScreen(
     pickAppWidget: (LauncherApp) -> Unit,
     canPickAppWidget: (LauncherApp) -> Boolean,
     moveEditItem: (HomeEditTarget, HomeEditTarget) -> Unit,
+    folderResize: FolderResizeActions,
     openClock: () -> Unit,
     openClockMode: () -> Unit,
     openEntertainment: () -> Unit,
@@ -186,10 +197,31 @@ internal fun HomeScreen(
     var gridSelection by remember { mutableStateOf<LauncherApp?>(null) }
     var widgetSelection by remember { mutableStateOf<HomeBlock?>(null) }
     val folderDragBoard = remember { HomeEditBoard() }
+    // A long press on a folder shows its menu and resize handle over the blurred Home.
+    var folderMenu by remember { mutableStateOf<Int?>(null) }
+    val folderResizing = remember { FolderResizeState() }
+    val gridGeometry = remember { HomeGridGeometry() }
+    val gridHistory = remember { mutableMapOf<String, Int>() }
+    val homeCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val resizeScope = rememberCoroutineScope()
+    val folderHaptic = LocalHapticFeedback.current
+    val folderFocused = folderMenu != null || folderResizing.anchor != null
+    BackHandler(enabled = folderMenu != null) { folderMenu = null }
+    LaunchedEffect(editBoard) { if (editBoard != null) folderMenu = null }
+    LaunchedEffect(folderResizing.span) {
+        if (folderResizing.dragging) folderHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    }
+    val folderBlur by animateFloatAsState(
+        if (folderMenu != null) 1f else 0f, tween(300, easing = FastOutSlowInEasing), label = "Blur menu folder",
+    )
+    val blurUnderFolder = Modifier.graphicsLayer {
+        val radius = 18.dp.toPx() * folderBlur
+        renderEffect = if (radius > .5f) BlurEffect(radius, radius, TileMode.Clamp) else null
+    }
     val rainSurfaces = remember { HomeRainSurfaces() }
     val showRainImpacts = atmosphereVisible && atmosphere.effect.hasRain &&
         editBoard == null && !isDragging && directWidgetBoard?.drag == null && folderDragBoard.drag == null &&
-        gridSelection == null && widgetSelection == null && openFolderSlot == null && editFolderSlot == null
+        gridSelection == null && widgetSelection == null && openFolderSlot == null && editFolderSlot == null && !folderFocused
     val occupied = remember { mutableMapOf<String, LayoutCoordinates>() }
     @Composable
     fun Modifier.occupiedBy(key: String): Modifier {
@@ -205,10 +237,11 @@ internal fun HomeScreen(
         }
     }
     val openStudio = onBackgroundLongPress.takeIf {
-        !isDragging && openFolderSlot == null && editFolderSlot == null && gridSelection == null && widgetSelection == null
+        !isDragging && openFolderSlot == null && editFolderSlot == null && gridSelection == null && widgetSelection == null &&
+            !folderFocused
     }
     Box(
-        Modifier.fillMaxSize().testTag("venos-home")
+        Modifier.fillMaxSize().testTag("venos-home").onGloballyPositioned { homeCoordinates[0] = it }
             .then(if (openStudio != null) Modifier.semantics {
                 onLongClick("Edit Home") { openStudio(); true }
             } else Modifier)
@@ -228,7 +261,7 @@ internal fun HomeScreen(
     ) {
         HomeAtmosphereBackdrop(
             atmosphere, atmosphereVisible && gridSelection == null,
-            Modifier.matchParentSize(),
+            Modifier.matchParentSize().then(blurUnderFolder),
         )
         val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         val header: @Composable () -> Unit = {
@@ -354,7 +387,7 @@ internal fun HomeScreen(
                     .testTag("home-widget-${block.name}")
                     .homeEditTarget(editBoard ?: directWidgetBoard, target, showIdleBorder = editBoard != null)
                     .then(if (directWidgetBoard != null) {
-                        Modifier.homeHoldDrag(directWidgetBoard, target, block.label, moveEditItem) { widgetSelection = block }
+                        Modifier.homeHoldDrag(directWidgetBoard, target, block.label, moveEditItem, onHold = { widgetSelection = block })
                     } else Modifier)
                     .zIndex(if (moving) 1f else 0f)
                     .padding(top = if (landscape) 4.dp else 8.dp),
@@ -410,27 +443,33 @@ internal fun HomeScreen(
                 )
                     .onGloballyPositioned {
                         gridCoordinates[0] = it
+                        gridGeometry.coordinates = it
                         reportGridBounds(it.boundsInRoot())
                     },
             ) {
                 val compactGrid = landscape || maxHeight / rows < 84.dp
                 val cellWidth = maxWidth / gridColumns
                 val cellHeight = maxHeight / rows
-                val cardLimit = if (compactGrid) 96.dp else 112.dp
-                val wideSize = minOf(cardLimit, cellWidth * 2 - 8.dp, cellHeight * 2 - 20.dp).coerceAtLeast(36.dp)
                 val gridEditBoard = editBoard ?: folderDragBoard
+                val density = LocalDensity.current
+                gridGeometry.cellWidth = with(density) { cellWidth.toPx() }
+                gridGeometry.cellHeight = with(density) { cellHeight.toPx() }
+                gridGeometry.columns = gridColumns
+                gridGeometry.compact = compactGrid
+                fun spanArea(span: FolderSpan) = DpSize(cellWidth * span.width, cellHeight * span.height)
 
                 @Composable
-                fun FolderAt(index: Int, folder: HomeFolder, spanSize: androidx.compose.ui.unit.Dp? = null) {
+                fun FolderAt(index: Int, folder: HomeFolder, area: DpSize? = null) {
                     val source = HomeEditTarget.Grid(index)
                     val dragModifier = if (editBoard == null) {
-                        val edit = { editFolderSlot = index }
-                        Modifier.homeHoldDrag(folderDragBoard, source, folder.title, moveEditItem, edit)
-                            .semantics { onLongClick("Edit folder") { edit(); true } }
+                        Modifier.homeHoldDrag(
+                            folderDragBoard, source, folder.title, moveEditItem,
+                            onHold = {}, onPress = { folderMenu = index }, onDragStart = { folderMenu = null },
+                        ).semantics { onLongClick("Menu folder") { folderMenu = index; true } }
                     } else Modifier
                     HomeFolderTile(
                         folder, folder.apps.mapNotNull(appsByKey::get), icons, compact = compactGrid,
-                        spanSize = spanSize,
+                        area = area,
                         surfaceModifier = rainSurfaces.edge("folder-$index", showRainImpacts),
                         launch = launch.takeIf { editBoard == null },
                         modifier = dragModifier.graphicsLayer {
@@ -452,15 +491,20 @@ internal fun HomeScreen(
                                 val index = row * gridColumns + column
                                 val app = slots.getOrNull(index)
                                 val folder = folderSlots.getOrNull(index)
-                                val reserved = index in placement.anchors || placement.coveredAnchor(index) != null
+                                val reserved = index in placement.anchors || placement.coveredAnchor(index) != null ||
+                                    index == folderResizing.anchor
                                 if (reserved) {
                                     Spacer(Modifier.weight(1f))
                                     return@cell
                                 }
                                 val editTarget = HomeEditTarget.Grid(index)
+                                val itemKey = app?.key ?: folder?.apps?.joinToString()
                                 Box(
                                     Modifier.weight(1f).fillMaxWidth().then(
                                         if (app != null || folder != null) Modifier.occupiedBy("slot-$index")
+                                        else Modifier,
+                                    ).then(
+                                        if (itemKey != null) Modifier.slideFromLastCell(itemKey, index, gridGeometry, gridHistory)
                                         else Modifier,
                                     ).then(
                                         if (index < slotCount) {
@@ -488,7 +532,7 @@ internal fun HomeScreen(
                                             Text("+", color = palette.accent, style = MaterialTheme.typography.titleMedium)
                                         }
                                     }
-                                    if (folder != null) FolderAt(index, folder.copy(expanded = false, xxl = false))
+                                    if (folder != null) FolderAt(index, folder.copy(span = FolderSpan.Single))
                                     if (app != null) {
                                         val options = { gridSelection = app }
                                         AppTile(
@@ -527,11 +571,14 @@ internal fun HomeScreen(
                     }
                 }
                 placement.anchors.forEach { index ->
+                    if (index == folderResizing.anchor) return@forEach
                     val folder = folderSlots.getOrNull(index) ?: return@forEach
                     val target = HomeEditTarget.Grid(index)
+                    val area = spanArea(placement.spanAt(index))
                     Box(
                         Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
-                            .size(cellWidth * 2, cellHeight * 2)
+                            .size(area)
+                            .slideFromLastCell(folder.apps.joinToString(), index, gridGeometry, gridHistory)
                             .occupiedBy("slot-$index")
                             .homeEditTarget(gridEditBoard, target, showIdleBorder = editBoard != null)
                             .then(if (isDragging && highlightedSlot == index) {
@@ -539,10 +586,26 @@ internal fun HomeScreen(
                             } else Modifier),
                         contentAlignment = Alignment.Center,
                     ) {
-                        FolderAt(index, folder, wideSize)
+                        FolderAt(index, folder, area)
                         if (editBoard != null) {
                             Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, folder.title, moveEditItem))
                         }
+                    }
+                }
+                folderResizing.anchor?.let { index ->
+                    val folder = folderSlots.getOrNull(index) ?: return@let
+                    // Follows the finger while the page previews the closest size, then settles to it.
+                    val live = with(density) { DpSize(folderResizing.size.width.toDp(), folderResizing.size.height.toDp()) }
+                    val single = folderResizing.span.isSingle && !folderResizing.dragging
+                    Box(
+                        Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
+                            .size(live).clearAndSetSemantics { hideFromAccessibility() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        HomeFolderTile(
+                            folder.copy(span = folderResizing.span), folder.apps.mapNotNull(appsByKey::get), icons,
+                            compact = compactGrid, area = live.takeUnless { single }, launch = null, open = {},
+                        )
                     }
                 }
                 val draggedFolder = folderDragBoard.drag?.source as? HomeEditTarget.Grid
@@ -550,8 +613,8 @@ internal fun HomeScreen(
                     val index = draggedFolder.slot
                     val folder = folderSlots.getOrNull(index)
                     if (folder != null) {
-                        val span = wideSize.takeIf { index in placement.anchors }
-                        val iconSize = span ?: if (compactGrid) 44.dp else 56.dp
+                        val area = spanArea(placement.spanAt(index)).takeIf { index in placement.anchors }
+                        val iconSize = area?.let { folderCardSize(it, compactGrid).height } ?: if (compactGrid) 44.dp else 56.dp
                         Box(
                             Modifier.offset {
                                 val rootPosition = folderDragBoard.drag?.position ?: Offset.Zero
@@ -562,15 +625,15 @@ internal fun HomeScreen(
                             }.width(128.dp).clearAndSetSemantics { hideFromAccessibility() },
                             contentAlignment = Alignment.TopCenter,
                         ) {
-                            val preview = if (span == null) folder.copy(expanded = false, xxl = false) else folder
+                            val preview = if (area == null) folder.copy(span = FolderSpan.Single) else folder
                             HomeFolderTile(preview, folder.apps.mapNotNull(appsByKey::get), icons, compact = compactGrid,
-                                spanSize = span, launch = null, open = {})
+                                area = area, launch = null, open = {})
                         }
                     }
                 }
             }
         }
-        val contentModifier = Modifier.fillMaxSize()
+        val contentModifier = Modifier.fillMaxSize().then(blurUnderFolder)
             .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
             .padding(horizontal = 22.dp, vertical = 8.dp)
         if (landscape) {
@@ -601,6 +664,66 @@ internal fun HomeScreen(
             }
         }
         rainSurfaces.Overlay(showRainImpacts, Modifier.matchParentSize())
+        if (folderBlur > 0f) WallpaperBlur { folderBlur }
+        val focusedFolder = folderResizing.anchor ?: folderMenu
+        val focused = focusedFolder?.let(folderSlots::getOrNull)
+        if (focusedFolder != null && focused != null) {
+            val density = LocalDensity.current
+            val span = if (folderResizing.anchor != null) folderResizing.span else placement.spanAt(focusedFolder)
+            val size = if (folderResizing.anchor != null) folderResizing.size
+                else Size(gridGeometry.cellWidth * span.width, gridGeometry.cellHeight * span.height)
+            val box = run {
+                val home = homeCoordinates[0]?.takeIf { it.isAttached } ?: return@run null
+                val grid = gridGeometry.coordinates?.takeIf { it.isAttached } ?: return@run null
+                val origin = home.localPositionOf(grid, Offset(
+                    gridGeometry.cellWidth * (focusedFolder % gridColumns),
+                    gridGeometry.cellHeight * (focusedFolder / gridColumns),
+                ))
+                Rect(origin, size)
+            }
+            val single = span.isSingle && !folderResizing.dragging
+            FolderMenuOverlay(
+                menuVisible = folderMenu != null,
+                card = box?.let { folderCardRect(it, single, gridGeometry.compact, density) },
+                resizing = folderResizing.anchor != null,
+                folderCopy = {
+                    val area = box?.let { with(density) { DpSize(it.width.toDp(), it.height.toDp()) } }
+                    HomeFolderTile(
+                        focused, focused.apps.mapNotNull(appsByKey::get), icons, compact = gridGeometry.compact,
+                        area = area.takeUnless { single }, launch = launch,
+                        open = {
+                            folderMenu = null
+                            folderAnchor = folderBounds[focusedFolder]
+                            openFolderSlot = focusedFolder
+                        },
+                    )
+                },
+                folderBox = box,
+                openFolder = {
+                    folderMenu = null
+                    folderAnchor = folderBounds[focusedFolder]
+                    openFolderSlot = focusedFolder
+                },
+                editFolder = {
+                    folderMenu = null
+                    editFolderSlot = focusedFolder
+                },
+                close = { folderMenu = null },
+                beginResize = {
+                    folderResizing.begin(focusedFolder, span, gridGeometry.cellWidth, gridGeometry.cellHeight)
+                    folderMenu = null
+                },
+                followResize = { distance ->
+                    folderResizing.follow(
+                        distance, gridGeometry.cellWidth, gridGeometry.cellHeight, folderResize.maxSpan(focusedFolder),
+                    ) { candidate -> folderResize.preview(focusedFolder, candidate) }
+                },
+                endResize = {
+                    folderResize.commit(focusedFolder, folderResizing.span)
+                    resizeScope.launch { folderResizing.settle(gridGeometry.cellWidth, gridGeometry.cellHeight) }
+                },
+            )
+        }
     }
 
     editFolderSlot?.let { slot ->
@@ -624,6 +747,9 @@ internal fun HomeScreen(
     }
 
 }
+
+/** Space between the search pill or page dots and a visible Dock. */
+private val PillDockGap = 10.dp
 
 @Composable
 internal fun HomeFooter(
@@ -706,6 +832,14 @@ internal fun HomeFooter(
                                 .padding(horizontal = 8.dp, vertical = 3.dp), color = palette.accent,
                                 style = MaterialTheme.typography.labelSmall)
                         }
+                    }
+                    if (dock.isNotEmpty()) {
+                        // Space between the pill and the Dock, growing with the Dock as it is revealed.
+                        Spacer(Modifier.layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val height = (PillDockGap.toPx() * dockProgress.value).roundToInt()
+                            layout(placeable.width, height) { placeable.place(0, 0) }
+                        })
                     }
                 }
                 if (dock.isNotEmpty()) {
