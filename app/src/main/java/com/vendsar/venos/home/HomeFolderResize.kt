@@ -276,3 +276,31 @@ private fun ResizeHandle(corner: Offset) {
         )
     }
 }
+
+/**
+ * The folder menu as seen from outside the page, so the footer drawn over the pager can blur with Home
+ * and close the menu when touched.
+ */
+@Stable
+internal class HomeFolderFocus {
+    /** Closes the open folder menu; null while no menu is shown. */
+    var dismiss by mutableStateOf<(() -> Unit)?>(null)
+}
+
+/** Blurs the footer with the folder menu and turns a touch on it into closing the menu. */
+internal fun Modifier.blurredByFolderMenu(blur: () -> Float, dismiss: (() -> Unit)?): Modifier =
+    graphicsLayer {
+        val radius = 18.dp.toPx() * blur()
+        renderEffect = if (radius > .5f) androidx.compose.ui.graphics.BlurEffect(
+            radius, radius, androidx.compose.ui.graphics.TileMode.Decal,
+        ) else null
+    }.then(if (dismiss == null) Modifier else Modifier.pointerInput(dismiss) {
+        awaitEachGesture {
+            awaitFirstDown(pass = PointerEventPass.Initial).consume()
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                event.changes.forEach { it.consume() }
+            } while (event.changes.any { it.pressed })
+            dismiss()
+        }
+    })

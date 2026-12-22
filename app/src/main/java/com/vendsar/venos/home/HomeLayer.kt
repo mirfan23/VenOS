@@ -141,6 +141,7 @@ internal fun HomeLayer(
             }
         }
     }) {
+        val folderFocus = remember { HomeFolderFocus() }
         val atmosphere = AtmosphereState(
             weather.atmospherePreview ?: weather.current?.effect ?: WeatherEffect.None,
             daylight = weather.current?.daylight ?: true,
@@ -156,7 +157,7 @@ internal fun HomeLayer(
                 pageIndex, layout, widgets, androidWidget, weather, media, host, appsByKey, icons, conditions, atmosphere,
                 footerHeight, drag, gridBounds, editBoard, widgetDrag, onDockReveal, goToPage, openStudio, openSmartSpace,
                 openWeatherDetails, chooseCity, openControlCenter, openEntertainment, removeWidget, pickAppWidget, canPickAppWidget,
-                updateDrag, finishDrag,
+                updateDrag, finishDrag, folderFocus,
             )
         }
         BackHandler(enabled = conditions.dockGestureEnabled && dockRevealed) { onDockReveal(false) }
@@ -185,6 +186,7 @@ internal fun HomeLayer(
                 host.saveDock(changed)
             },
             reportHeight = onFooterHeight,
+            folderFocus = folderFocus,
         )
     }
 }
@@ -246,6 +248,7 @@ private fun HomePage(
     canPickAppWidget: (LauncherApp) -> Boolean,
     updateDrag: (ShortcutDrag?) -> Unit,
     finishDrag: (ShortcutDrag) -> Unit,
+    folderFocus: HomeFolderFocus,
 ) {
     val page = layout.pages[pageIndex]
     val currentPage = pageIndex == layout.pageIndex
@@ -314,6 +317,7 @@ private fun HomePage(
                 else -> Unit
             }
         },
+        folderFocus = folderFocus,
         folderResize = FolderResizeActions(
             maxSpan = { slot -> maxSpan(slot, layout.columns, homeSlotCount(layout.columns, page.slots)) },
             preview = { slot, span ->

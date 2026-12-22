@@ -167,6 +167,7 @@ internal fun HomeScreen(
     canPickAppWidget: (LauncherApp) -> Boolean,
     moveEditItem: (HomeEditTarget, HomeEditTarget) -> Unit,
     folderResize: FolderResizeActions,
+    folderFocus: HomeFolderFocus,
     openClock: () -> Unit,
     openClockMode: () -> Unit,
     openEntertainment: () -> Unit,
@@ -207,6 +208,11 @@ internal fun HomeScreen(
     val folderHaptic = LocalHapticFeedback.current
     val folderFocused = folderMenu != null || folderResizing.anchor != null
     BackHandler(enabled = folderMenu != null) { folderMenu = null }
+    DisposableEffect(folderMenu != null) {
+        val close = { folderMenu = null }
+        if (folderMenu != null) folderFocus.dismiss = close
+        onDispose { if (folderFocus.dismiss === close) folderFocus.dismiss = null }
+    }
     LaunchedEffect(editBoard) { if (editBoard != null) folderMenu = null }
     LaunchedEffect(folderResizing.span) {
         if (folderResizing.dragging) folderHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -773,6 +779,7 @@ internal fun HomeFooter(
     canPickAppWidget: (LauncherApp) -> Boolean,
     reorderDock: (Int, Int) -> Unit,
     reportHeight: (Int) -> Unit,
+    folderFocus: HomeFolderFocus,
 ) {
     val palette = LocalLauncherPalette.current
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -788,11 +795,16 @@ internal fun HomeFooter(
         label = "Posisi Dock",
     )
     val revealThreshold = with(LocalDensity.current) { 24.dp.toPx() }
+    // Matches the blur of Home under an open folder menu.
+    val menuBlur by animateFloatAsState(
+        if (folderFocus.dismiss != null) 1f else 0f, tween(300, easing = FastOutSlowInEasing), label = "Blur footer",
+    )
     LaunchedEffect(dockVisible) {
         if (!dockVisible) selected = null
     }
     val rainSurfaces = remember { HomeRainSurfaces() }
-    val showRainImpacts = rainVisible && dockVisible && editBoard == null && widgetBoard.drag == null && selected == null
+    val showRainImpacts = rainVisible && dockVisible && editBoard == null && widgetBoard.drag == null && selected == null &&
+        folderFocus.dismiss == null
     val moveDock: (HomeEditTarget, HomeEditTarget) -> Unit = { source, target ->
         if (source is HomeEditTarget.Dock) {
             when (target) {
@@ -805,7 +817,8 @@ internal fun HomeFooter(
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
         .padding(horizontal = 22.dp, vertical = 8.dp)) {
         val footer: @Composable (Modifier) -> Unit = { modifier ->
-            Column(modifier.onSizeChanged { reportHeight(it.height) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(modifier.onSizeChanged { reportHeight(it.height) }
+                .blurredByFolderMenu({ menuBlur }, folderFocus.dismiss), horizontalAlignment = Alignment.CenterHorizontally) {
                 // The row stays while the pill is on, so entering edit mode never moves the grid.
                 if (searchPill || pageCount > 1) {
                     Row(

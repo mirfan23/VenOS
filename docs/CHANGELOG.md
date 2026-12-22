@@ -17,6 +17,18 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Footer buram saat menu folder
+
+- Pil Search dan Dock kini ikut buram dalam 300 ms saat menu folder tampil, bersama Home dan wallpaper. Sebelumnya keduanya tetap tajam karena footer digambar di atas halaman Home, di luar lapisan yang diburamkan.
+- Ketukan di footer saat menu tampil hanya menutup menu. Aplikasi Dock dan pencarian tidak terbuka.
+- Tepi blur memudar (`TileMode.Decal`), jadi pil yang buram tidak terlihat sebagai kotak.
+- Kode: `HomeFolderFocus` dan `blurredByFolderMenu` di `home/HomeFolderResize.kt`. `HomeLayer` meneruskannya ke halaman dan footer.
+- 218 tes unit lulus (1 dilewati) dan sumber tes perangkat terkompilasi. Lint 0 error; tidak ada peringatan di file yang diubah.
+- Diuji di Xiaomi 15T Pro (Android 17):
+  - Dengan Dock tersembunyi dan terlihat, tekan lama Games memburamkan pil dan Dock.
+  - Mengetuk Phone di Dock saat menu tampil menutup menu tanpa membuka aplikasi.
+  - Rekaman buka lalu Back memperlihatkan blur footer masuk dan keluar bersama Home.
+
 ### Ubah ukuran folder
 
 - Folder Home kini dapat berukuran lebar × tinggi berapa pun dalam kisi, mengadaptasi HyperOS 4 ([referensi](HYPEROS4_REFERENCE.md#ubah-ukuran-folder)). Ukuran disimpan sebagai `width` dan `height` di `home_folders`. Folder lama dengan `expanded` atau `xxl` dibaca sebagai 2×2. Pilihan Ringkas, Besar, dan XXL di dialog Edit diganti oleh pegangan.
@@ -44,7 +56,7 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
   - Menyeret kembali menjadikan folder 1×1. Rekaman memperlihatkan blur memudar, kartu mengikuti jari, ikon menyusun ulang, dan kartu menempel.
   - Tekan lama lalu seret masih memindahkan folder ke slot kosong.
   - Tata letak pengguna dikembalikan dari backup setelah uji, dan `home_pages` serta `home_folders` sama persis. Navigasi terverifikasi `installed=2 ready=2` dan tidak ada crash.
-- Belum: pil Search dan Dock di footer tidak ikut buram saat menu folder tampil. Mengubah ukuran di mode Edit Home dan lewat aksesibilitas belum tersedia.
+- Belum: pil Search dan Dock di footer tidak ikut buram saat menu folder tampil (sudah diperbaiki, lihat [Footer buram saat menu folder](#footer-buram-saat-menu-folder)). Mengubah ukuran di mode Edit Home dan lewat aksesibilitas belum tersedia.
 
 ### Jarak pil pencarian dan Dock
 

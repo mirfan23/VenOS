@@ -109,7 +109,7 @@ Rekaman kedua berdurasi 35 detik (21 Desember 2026, 22.07). Rekaman ini memuat d
 
 **Di mode Edit**, ikon di sekitar folder bergeser untuk memberi ruang saat folder diperbesar, lalu kembali ke tempatnya saat folder dikecilkan.
 
-**Di VenOS (22 Desember 2026):** sudah dibuat lewat tekan lama, dengan ukuran lebar × tinggi berapa pun dan ikon lain yang bergeser. [Detail](CHANGELOG.md#ubah-ukuran-folder)
+**Di VenOS (22 Desember 2026):** sudah dibuat lewat tekan lama, dengan ukuran lebar × tinggi berapa pun, ikon lain yang bergeser, serta pil Search dan Dock yang ikut buram. [Detail](CHANGELOG.md#ubah-ukuran-folder)
 
 ## Menyeret item
 
