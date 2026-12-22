@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import android.appwidget.AppWidgetHostView
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -61,6 +64,7 @@ import com.vendsar.venos.appearance.floatingSheet
 import com.vendsar.venos.appearance.glassBorder
 import com.vendsar.venos.appearance.glassInset
 import kotlinx.coroutines.launch
+import com.vendsar.venos.home.FolderSpan
 
 internal class HomeWidgetHosting(
     private val activity: Activity,
@@ -195,6 +199,17 @@ internal class HomeWidgetHosting(
         return width.coerceAtMost(columns) to height
     }
 
+    /**
+     * The smallest cells the widget's own layout allows, from its minimum resize size. Any widget may grow up
+     * to the whole grid, as in HyperOS, even when its app declares no resizing.
+     */
+    fun minSpanOf(widget: Int, columns: Int): FolderSpan? {
+        val info = manager.getAppWidgetInfo(widget) ?: return null
+        val density = activity.resources.displayMetrics.density
+        fun cells(px: Int) = if (px <= 0) 1 else (((px / density) + 30f) / 70f).toInt().coerceIn(1, columns)
+        return FolderSpan(cells(info.minResizeWidth), cells(info.minResizeHeight))
+    }
+
     /** One of Home's widgets, sized to its cells. */
     @Composable
     fun View(widget: Int, width: Dp, height: Dp, modifier: Modifier = Modifier) {
@@ -207,13 +222,17 @@ internal class HomeWidgetHosting(
             return
         }
         key(widget) {
+            var hostView by remember { mutableStateOf<AppWidgetHostView?>(null) }
+            val w = width.value.toInt()
+            val h = height.value.toInt()
+            // While a handle is dragged the size changes every frame; the widget's app hears only the size it rests at.
+            LaunchedEffect(hostView, w, h) {
+                val view = hostView ?: return@LaunchedEffect
+                delay(WidgetSizeSettleMillis)
+                view.updateAppWidgetSize(null, w, h, w, h)
+            }
             AndroidView(
-                factory = { context -> host.createView(context, widget, info) },
-                update = { view ->
-                    val w = width.value.toInt()
-                    val h = height.value.toInt()
-                    view.updateAppWidgetSize(null, w, h, w, h)
-                },
+                factory = { context -> host.createView(context, widget, info).also { hostView = it } },
                 modifier = modifier.fillMaxSize(),
             )
         }
@@ -454,3 +473,5 @@ private fun AndroidWidgetPreview(provider: AppWidgetProviderInfo, label: String,
         )
     }
 }
+
+private const val WidgetSizeSettleMillis = 180L

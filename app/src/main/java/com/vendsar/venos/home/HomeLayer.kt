@@ -264,12 +264,19 @@ private fun HomePage(
     var resizePreview by remember(page.id) { mutableStateOf<FolderResize?>(null) }
     val shownSlots = resizePreview?.slots ?: page.slots
     val shownFolders = resizePreview?.folders ?: layout.folders
+    val shownWidgets = resizePreview?.widgets?.takeIf { it.isNotEmpty() } ?: layout.widgets
     val noRoomToUngroup = stringResource(R.string.home_edit_no_room_ungroup)
+    // Smallest and largest size of a widget: what a VenOS widget needs, or what an Android widget allows, up to the grid.
+    fun widgetLimits(widget: HomeWidget): Pair<FolderSpan, FolderSpan> = when (widget.kind) {
+        HomeWidgetKind.Android -> (androidWidget.minSpanOf(widget.appWidgetId, layout.columns) ?: FolderSpan.Single) to
+            FolderSpan(layout.columns, layout.rows)
+        else -> widget.kind.minSpan(layout.columns) to widget.kind.maxSpan(layout.columns)
+    }
     HomeScreen(
         footerHeight = footerHeight,
         slots = shownSlots.map(appsByKey::get),
         folderSlots = shownSlots.map(shownFolders::get),
-        widgetKeys = shownSlots.map { key -> key.takeIf { it in layout.widgets } },
+        widgetKeys = shownSlots.map { key -> key.takeIf { it in shownWidgets } },
         appsByKey = appsByKey,
         renameFolder = { slot, name -> layout.renameFolder(pageIndex, slot, name) },
         saveFolder = { slot, folder ->
@@ -287,8 +294,8 @@ private fun HomePage(
         reportGridBounds = { gridBounds[page.id] = it },
         gridColumns = layout.columns,
         slotCount = layout.capacity,
-        placement = remember(shownSlots, layout.columns, layout.rows, shownFolders, layout.widgets) {
-            shownSlots.gridPlacement(layout.columns, layout.rows, shownFolders, layout.widgets)
+        placement = remember(shownSlots, layout.columns, layout.rows, shownFolders, shownWidgets) {
+            shownSlots.gridPlacement(layout.columns, layout.rows, shownFolders, shownWidgets)
         },
         atmosphere = atmosphere,
         atmosphereVisible = currentPage && conditions.atmosphereVisible,
@@ -299,7 +306,7 @@ private fun HomePage(
         weatherCity = weather.effectivePlace?.name,
         weatherOffline = weather.unavailable,
         compactHomeClock = widgets.compactClock,
-        widgets = layout.widgets,
+        widgets = shownWidgets,
         gridRows = layout.rows,
         editBoard = editBoard.takeIf { currentPage },
         directWidgetBoard = widgetDrag.board.takeIf {
@@ -329,13 +336,20 @@ private fun HomePage(
             if (!layout.ungroupFolder(pageIndex, slot)) host.toast(noRoomToUngroup)
         },
         folderResize = FolderResizeActions(
-            maxSpan = { slot -> maxSpan(slot, layout.columns, layout.capacity) },
+            maxSpan = { slot ->
+                val room = maxSpan(slot, layout.columns, layout.capacity)
+                val largest = page.slots.getOrNull(slot)?.let(layout.widgets::get)?.let { widgetLimits(it).second } ?: room
+                FolderSpan(minOf(room.width, largest.width), minOf(room.height, largest.height))
+            },
+            minSpan = { slot ->
+                page.slots.getOrNull(slot)?.let(layout.widgets::get)?.let { widgetLimits(it).first } ?: FolderSpan.Single
+            },
             preview = { slot, span ->
                 if (span == null) {
                     resizePreview = null
                     true
                 } else {
-                    val resized = page.slots.resizeFolder(slot, span, layout.columns, layout.rows, layout.folders, layout.widgets)
+                    val resized = page.slots.resizeItem(slot, span, layout.columns, layout.rows, layout.folders, layout.widgets)
                     if (resized != null) resizePreview = resized
                     resized != null
                 }
@@ -359,6 +373,7 @@ private fun HomePage(
                     add(LauncherMenuAction("Buka Smart Space") { openSmartSpace() })
                     add(LauncherMenuAction("Segarkan cuaca") { weather.refresh() })
                 }
+                add(LauncherMenuAction("Ubah ukuran") { openStudio() })
                 add(LauncherMenuAction("Lepas widget") { removeWidget(pageIndex, slot) })
             }
         },

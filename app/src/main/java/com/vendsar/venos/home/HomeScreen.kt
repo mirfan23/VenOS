@@ -256,7 +256,9 @@ internal fun HomeScreen(
         folderMenu = null
     }
     fun followFolderResize(index: Int, distance: Offset) {
-        folderResizing.follow(distance, gridGeometry.cellWidth, gridGeometry.cellHeight, folderResize.maxSpan(index)) { candidate ->
+        folderResizing.follow(
+            distance, gridGeometry.cellWidth, gridGeometry.cellHeight, folderResize.maxSpan(index), folderResize.minSpan(index),
+        ) { candidate ->
             folderResize.preview(index, candidate)
         }
     }
@@ -438,9 +440,10 @@ internal fun HomeScreen(
         val shortcuts: @Composable (Modifier) -> Unit = { modifier ->
             val rows = gridRows
             val gridDensity = LocalDensity.current
-            // In edit mode every folder has a resize handle at the corner of its card, in grid coordinates.
+            // In edit mode every folder has a resize handle at the corner of its card, and every widget at the
+            // corner of its box, in grid coordinates.
             val editHandles: () -> List<Pair<Int, Offset>> = {
-                folderSlots.indices.filter { folderSlots[it] != null && placement.coveredAnchor(it) == null }.map { index ->
+                val folderHandles = folderSlots.indices.filter { folderSlots[it] != null && placement.coveredAnchor(it) == null }.map { index ->
                     val span = placement.spanAt(index)
                     val box = Rect(
                         Offset(gridGeometry.cellWidth * (index % gridColumns), gridGeometry.cellHeight * (index / gridColumns)),
@@ -448,6 +451,16 @@ internal fun HomeScreen(
                     )
                     index to folderCardRect(box, span.isSingle, gridGeometry.compact, gridDensity).bottomRight
                 }
+                val widgetHandles = widgetKeys.indices.filter { widgetKeys[it] != null }.map { index ->
+                    val span = placement.spanAt(index)
+                    index to with(gridDensity) {
+                        Offset(
+                            gridGeometry.cellWidth * (index % gridColumns + span.width) - WidgetInsetX.toPx(),
+                            gridGeometry.cellHeight * (index / gridColumns + span.height) - WidgetInsetY.toPx(),
+                        )
+                    }
+                }
+                folderHandles + widgetHandles
             }
             val gridCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
             BoxWithConstraints(
@@ -479,7 +492,8 @@ internal fun HomeScreen(
                     Box(
                         Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
                             .size(area)
-                            .slideFromLastCell(key, index, gridGeometry, gridHistory)
+                            .then(if (index == folderResizing.anchor) Modifier.zIndex(1f) else Modifier
+                                .slideFromLastCell(key, index, gridGeometry, gridHistory))
                             .occupiedBy("widget-$key")
                             .testTag("home-widget-${item.kind.name}")
                             .then(if (editBoard == null && directWidgetBoard != null) {
@@ -487,7 +501,7 @@ internal fun HomeScreen(
                                     onHold = { widgetSelection = index })
                             } else Modifier)
                             .graphicsLayer { alpha = if (moving) .45f else 1f }
-                            .padding(horizontal = 3.dp, vertical = 4.dp),
+                            .padding(horizontal = WidgetInsetX, vertical = WidgetInsetY),
                         contentAlignment = Alignment.Center,
                     ) {
                         Box(
@@ -503,7 +517,9 @@ internal fun HomeScreen(
                                     refresh = refreshSummary, mediaControl = controlSummaryMedia, modifier = Modifier.fillMaxWidth(),
                                 )
                                 HomeWidgetKind.Controls -> HomeQuickControls(active = atmosphereVisible, modifier = Modifier.fillMaxWidth())
-                                HomeWidgetKind.Android -> androidWidget(item.appWidgetId, DpSize(area.width - 6.dp, area.height - 8.dp))
+                                HomeWidgetKind.Android -> androidWidget(
+                                    item.appWidgetId, DpSize(area.width - WidgetInsetX * 2, area.height - WidgetInsetY * 2),
+                                )
                             }
                         }
                         if (editBoard != null) {
@@ -512,6 +528,12 @@ internal fun HomeScreen(
                                 stringResource(R.string.home_edit_remove_widget, label),
                                 Modifier.align(Alignment.TopStart).offset(x = (-10).dp, y = (-4).dp),
                             ) { moveEditItem(target, HomeEditTarget.Remove) }
+                            val handleDensity = LocalDensity.current
+                            Box(Modifier.matchParentSize()) {
+                                ResizeHandle(with(handleDensity) {
+                                    Offset((area.width - WidgetInsetX * 2).toPx(), (area.height - WidgetInsetY * 2).toPx())
+                                })
+                            }
                         }
                         LauncherContextMenu(widgetSelection == index, { widgetSelection = null }, widgetActions(index, item))
                     }
@@ -551,7 +573,7 @@ internal fun HomeScreen(
                                 val app = slots.getOrNull(index)
                                 val folder = folderSlots.getOrNull(index)
                                 val reserved = index in placement.anchors || placement.coveredAnchor(index) != null ||
-                                    index == folderResizing.anchor
+                                    index == folderResizing.anchor || widgetKeys.getOrNull(index) != null
                                 if (reserved) {
                                     // Still a target, so a widget or large folder can move over cells it covers.
                                     Spacer(Modifier.weight(1f).fillMaxHeight()
@@ -661,11 +683,14 @@ internal fun HomeScreen(
                         }
                     }
                 }
-                placement.anchors.forEach { index ->
-                    val key = widgetKeys.getOrNull(index) ?: return@forEach
-                    val item = widgets[key] ?: return@forEach
+                widgetKeys.forEachIndexed { index, key ->
+                    val item = key?.let(widgets::get) ?: return@forEachIndexed
+                    // While its handle is dragged the widget follows the finger, then settles to the chosen size.
+                    val area = if (index == folderResizing.anchor) with(density) {
+                        DpSize(folderResizing.size.width.toDp(), folderResizing.size.height.toDp())
+                    } else spanArea(placement.spanAt(index))
                     androidx.compose.runtime.key(key) {
-                    WidgetAt(index, key, item, spanArea(placement.spanAt(index)), cellWidth, cellHeight)
+                        WidgetAt(index, key, item, area, cellWidth, cellHeight)
                     }
                 }
                 // Where a dragged widget or large folder will land, drawn over the cells it will cover.
@@ -1176,3 +1201,7 @@ private sealed interface HomeTapResult {
     data object Cancelled : HomeTapResult
     data class Released(val time: Long) : HomeTapResult
 }
+
+/** Space between a widget and the edges of its cells. */
+private val WidgetInsetX = 3.dp
+private val WidgetInsetY = 4.dp

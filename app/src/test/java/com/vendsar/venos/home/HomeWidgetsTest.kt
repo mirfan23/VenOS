@@ -75,6 +75,35 @@ class HomeWidgetsTest {
     }
 
     @Test
+    fun anAndroidWidgetGrowsToTheFullWidthAndWhatItCoversMovesDown() {
+        val widgets = mapOf("w" to android)
+        // w covers cells 0..3 of the top row; growing it to five columns and two rows covers e and f.
+        val slots = listOf("w", "_", "_", "_", "e", "f", "_", "_", "_", "_", "g")
+        val resized = slots.resizeItem(0, FolderSpan(5, 2), 5, 7, emptyMap(), widgets)!!
+        assertEquals(FolderSpan(5, 2), resized.widgets.getValue("w").span)
+        assertEquals(0, resized.slots.indexOf("w"))
+        val placement = resized.slots.gridPlacement(5, 7, emptyMap(), resized.widgets)
+        listOf("e", "f", "g").forEach { assertTrue(resized.slots.indexOf(it) >= 10) }
+        assertEquals(0, placement.coveredAnchor(9))
+    }
+
+    @Test
+    fun aWidgetShrinksAndLeavesItsCellsFree() {
+        val widgets = mapOf("w" to summary)
+        val slots = listOf("w", "_", "_", "_", "_", "_", "_", "_", "_", "_", "a")
+        val resized = slots.resizeItem(0, FolderSpan(3, 2), 5, 7, emptyMap(), widgets)!!
+        assertEquals(FolderSpan(3, 2), resized.widgets.getValue("w").span)
+        assertEquals(slots, resized.slots)
+    }
+
+    @Test
+    fun aWidgetCannotGrowPastAFullGrid() {
+        val widgets = mapOf("w" to controls)
+        val slots = listOf("w", "_", "_", "_", "_") + List(20) { "app$it" }
+        assertNull(slots.resizeItem(0, FolderSpan(5, 2), 5, 5, emptyMap(), widgets))
+    }
+
+    @Test
     fun widgetsAreNoPlaceForApps() {
         val arrangement = HomeArrangement(listOf("widget-a"), emptyMap())
         assertEquals(arrangement, arrangement.drop("app", 0) { "folder:new" })

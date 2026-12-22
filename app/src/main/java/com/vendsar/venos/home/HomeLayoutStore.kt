@@ -254,14 +254,17 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
     }
 
     /**
-     * Resizes the folder at [slot] to [span], moving the items it grows over to the nearest free cells.
+     * Resizes the folder or widget at [slot] to [span], moving the items it grows over to the nearest free cells.
      * Returns false, saving nothing, when the size leaves the grid or the page has no room for them.
      */
     fun resizeFolder(pageIndex: Int, slot: Int, span: FolderSpan): Boolean {
         val page = pages.getOrNull(pageIndex) ?: return false
-        val resized = page.slots.resizeFolder(slot, span, columns, rows, folders, widgets) ?: return false
-        if (resized.slots == page.slots && resized.folders == folders) return true
-        savePages(pages.mapIndexed { index, item -> if (index == pageIndex) item.copy(slots = resized.slots) else item }, resized.folders)
+        val resized = page.slots.resizeItem(slot, span, columns, rows, folders, widgets) ?: return false
+        if (resized.slots == page.slots && resized.folders == folders && resized.widgets == widgets) return true
+        savePages(
+            pages.mapIndexed { index, item -> if (index == pageIndex) item.copy(slots = resized.slots) else item },
+            resized.folders, resized.widgets,
+        )
         return true
     }
 

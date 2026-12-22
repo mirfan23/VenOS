@@ -56,18 +56,22 @@ import kotlin.math.roundToInt
 
 /** What Home needs from the layout to resize a folder on one page. */
 internal class FolderResizeActions(
-    /** The largest span a folder anchored at a slot can take. */
+    /** The largest span a folder or widget anchored at a slot can take. */
     val maxSpan: (Int) -> FolderSpan,
+    /** The smallest span it can take: one cell for a folder, the size its content needs for a widget. */
+    val minSpan: (Int) -> FolderSpan = { FolderSpan.Single },
     /** Shows the page as it would be with the folder at a slot resized, or restores it with null. False when it does not fit. */
     val preview: (Int, FolderSpan?) -> Boolean,
     /** Saves the size shown by the preview. */
     val commit: (Int, FolderSpan) -> Unit,
 )
 
-/** The size, in cells, closest to [size] pixels, from one cell up to [max]. */
-internal fun snappedSpan(size: Size, cellWidth: Float, cellHeight: Float, max: FolderSpan): FolderSpan = FolderSpan(
-    (size.width / cellWidth).roundToInt().coerceIn(1, max.width),
-    (size.height / cellHeight).roundToInt().coerceIn(1, max.height),
+/** The size, in cells, closest to [size] pixels, from [min] up to [max]. */
+internal fun snappedSpan(
+    size: Size, cellWidth: Float, cellHeight: Float, max: FolderSpan, min: FolderSpan = FolderSpan.Single,
+): FolderSpan = FolderSpan(
+    (size.width / cellWidth).roundToInt().coerceIn(min.width.coerceAtMost(max.width), max.width),
+    (size.height / cellHeight).roundToInt().coerceIn(min.height.coerceAtMost(max.height), max.height),
 )
 
 /** Where the Home grid sits and how large its cells are, written by the grid as it lays out. */
@@ -103,12 +107,15 @@ internal class FolderResizeState {
         dragging = true
     }
 
-    fun follow(distance: Offset, cellWidth: Float, cellHeight: Float, max: FolderSpan, fits: (FolderSpan) -> Boolean) {
+    fun follow(
+        distance: Offset, cellWidth: Float, cellHeight: Float, max: FolderSpan, min: FolderSpan = FolderSpan.Single,
+        fits: (FolderSpan) -> Boolean,
+    ) {
         size = Size(
-            (start.width + distance.x).coerceIn(cellWidth * .75f, cellWidth * max.width),
-            (start.height + distance.y).coerceIn(cellHeight * .75f, cellHeight * max.height),
+            (start.width + distance.x).coerceIn(cellWidth * (min.width - .25f).coerceAtMost(max.width.toFloat()), cellWidth * max.width),
+            (start.height + distance.y).coerceIn(cellHeight * (min.height - .25f).coerceAtMost(max.height.toFloat()), cellHeight * max.height),
         )
-        val closest = snappedSpan(size, cellWidth, cellHeight, max)
+        val closest = snappedSpan(size, cellWidth, cellHeight, max, min)
         if (closest != span && fits(closest)) span = closest
     }
 

@@ -17,6 +17,25 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Versi 0.8.0: Ubah ukuran widget Home (Tahap 2b)
+
+Langkah kedua Tahap 2 dari [rencana widget Home](HOME_WIDGETS.md).
+
+- Di mode Edit setiap widget punya pegangan di sudut kanan bawah, seperti folder. Widget mengikuti jari, ukurannya menempel ke sel terdekat yang muat, dan setelah dilepas ia mengendap ke ukuran itu. Ikon dan folder yang tertimpa pindah ke sel kosong terdekat (`resizeItem`, dipakai bersama folder). Ukuran yang tidak muat di halaman ditolak, dan widget tetap di ukuran terakhir yang muat.
+- Batas ukuran:
+  - Ringkasan: 3 × 2 sampai selebar kisi × 3.
+  - Kontrol Cepat: 3 × 1 sampai selebar kisi × 1.
+  - Widget Android: dari `minResizeWidth`/`minResizeHeight` (paling kecil 1 sel) sampai seluruh kisi, apa pun `resizeMode`-nya, seperti di HyperOS. Contohnya, widget jadwal salat bisa dibuat selebar kisi.
+- Menu tekan lama widget mendapat "Ubah ukuran", yang membuka mode Edit.
+- Ukuran baru dikirim ke aplikasi widget (`updateAppWidgetSize`) setelah ukurannya diam 180 ms, bukan di setiap frame tarikan.
+- Verifikasi: build lulus, dan 226 tes unit lulus (1 dilewati), termasuk 3 tes baru: widget Android melebar ke 5 × 2 sambil menggeser ikon, widget mengecil, dan ukuran ditolak saat kisi penuh. Lint 0 error, 89 warning (sama seperti sebelumnya). Di Xiaomi (build rilis 0.8.0):
+  - "Ubah ukuran" di menu widget jadwal salat membuka mode Edit dengan pegangan di ketiga widget.
+  - Widget jadwal salat ditarik dari 4 × 1 ke 5 × 1. Isinya ikut melebar, dan ukurannya tetap tersimpan setelah Done.
+  - Menarik widget itu ke 5 × 2 ditolak karena halaman 1 penuh (38 dari 35 sel), dan widget tetap 5 × 1.
+  - Kontrol Cepat berhenti di 3 × 1 meskipun jari ditarik lebih jauh, lalu dikembalikan ke 5 × 1.
+  - Sekali, tarikan ke bawah tepat setelah tarikan pertama mengembalikan widget jadwal salat ke 4 × 1. Hal ini tidak terulang dalam dua percobaan berikutnya dan perlu diamati.
+  - Susunan Home dikembalikan seperti semula (widget jadwal salat 4 × 1).
+
 ### Versi 0.7.0: Widget di kisi Home (Tahap 2a)
 
 Langkah pertama Tahap 2 dari [rencana widget Home](HOME_WIDGETS.md), untuk keluhan 1, 2, 4, dan 5.
