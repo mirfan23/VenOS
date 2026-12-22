@@ -1,5 +1,7 @@
 package com.vendsar.venos.controls
 
+import com.vendsar.venos.appearance.activeContent
+import com.vendsar.venos.appearance.activeTile
 import com.vendsar.venos.appearance.glassBorder
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
@@ -115,8 +117,10 @@ internal fun ControlCenterTile(
     onClick: () -> Unit,
 ) {
     val palette = LocalLauncherPalette.current
+    val lit = palette.style.activeTile.takeIf { highlighted }
+    val litContent = palette.style.activeContent
     val container by animateColorAsState(
-        targetValue = if (highlighted) palette.accent.copy(alpha = .16f) else palette.glass,
+        targetValue = lit ?: if (highlighted) palette.accent.copy(alpha = .16f) else palette.glass,
         animationSpec = tween(220),
         label = "Status kontrol",
     )
@@ -124,7 +128,8 @@ internal fun ControlCenterTile(
         modifier = modifier.clickable(enabled = active, role = Role.Button, onClick = onClick),
         color = container,
         shape = RoundedCornerShape(20.dp),
-        border = if (highlighted) BorderStroke(1.dp, palette.accent.copy(alpha = .34f))
+        border = if (lit != null) glassBorder()
+            else if (highlighted) BorderStroke(1.dp, palette.accent.copy(alpha = .34f))
             else glassBorder(BorderStroke(1.dp, palette.accent.copy(alpha = .15f))),
     ) {
         Row(
@@ -134,25 +139,37 @@ internal fun ControlCenterTile(
         ) {
             Box(
                 Modifier.size(34.dp).background(
-                    if (highlighted) palette.accent else Color.White.copy(alpha = .09f),
+                    when {
+                        lit != null -> litContent.copy(alpha = .12f)
+                        highlighted -> palette.accent
+                        else -> Color.White.copy(alpha = .09f)
+                    },
                     CircleShape,
                 ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painterResource(icon), null, Modifier.size(19.dp),
-                    tint = if (highlighted) palette.scrim else palette.accent,
+                    tint = when {
+                        lit != null -> litContent
+                        highlighted -> palette.scrim
+                        else -> palette.accent
+                    },
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, color = Color.White)
+                Text(title, style = MaterialTheme.typography.titleSmall, color = if (lit != null) litContent else Color.White)
                 if (status != null) AnimatedContent(
                     targetState = status,
                     transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(100)) },
                     label = "Label status kontrol",
                 ) { current ->
                     Text(current, style = MaterialTheme.typography.labelMedium,
-                        color = if (highlighted) palette.accent else Color.White.copy(alpha = .65f))
+                        color = when {
+                            lit != null -> litContent.copy(alpha = .7f)
+                            highlighted -> palette.accent
+                            else -> Color.White.copy(alpha = .65f)
+                        })
                 }
             }
         }

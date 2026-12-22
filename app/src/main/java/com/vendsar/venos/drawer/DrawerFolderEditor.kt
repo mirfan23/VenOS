@@ -54,6 +54,10 @@ import org.json.JSONObject
 import java.util.UUID
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.GlassStyle
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.inset
+import com.vendsar.venos.appearance.sheet
 import com.vendsar.venos.launcher.LauncherApp
 import com.vendsar.venos.launcher.LauncherIcons
 
@@ -116,8 +120,9 @@ internal fun DrawerFolderEditor(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp).widthIn(max = 500.dp)
                 .fillMaxWidth().fillMaxHeight(.83f),
             shape = RoundedCornerShape(28.dp),
-            color = palette.panel,
+            color = palette.sheet(),
             contentColor = Color.White,
+            border = glassBorder(),
         ) {
             Column(Modifier.fillMaxSize()) {
                 Column(
@@ -237,7 +242,7 @@ private fun EditorRow(
     val palette = LocalLauncherPalette.current
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = action, onClick = onClick),
-        shape = RoundedCornerShape(15.dp), color = palette.glass,
+        shape = RoundedCornerShape(15.dp), color = if (palette.style == GlassStyle.Default) palette.glass else palette.inset,
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(35.dp).background(palette.scrim, RoundedCornerShape(10.dp)),

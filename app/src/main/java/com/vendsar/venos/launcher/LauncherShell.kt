@@ -361,6 +361,8 @@ internal fun ShellHost.LauncherShell() {
         if (studio.homeSettingsExpanded) 1f else if (studio.homePagesExpanded) .36f else 0f,
         tween(240, easing = FastOutSlowInEasing), label = "Ruang alat Edit Home",
     )
+    // Whether the Studio sheet of edit mode still shows, while it closes too; derived so frames skip recomposing.
+    val studioSheetShown by remember { derivedStateOf { expandedHomeScale > .36f } }
     fun removeHomeWidget(block: HomeBlock) {
         if (!homeWidgetSettings.remove(block) && block == HomeBlock.Android) homeWidgets.remove()
     }
@@ -567,9 +569,19 @@ internal fun ShellHost.LauncherShell() {
                 onDrawn = { searchReady = true },
             )
         }
-        // Glass styles blur the wallpaper behind the Drawer and Smart Space; the global search has its own blur.
-        if (LocalLauncherPalette.current.style.blursLayers && !searchVisible && (drawerVisible || smartVisible)) {
-            WallpaperBlur { maxOf(drawerMotion.position, smartPosition) }
+        // Glass styles blur the wallpaper behind the Drawer, Smart Space and Studio, in one place, since each
+        // blur sets the same window flag. The global search has its own blur.
+        val studioBlurs = studioVisible && (!studio.overHome || studio.homeSettingsExpanded || studioSheetShown)
+        if (LocalLauncherPalette.current.style.blursLayers && !searchVisible && (drawerVisible || smartVisible || studioBlurs)) {
+            WallpaperBlur {
+                val studioBlur = when {
+                    !studioBlurs -> 0f
+                    !studio.overHome -> studioPosition.value
+                    // The Studio sheet of edit mode; the smaller Pages panel (.36) leaves the wallpaper sharp.
+                    else -> ((expandedHomeScale - .36f) / .64f).coerceAtLeast(0f)
+                }
+                maxOf(drawerMotion.position, smartPosition, studioBlur)
+            }
         }
         if (drawerVisible || preview == StudioPreviewTarget.Drawer || previewDrawerPosition > 0f) {
             DrawerLayer(
@@ -617,6 +629,9 @@ internal fun ShellHost.LauncherShell() {
                 openControlCenter = shell::openControlCenter,
                 close = { screen = LauncherScreen.Home },
                 onSwipeProgress = { distance -> smartDrag = distance?.let { 1f - it } },
+                covered = {
+                    if (studio.fromSmart && !studio.overHome && showStudioControls) studioPosition.value else 0f
+                },
             )
         }
         EntertainmentLayer(

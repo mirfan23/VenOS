@@ -43,6 +43,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.dp
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.floatingSheet
 import com.vendsar.venos.home.EmptyHomeSlot
 import com.vendsar.venos.home.HomeBlock
 import com.vendsar.venos.home.HomeEditBoard
@@ -192,9 +194,10 @@ internal fun StudioHomePages(
     if (compact) {
         Surface(
             modifier = Modifier.padding(bottom = 8.dp),
-            color = palette.panel,
+            color = palette.floatingSheet(),
             contentColor = Color.White,
             shape = RoundedCornerShape(20.dp),
+            border = glassBorder(),
         ) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp), content = { pageContent() })

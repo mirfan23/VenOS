@@ -43,20 +43,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.AdaptiveMode
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.GlassStyle
+import com.vendsar.venos.appearance.card
+import com.vendsar.venos.appearance.glassBorder
+import com.vendsar.venos.appearance.glassEdge
+import com.vendsar.venos.appearance.floatingSheet
 
 @Composable
 internal fun StudioCard(content: @Composable () -> Unit) {
     val palette = LocalLauncherPalette.current
     val shape = RoundedCornerShape(21.dp)
     Surface(
-        Modifier.fillMaxWidth().border(1.dp, palette.accent.copy(alpha = .14f), shape),
-        shape = shape, color = palette.glass.copy(alpha = 1f), contentColor = Color(0xFFF0F7F6),
+        Modifier.fillMaxWidth().glassEdge(shape, BorderStroke(1.dp, palette.accent.copy(alpha = .14f))),
+        shape = shape, color = palette.card, contentColor = Color(0xFFF0F7F6),
     ) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             content()
@@ -159,9 +165,11 @@ internal fun StudioSections(select: (StudioSection) -> Unit, compact: Boolean = 
     val palette = LocalLauncherPalette.current
     val shape = RoundedCornerShape(if (compact) 16.dp else 22.dp)
     Surface(
-        Modifier.fillMaxWidth().border(1.dp, if (compact) Color.White.copy(alpha = .07f) else palette.accent.copy(alpha = .16f), shape),
+        Modifier.fillMaxWidth().glassEdge(
+            shape, BorderStroke(1.dp, if (compact) Color.White.copy(alpha = .07f) else palette.accent.copy(alpha = .16f)),
+        ),
         shape = shape,
-        color = if (compact) Color.White.copy(alpha = .035f) else palette.glass.copy(alpha = 1f),
+        color = if (compact && palette.style == GlassStyle.Default) Color.White.copy(alpha = .035f) else palette.card,
         contentColor = Color(0xFFF0F7F6),
     ) {
         Column {
@@ -217,7 +225,7 @@ internal fun StudioHomePanel(progress: () -> Float, content: @Composable () -> U
                 else translationY = size.height * (1f - position)
                 alpha = .65f + .35f * position
             }.clip(shape).keepStudioSurfaceTouches()
-                .border(1.dp, Color.White.copy(alpha = .10f), shape),
+                .glassEdge(shape, BorderStroke(1.dp, Color.White.copy(alpha = .10f))),
         ) { content() }
     }
 }
@@ -239,9 +247,10 @@ internal fun StudioPreviewOverlay(target: StudioPreviewTarget, returnToStudio: (
         })
         Surface(
             Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(12.dp),
-            color = palette.panel,
+            color = palette.floatingSheet(),
             contentColor = Color.White,
             shape = RoundedCornerShape(22.dp),
+            border = glassBorder(),
         ) {
             Row(
                 Modifier.padding(start = 16.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),

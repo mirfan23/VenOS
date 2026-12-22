@@ -4,6 +4,7 @@ import com.vendsar.venos.home.HomeEditDone
 import com.vendsar.venos.home.HomeEditPanel
 import com.vendsar.venos.appearance.glassBorder
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.floatingSheet
 import com.vendsar.venos.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
@@ -323,7 +324,7 @@ private fun HomeEffectsPanel(host: StudioSettingsHost) {
     Surface(
         modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().keepStudioSurfaceTouches(),
         shape = RoundedCornerShape(24.dp),
-        color = palette.panel.copy(alpha = .96f),
+        color = palette.floatingSheet(palette.panel.copy(alpha = .96f)),
         border = glassBorder(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

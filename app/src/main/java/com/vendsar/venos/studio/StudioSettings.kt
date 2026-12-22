@@ -35,6 +35,7 @@ import com.vendsar.venos.VenosLanguage
 import com.vendsar.venos.appearance.AdaptiveMode
 import com.vendsar.venos.appearance.LauncherPalette
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.sheet
 import com.vendsar.venos.appearance.GlassStyle
 import com.vendsar.venos.appearance.WeatherEffect
 import com.vendsar.venos.drawer.drawerEdgeSwipe
@@ -153,7 +154,7 @@ internal fun StudioSettings(
                 { if (section != null) selectSection(null) else close() }, onEdgeProgress = onEdgeProgress,
             ),
         ),
-        color = palette.panel,
+        color = palette.sheet(),
         contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         val overviewScroll = rememberLazyListState()

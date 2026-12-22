@@ -16,6 +16,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -87,6 +89,10 @@ import kotlinx.coroutines.withContext
 import com.vendsar.venos.PlaybackBeatService
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.card
+import com.vendsar.venos.appearance.glassEdge
+import com.vendsar.venos.appearance.inset
+import com.vendsar.venos.appearance.rim
 import com.vendsar.venos.appearance.WeatherEffect
 import com.vendsar.venos.drawer.drawerEdgeSwipe
 import com.vendsar.venos.entertainment.UsageLinkChevron
@@ -335,6 +341,14 @@ internal fun SmartSpace(
                     label = { Text(stringResource(R.string.ui_search_hint)) },
                     leadingIcon = { SmartIcon(R.drawable.ss_search, tint = SmartMuted) },
                     shape = RoundedCornerShape(19.dp),
+                    colors = palette.style.rim?.let { rim ->
+                        // A glass field: the card fill with a light rim, brighter while typing.
+                        OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = palette.card, unfocusedContainerColor = palette.card,
+                            disabledContainerColor = palette.card, unfocusedBorderColor = rim,
+                            disabledBorderColor = rim.copy(alpha = rim.alpha / 2), focusedBorderColor = palette.accent,
+                        )
+                    } ?: OutlinedTextFieldDefaults.colors(),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }
@@ -818,12 +832,12 @@ private fun SmartCard(
     val shape = RoundedCornerShape(22.dp)
     val accent by animateColorAsState(tint ?: palette.accent, label = title)
     Surface(
-        Modifier.fillMaxWidth().border(1.dp, lerp(SmartTrackColor, accent, .35f), shape).then(
+        Modifier.fillMaxWidth().glassEdge(shape, BorderStroke(1.dp, lerp(SmartTrackColor, accent, .35f))).then(
             if (cardAction != null) Modifier.clip(shape).clickable(
                 onClickLabel = cardAction.first, role = Role.Button, onClick = cardAction.second,
             ) else Modifier,
         ),
-        shape = shape, color = palette.glass.copy(alpha = 1f), contentColor = SmartInk,
+        shape = shape, color = palette.card, contentColor = SmartInk,
     ) {
         Box(Modifier.clip(shape).background(
             Brush.linearGradient(listOf(accent.copy(alpha = .04f), accent.copy(alpha = .23f))),
@@ -854,7 +868,7 @@ private fun DeviceTile(
     Surface(modifier.then(
         if (onClick != null) Modifier.clickable(onClickLabel = actionLabel, role = Role.Button, onClick = onClick)
         else Modifier,
-    ), shape = RoundedCornerShape(15.dp), color = LocalLauncherPalette.current.panel, contentColor = SmartInk) {
+    ), shape = RoundedCornerShape(15.dp), color = LocalLauncherPalette.current.inset, contentColor = SmartInk) {
         Column(
             Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

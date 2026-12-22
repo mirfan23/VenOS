@@ -2,8 +2,8 @@ package com.vendsar.venos.drawer
 
 import android.content.pm.ApplicationInfo
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
@@ -94,6 +94,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.GlassStyle
+import com.vendsar.venos.appearance.card
+import com.vendsar.venos.appearance.glassEdge
 import com.vendsar.venos.home.HomeFolder
 import com.vendsar.venos.home.HomeFolderTile
 import com.vendsar.venos.launcher.AppTile
@@ -433,8 +436,8 @@ internal fun AppDrawer(
                     decorationBox = { field ->
                         Box(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .background(palette.glass, searchShape)
-                                .border(1.dp, palette.accent.copy(alpha = .20f), searchShape)
+                                .background(if (palette.style == GlassStyle.Default) palette.glass else palette.card, searchShape)
+                                .glassEdge(searchShape, BorderStroke(1.dp, palette.accent.copy(alpha = .20f)))
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             contentAlignment = Alignment.CenterStart,
                         ) {

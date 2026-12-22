@@ -21,6 +21,10 @@ import kotlin.math.roundToInt
 import com.vendsar.venos.R
 import com.vendsar.venos.VenOSWidget
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.GlassStyle
+import com.vendsar.venos.appearance.inset
+import com.vendsar.venos.appearance.rim
+import com.vendsar.venos.appearance.widgetSurface
 import com.vendsar.venos.media.SmartTrack
 import com.vendsar.venos.media.track
 import com.vendsar.venos.weather.CurrentWeather
@@ -55,17 +59,19 @@ internal fun HomeDeviceWidget(
             // Reading the counter here refreshes battery and storage without rebuilding the Home layout.
             refreshCount
             VenOSWidget.render(view.context, weather, location, session, track).reapply(view.context, view)
-            val stroke = lerp(palette.panel, palette.accent, .26f)
+            val glass = palette.style != GlassStyle.Default
+            val stroke = palette.style.rim ?: lerp(palette.panel, palette.accent, .26f)
+            // In the glass styles the cards are light panes over the translucent widget, tinted when they show news.
+            val tinted = if (glass) palette.accent.copy(alpha = .16f) else lerp(palette.panel, palette.accent, .13f)
             view.findViewById<View>(R.id.widget_surface)
-                .setHomeWidgetBackground(palette.scrim.copy(alpha = .94f), stroke, 22)
-            view.findViewById<View>(R.id.widget_weather_card)
-                .setHomeWidgetBackground(lerp(palette.panel, palette.accent, .13f), stroke, 15)
+                .setHomeWidgetBackground(palette.widgetSurface, stroke, 22)
+            view.findViewById<View>(R.id.widget_weather_card).setHomeWidgetBackground(tinted, stroke, 15)
             view.findViewById<View>(R.id.widget_media_card).setHomeWidgetBackground(
-                if (track?.playing == true) lerp(palette.panel, palette.accent, .13f) else palette.panel,
+                if (track?.playing == true) tinted else palette.inset,
                 stroke, 15,
             )
             for (card in listOf(R.id.widget_battery_card, R.id.widget_ram_card, R.id.widget_storage_card)) {
-                view.findViewById<View>(card).setHomeWidgetBackground(palette.panel, stroke, 15)
+                view.findViewById<View>(card).setHomeWidgetBackground(palette.inset, stroke, 15)
             }
             for (icon in listOf(R.id.widget_weather_icon, R.id.widget_refresh, R.id.widget_toggle)) {
                 view.findViewById<ImageView>(icon).setColorFilter(palette.accent.toArgb())

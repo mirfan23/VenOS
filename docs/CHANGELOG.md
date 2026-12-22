@@ -17,6 +17,31 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Versi 0.5.1: gaya kaca di semua panel VenOS
+
+- Pengguna melaporkan bahwa Smart Space, kolom cari Laci, widget VenOS di Home, dan VenOS Studio belum terlihat seperti kaca. Penyebabnya: kartu Smart Space dan Studio memakai warna kaca tanpa transparansi, ubin Perangkat dan isi widget memakai warna panel padat, widget Home memakai `scrim` dengan alpha 94%, dan latar Studio padat tanpa blur.
+- Warna bersama baru di `appearance/GlassStyle.kt`. Di gaya Bawaan semuanya sama dengan warna sebelumnya.
+  - `card`: kartu di lapisan layar penuh, tembus 46% (Soft) atau 52% (Frosted).
+  - `inset`: ubin di dalam kartu, putih 12% atau 7%.
+  - `widgetSurface`: widget di Home. Tanpa blur di belakangnya, jadi tetap cukup gelap untuk teks putih di atas wallpaper terang.
+  - `sheet`: lembar di atas wallpaper, seperti Studio. `floatingSheet`: lembar di atas isi Home (Efek, Halaman, bar pratinjau Studio), padat karena label Home di belakangnya tetap terbaca walau tembus hanya 6%.
+  - `rim`: tepi terang polos untuk kolom teks dan view Android yang tidak bisa memakai gradien `glassBorder`.
+- Smart Space: kartu tembus dengan tepi kaca, ubin Perangkat memakai `inset`, kolom cari berisi warna kartu dengan tepi terang, dan kartu yang diseret saat mengurutkan ikut tembus.
+- Laci: kolom cari memakai warna kartu dan tepi kaca. Dialog Pengaturan laci aplikasi memakai `sheet` dengan tepi kaca, dan barisnya memakai `inset`.
+- Widget VenOS di Home (ringkasan perangkat dan Kontrol Cepat): latar `widgetSurface`, kartu `inset` dengan tepi `rim`. Kartu cuaca dan media yang sedang diputar diberi rona aksen. Ubin Kontrol Cepat yang menyala memakai `activeTile` seperti Pusat Kontrol.
+- Studio: latar `sheet`, kartu dan daftar bagian memakai `card` dengan tepi kaca, dan panel Studio di mode Edit diberi tepi kaca. Wallpaper di belakang Studio kini buram dengan gaya kaca, baik Studio layar penuh maupun panel Studio di mode Edit. Panel Halaman yang kecil membiarkan wallpaper tetap tajam. Semua blur tetap lewat satu `WallpaperBlur` di `LauncherShell`, karena tiap blur memakai flag jendela yang sama.
+- Studio layar penuh dibuka di atas Smart Space. Agar Smart Space tidak terlihat menembus Studio, Smart Space kini mundur 1/6 lebar ke kiri sambil memudar saat Studio masuk dari kanan, dan kembali saat Back (`covered` di `SmartLayer`).
+- Ubin Pusat Kontrol yang menyala kini putih dengan teks dan ikon gelap di Soft glass, dan abu kebiruan menyala dengan teks putih di Frosted glass, seperti HyperOS. Gaya Bawaan tetap memakai warna aksen. Pratinjau di pemilih gaya memakai warna yang sama (`activeTile` dan `activeContent`).
+- 220 tes unit lulus (1 dilewati), lint 0 error dan 88 warning (turun dari 92).
+- Performa build rilis dengan skrip yang sama (Laci, Smart Space, dan mode Edit, 3 putaran, dua kali): 1,49–1,65% frame tersendat, p90 13 ms, p95 18 ms. Sebelumnya 1,4–1,8% dan 12–14 ms.
+- Diuji di Xiaomi 15T Pro (Android 17) dengan build rilis:
+  - Frosted glass: widget Home tembus dengan tepi terang, kartu Smart Space tembus dengan tepi atas berkilau, kolom cari Laci bertepi kaca, Studio dari Smart Space dan halaman Panel appearance berkaca di atas wallpaper buram. Back kembali ke ringkasan Studio lalu ke Smart Space yang utuh.
+  - Mode Edit: panel Studio memburamkan wallpaper dan blurnya hilang lagi saat panel ditutup. Lembar Efek tidak lagi memperlihatkan label Home di belakang judulnya.
+  - Soft glass: widget abu terang dengan ubin aktif putih, Smart Space terbaca.
+  - Pusat Kontrol: Internet dan Bluetooth menyala jelas berbeda di kedua gaya. Done di mode Edit kembali ke Home; sebelumnya Entertainment Mode tampil setelah Done karena mode itu sedang aktif di bawah mode Edit, bukan karena ketukan tembus.
+  - Gaya dikembalikan ke Frosted glass. Versi terpasang `0.5.1` (kode 98).
+- Belum: widget VenOS yang dipasang di launcher lain tetap memakai drawable XML lamanya. Pengaturan Laci 95% membuat Laci nyaris padat, jadi blurnya hampir tidak terlihat di sana.
+
 ### Versi 0.5.0
 
 - Versi naik dari `0.4.63-widget-preview` (kode 96), yang tidak berubah sejak 18 Desember, ke `0.5.0` (kode 97). Versi ini mencakup pil Search dan pencarian global, ubah ukuran folder, mode Edit dan gaya kaca HyperOS, aturan aplikasi absensi, perbaikan navigasi, dan pemecahan `MainActivity`.
@@ -77,7 +102,7 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
   - Folder yang dibubarkan hilang seketika sebelum aplikasinya masuk.
   - Tombol Wallpaper belum dicoba, karena akan membuka pemilih aplikasi sistem.
   - Laci, Smart Space, dan Pusat Kontrol dengan gaya baru belum diperiksa di HP.
-  - Ubin aktif Pusat Kontrol belum memakai putih (Soft glass) atau abu biru menyala (Frosted glass).
+  - Ubin aktif Pusat Kontrol belum memakai putih (Soft glass) atau abu biru menyala (Frosted glass). Sudah diperbaiki di 0.5.1.
 
 ### Footer buram saat menu folder
 

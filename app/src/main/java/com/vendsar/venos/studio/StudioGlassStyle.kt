@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.vendsar.venos.R
 import com.vendsar.venos.appearance.GlassStyle
 import com.vendsar.venos.appearance.LauncherPalette
+import com.vendsar.venos.appearance.activeTile
 import com.vendsar.venos.appearance.LocalLauncherPalette
 import com.vendsar.venos.appearance.glassEdge
 import com.vendsar.venos.appearance.styled
@@ -78,12 +79,8 @@ private fun GlassStyleSample(palette: LauncherPalette, modifier: Modifier) {
         GlassStyle.Soft -> listOf(Color.White.copy(alpha = .32f), palette.primary.copy(alpha = .45f))
         GlassStyle.Frosted -> listOf(palette.scrim, palette.primary.copy(alpha = .30f))
     }
-    // The tile of a switched-on control: white in Soft glass, a lit blue grey in Frosted glass.
-    val activeTile = when (palette.style) {
-        GlassStyle.Default -> palette.accent
-        GlassStyle.Soft -> Color.White
-        GlassStyle.Frosted -> Color(0xFF8FA6C2)
-    }
+    // The tile of a switched-on control, as the Control Center draws it.
+    val activeTile = palette.style.activeTile ?: palette.accent
     CompositionLocalProvider(LocalLauncherPalette provides palette) {
         Box(
             modifier.fillMaxWidth().aspectRatio(.82f).clip(shape)

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import com.vendsar.venos.appearance.card
 
 internal data class SmartCardDrag(val section: SmartSection, val top: Float, val height: Int, val direction: Float = 0f)
 
@@ -118,7 +119,7 @@ internal fun SmartReorderHandle(
     val index = order.indexOf(section)
     Box(
         Modifier.fillMaxWidth().padding(bottom = 5.dp)
-            .background(palette.panel, shape)
+            .background(palette.card, shape)
             .border(1.dp, palette.accent.copy(alpha = .45f), shape)
             .semantics {
                 contentDescription = "Seret " + section.title

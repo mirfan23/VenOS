@@ -38,7 +38,8 @@ internal interface SmartSpaceHost {
 
 /**
  * Smart Space as a launcher layer. It slides in from the left as [position] goes from 0 to 1, following the
- * finger while a Home swipe reports [onSwipeProgress].
+ * finger while a Home swipe reports [onSwipeProgress]. As Studio slides over it, [covered] goes from 0 to 1 and
+ * Smart Space steps back to the left and fades, so it does not show through a translucent Studio.
  */
 @Composable
 internal fun SmartLayer(
@@ -57,10 +58,15 @@ internal fun SmartLayer(
     openControlCenter: () -> Unit,
     close: () -> Unit,
     onSwipeProgress: (Float?) -> Unit,
+    covered: () -> Float = { 0f },
 ) {
     Box(
         Modifier.fillMaxSize()
-            .graphicsLayer { translationX = (position() - 1f) * size.width }
+            .graphicsLayer {
+                val behind = covered().coerceIn(0f, 1f)
+                translationX = (position() - 1f) * size.width - behind * size.width / 6f
+                alpha = 1f - behind
+            }
             .then(if (!open) Modifier.semantics { hideFromAccessibility() } else Modifier),
     ) {
         val localSelected = media.localSelected
