@@ -10,7 +10,7 @@
     <string name="ent_mode_subtitle">Entertainment Mode</string>
     <string name="ent_exit_short">Keluar</string>
     <string name="ent_category_music">Musik</string>
-    <string name="ent_category_video">Video</string>
+    <string name="ent_category_video">Youtube</string>
     <string name="ent_category_games">Game</string>
     <string name="ent_category_social">Sosial</string>
     <string name="ent_category_camera">Kamera</string>

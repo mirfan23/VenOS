@@ -209,3 +209,7 @@ Rekaman kedua berdurasi 35 detik (21 Desember 2026, 22.07). Rekaman ini memuat d
 | Mode Edit | Sudah dibuat 22 Desember 2026 | — |
 | Laci dan pencarian | Laci dengan pencarian | Indeks A–Z, hasil pencarian di dekat kolom pencarian |
 | Soft glass dan Frosted glass | Sudah dibuat 22 Desember 2026 tanpa blur per kartu, termasuk ubin aktif. Sejak 0.5.1 juga di Smart Space, Laci, widget VenOS, dan Studio, dengan wallpaper buram di belakang Studio | Blur di belakang Pusat Kontrol |
+
+## Widget dan ikon di kisi Home
+
+Perilaku widget dan ikon di kisi Home HyperOS 4 (rekaman 22 Desember 2026, 16.13) dicatat bersama keluhan dan rencana VenOS di [catatan widget Home](HOME_WIDGETS.md#perilaku-hyperos-4-yang-menjadi-acuan).
