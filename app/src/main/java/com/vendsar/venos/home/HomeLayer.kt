@@ -270,7 +270,7 @@ private fun HomePage(
     fun widgetLimits(widget: HomeWidget): Pair<FolderSpan, FolderSpan> = when (widget.kind) {
         HomeWidgetKind.Android -> (androidWidget.minSpanOf(widget.appWidgetId, layout.columns) ?: FolderSpan.Single) to
             FolderSpan(layout.columns, layout.rows)
-        else -> widget.kind.minSpan(layout.columns) to widget.kind.maxSpan(layout.columns)
+        else -> widget.minSpan(layout.columns) to widget.kind.maxSpan(layout.columns)
     }
     HomeScreen(
         footerHeight = footerHeight,
@@ -371,7 +371,18 @@ private fun HomePage(
             buildList {
                 if (widget.kind == HomeWidgetKind.Summary) {
                     add(LauncherMenuAction("Buka Smart Space") { openSmartSpace() })
-                    add(LauncherMenuAction("Segarkan cuaca") { weather.refresh() })
+                    if (SummarySection.Weather in widget.sections) add(LauncherMenuAction("Segarkan cuaca") { weather.refresh() })
+                    for (section in SummarySection.entries) {
+                        val shown = section in widget.sections
+                        // The last shown part stays: a Summary with nothing in it would be an empty frame.
+                        if (shown && widget.sections.size == 1) continue
+                        add(LauncherMenuAction("${if (shown) "Sembunyikan" else "Tampilkan"} ${section.label}") {
+                            val sections = if (shown) widget.sections - section else widget.sections + section
+                            if (!layout.setSummarySections(pageIndex, slot, sections)) {
+                                host.toast("Tidak ada ruang untuk menampilkan ${section.label}.")
+                            }
+                        })
+                    }
                 }
                 add(LauncherMenuAction("Ubah ukuran") { openStudio() })
                 add(LauncherMenuAction("Lepas widget") { removeWidget(pageIndex, slot) })

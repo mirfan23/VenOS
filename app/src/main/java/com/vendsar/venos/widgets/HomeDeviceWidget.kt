@@ -4,6 +4,7 @@ import android.graphics.drawable.GradientDrawable
 import android.media.session.MediaController
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,8 @@ import com.vendsar.venos.appearance.edgeStops
 import com.vendsar.venos.appearance.rim
 import com.vendsar.venos.appearance.sheen
 import com.vendsar.venos.appearance.widgetSurface
+import com.vendsar.venos.home.AllSummarySections
+import com.vendsar.venos.home.SummarySection
 import com.vendsar.venos.media.SmartTrack
 import com.vendsar.venos.media.track
 import com.vendsar.venos.weather.CurrentWeather
@@ -43,6 +46,7 @@ internal fun HomeDeviceWidget(
     refresh: () -> Unit,
     mediaControl: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    sections: Set<SummarySection> = AllSummarySections,
 ) {
     val palette = LocalLauncherPalette.current
     var refreshCount by remember { mutableIntStateOf(0) }
@@ -77,6 +81,24 @@ internal fun HomeDeviceWidget(
             }
             for (icon in listOf(R.id.widget_weather_icon, R.id.widget_refresh, R.id.widget_toggle)) {
                 view.findViewById<ImageView>(icon).setColorFilter(palette.accent.toArgb())
+            }
+            // Only the chosen parts show, and the first of them sits at the top without the gap above it.
+            val parts = listOf(
+                SummarySection.Weather to R.id.widget_weather_card,
+                SummarySection.Media to R.id.widget_media_card,
+                SummarySection.Device to R.id.widget_stats,
+            )
+            val first = parts.firstOrNull { it.first in sections }?.first
+            for ((section, id) in parts) {
+                val part = view.findViewById<View>(id)
+                part.visibility = if (section in sections) View.VISIBLE else View.GONE
+                (part.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+                    val top = if (section == first) 0 else view.resources.getDimensionPixelSize(R.dimen.venos_summary_section_gap)
+                    if (params.topMargin != top) {
+                        params.topMargin = top
+                        part.layoutParams = params
+                    }
+                }
             }
             view.findViewById<View>(R.id.widget_weather_card).setOnClickListener { openWeather() }
             view.findViewById<View>(R.id.widget_media_header).setOnClickListener { openMedia() }

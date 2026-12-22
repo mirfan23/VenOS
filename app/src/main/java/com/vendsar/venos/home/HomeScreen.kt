@@ -15,6 +15,7 @@ import android.widget.TextClock
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -489,9 +490,14 @@ internal fun HomeScreen(
                     val target = HomeEditTarget.Grid(index)
                     val label = item.kind.label
                     val moving = (editBoard ?: directWidgetBoard)?.drag?.source == target
+                    // A widget that changes size from its menu, such as a Summary that hides a part, grows or shrinks
+                    // into its new cells. While its handle is dragged it follows the finger instead.
+                    val handled = index == folderResizing.anchor
+                    val shownWidth by animateDpAsState(area.width, if (handled) snap() else tween(220, easing = FastOutSlowInEasing), label = "Lebar widget")
+                    val shownHeight by animateDpAsState(area.height, if (handled) snap() else tween(220, easing = FastOutSlowInEasing), label = "Tinggi widget")
                     Box(
                         Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
-                            .size(area)
+                            .size(shownWidth, shownHeight)
                             .then(if (index == folderResizing.anchor) Modifier.zIndex(1f) else Modifier
                                 .slideFromLastCell(key, index, gridGeometry, gridHistory))
                             .occupiedBy("widget-$key")
@@ -514,7 +520,8 @@ internal fun HomeScreen(
                                     weather = weather, location = weatherCity, track = summaryTrack,
                                     session = summaryMediaSession,
                                     active = atmosphereVisible, openWeather = openWeatherFromHome, openMedia = openSummaryMedia,
-                                    refresh = refreshSummary, mediaControl = controlSummaryMedia, modifier = Modifier.fillMaxWidth(),
+                                    refresh = refreshSummary, mediaControl = controlSummaryMedia, sections = item.sections,
+                                    modifier = Modifier.fillMaxWidth(),
                                 )
                                 HomeWidgetKind.Controls -> HomeQuickControls(active = atmosphereVisible, modifier = Modifier.fillMaxWidth())
                                 HomeWidgetKind.Android -> androidWidget(

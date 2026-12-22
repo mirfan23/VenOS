@@ -114,6 +114,25 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
         return widget
     }
 
+    /**
+     * Shows [sections] in the Summary widget at [slot] of page [pageIndex], and gives it the rows they need,
+     * moving what it covers aside. Returns false, saving nothing, when [sections] is empty or there is no room.
+     */
+    fun setSummarySections(pageIndex: Int, slot: Int, sections: Set<SummarySection>): Boolean {
+        if (sections.isEmpty()) return false
+        val page = pages.getOrNull(pageIndex) ?: return false
+        val key = page.slots.getOrNull(slot) ?: return false
+        val widget = widgets[key]?.takeIf { it.kind == HomeWidgetKind.Summary } ?: return false
+        val changed = widgets + (key to widget.copy(sections = sections))
+        val span = FolderSpan(widget.span.width, summaryHeight(sections))
+        val resized = page.slots.resizeItem(slot, span, columns, rows, folders, changed) ?: return false
+        savePages(
+            pages.mapIndexed { index, item -> if (index == pageIndex) item.copy(slots = resized.slots) else item },
+            resized.folders, resized.widgets,
+        )
+        return true
+    }
+
     /** The pages and widgets as they are now, for Undo. */
     fun snapshot(): HomeLayoutSnapshot = HomeLayoutSnapshot(pages, widgets)
 

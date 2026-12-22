@@ -17,6 +17,21 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Versi 0.9.0: Bagian Ringkasan bisa dipilih (Tahap 2c)
+
+Keputusan pengguna (22 Desember 2026): Ringkasan tidak dipecah menjadi tiga widget. Ringkasan tetap satu widget, dan bagiannya dipilih lewat sakelar.
+
+- Menu tekan lama Ringkasan berisi "Sembunyikan/Tampilkan Cuaca", "… Media", dan "… Perangkat". Bagian terakhir yang tampil tidak bisa disembunyikan, dan "Segarkan cuaca" hanya muncul bila Cuaca tampil.
+- Tinggi Ringkasan mengikuti bagiannya: satu bagian 1 baris, dua atau tiga bagian 2 baris. Bila baris tambahan tidak muat di halaman, bagian tidak ditampilkan dan muncul toast. Ikon yang tertimpa pindah ke sel kosong terdekat (`setSummarySections` → `resizeItem`). Batas ubah ukuran dengan pegangan ikut menyesuaikan (`HomeWidget.minSpan`).
+- Bagian yang dipilih disimpan per widget di `home_widgets` (`sections`). Widget lama dan file cadangan tanpa `sections` menampilkan ketiga bagian.
+- Widget yang berubah ukuran dari menu kini beranimasi ke ukuran barunya (220 ms, mengikuti skala durasi animator). Saat ditarik dengan pegangan, widget tetap mengikuti jari.
+- Verifikasi: build lulus, dan 227 tes unit lulus (1 dilewati), termasuk tes baru untuk tinggi, ruang yang tidak cukup, dan bagian terakhir yang tidak bisa disembunyikan. Lint 0 error, 89 warning (sama seperti sebelumnya). Di Xiaomi (build rilis 0.9.0, sebelum animasi ukuran ditambahkan):
+  - Menu Ringkasan menampilkan ketiga sakelar.
+  - Menyembunyikan Media menyisakan Cuaca dan Perangkat dalam 2 baris.
+  - Menyembunyikan Perangkat membuat Ringkasan menjadi 1 baris, baris di bawahnya kosong, dan menu tidak lagi menawarkan "Sembunyikan Cuaca".
+  - Menampilkan Media lalu Perangkat mengembalikan Ringkasan seperti semula.
+  - Build dengan animasi sudah terpasang, tetapi pengujiannya dihentikan karena layar beralih ke aplikasi bank saat percobaan tekan lama. Animasi ukuran perlu dilihat langsung.
+
 ### Versi 0.8.0: Ubah ukuran widget Home (Tahap 2b)
 
 Langkah kedua Tahap 2 dari [rencana widget Home](HOME_WIDGETS.md).

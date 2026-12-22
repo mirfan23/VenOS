@@ -1,5 +1,6 @@
 package com.vendsar.venos.home
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** What a widget on the Home grid shows. */
@@ -9,8 +10,34 @@ internal enum class HomeWidgetKind(val label: String) {
     Android("Widget Android"),
 }
 
-/** A widget on the Home grid. [appWidgetId] is the bound Android widget, for [HomeWidgetKind.Android] only. */
-internal data class HomeWidget(val kind: HomeWidgetKind, val span: FolderSpan, val appWidgetId: Int = NoAppWidget)
+/** A part of the Summary widget that can be shown or hidden on its own. */
+internal enum class SummarySection(val label: String) {
+    Weather("Cuaca"),
+    Media("Media"),
+    Device("Perangkat"),
+}
+
+internal val AllSummarySections: Set<SummarySection> = SummarySection.entries.toSet()
+
+/**
+ * A widget on the Home grid. [appWidgetId] is the bound Android widget, for [HomeWidgetKind.Android] only.
+ * [sections] are the parts a Summary widget shows, never empty.
+ */
+internal data class HomeWidget(
+    val kind: HomeWidgetKind,
+    val span: FolderSpan,
+    val appWidgetId: Int = NoAppWidget,
+    val sections: Set<SummarySection> = AllSummarySections,
+)
+
+/** Rows a Summary widget needs for [sections]: one part fits a row, two or three need two. */
+internal fun summaryHeight(sections: Set<SummarySection>): Int = if (sections.size <= 1) 1 else 2
+
+/** Smallest size of this widget: what its kind needs, and for Summary what its shown parts need. */
+internal fun HomeWidget.minSpan(columns: Int): FolderSpan = when (kind) {
+    HomeWidgetKind.Summary -> FolderSpan(minOf(3, columns), summaryHeight(sections))
+    else -> kind.minSpan(columns)
+}
 
 /** Same value as AppWidgetManager.INVALID_APPWIDGET_ID, kept here so the layout rules run in JVM tests. */
 internal const val NoAppWidget = 0
@@ -56,7 +83,11 @@ internal fun parseHomeWidgets(raw: String?): Map<String, HomeWidget> {
                 )
                 val id = entry.optInt("id", NoAppWidget)
                 if (kind == HomeWidgetKind.Android && id == NoAppWidget) continue
-                put(key, HomeWidget(kind, span, id))
+                val names = entry.optJSONArray("sections")
+                val sections = names?.let { array ->
+                    (0 until array.length()).mapNotNull { index -> SummarySection.entries.firstOrNull { it.name == array.optString(index) } }.toSet()
+                }?.takeIf { it.isNotEmpty() } ?: AllSummarySections
+                put(key, HomeWidget(kind, span, id, sections))
             }
         }
     }.getOrDefault(emptyMap())
@@ -65,7 +96,8 @@ internal fun parseHomeWidgets(raw: String?): Map<String, HomeWidget> {
 internal fun Map<String, HomeWidget>.encodeHomeWidgets(): String = JSONObject().apply {
     for ((key, widget) in this@encodeHomeWidgets) {
         put(key, JSONObject().put("kind", widget.kind.name).put("width", widget.span.width)
-            .put("height", widget.span.height).put("id", widget.appWidgetId))
+            .put("height", widget.span.height).put("id", widget.appWidgetId)
+            .apply { if (widget.kind == HomeWidgetKind.Summary) put("sections", JSONArray(widget.sections.map { it.name })) })
     }
 }.toString()
 

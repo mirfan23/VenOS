@@ -13,8 +13,8 @@ android {
         minSdk = 29
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 102
-        versionName = "0.8.0"
+        versionCode = 103
+        versionName = "0.9.0"
     }
 
     buildFeatures { compose = true }

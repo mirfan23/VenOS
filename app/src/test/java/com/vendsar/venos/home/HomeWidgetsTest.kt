@@ -104,6 +104,38 @@ class HomeWidgetsTest {
     }
 
     @Test
+    fun summarySectionsSetItsHeightAndKeepOnePart() {
+        val storage = object : HomeLayoutStorage {
+            override fun savePages(pages: List<HomePage>, folders: Map<String, HomeFolder>, widgets: Map<String, HomeWidget>, primaryPageId: String) = Unit
+            override fun savePrimaryPage(id: String) = Unit
+            override fun saveColumns(columns: Int) = Unit
+            override fun saveRows(rows: Int) = Unit
+            override fun saveDock(keys: List<String>) = Unit
+            override fun saveAutoHideDock(enabled: Boolean) = Unit
+        }
+        // The Summary takes rows 0 and 1; a and b sit in row 2, and the rest of the page is full.
+        val slots = listOf("widget-s", "_", "_", "_", "_", "_", "_", "_", "_", "_", "a", "b") + List(8) { "app$it" }
+        val page = HomePage("p", slots)
+        val store = HomeLayoutStore(
+            storage, HomeLayout(listOf(page), emptyMap(), "p", 5, 4, mapOf("widget-s" to summary), null, false),
+        )
+
+        // Weather only needs one row, which frees row 1.
+        assertTrue(store.setSummarySections(0, 0, setOf(SummarySection.Weather)))
+        assertEquals(FolderSpan(5, 1), store.widgets.getValue("widget-s").span)
+        assertEquals(setOf(SummarySection.Weather), store.widgets.getValue("widget-s").sections)
+        assertEquals(FolderSpan(3, 1), store.widgets.getValue("widget-s").minSpan(5))
+
+        // Fill the freed row, then showing Media again has no room for its second row.
+        store.savePages(listOf(store.pages[0].copy(slots = store.pages[0].slots.mapIndexed { i, key -> if (i in 5..9) "fill$i" else key })))
+        assertTrue(!store.setSummarySections(0, 0, setOf(SummarySection.Weather, SummarySection.Media)))
+        assertEquals(setOf(SummarySection.Weather), store.widgets.getValue("widget-s").sections)
+
+        // A Summary always shows at least one part.
+        assertTrue(!store.setSummarySections(0, 0, emptySet()))
+    }
+
+    @Test
     fun widgetsAreNoPlaceForApps() {
         val arrangement = HomeArrangement(listOf("widget-a"), emptyMap())
         assertEquals(arrangement, arrangement.drop("app", 0) { "folder:new" })
