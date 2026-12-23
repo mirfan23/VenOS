@@ -17,6 +17,25 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 23 Desember 2026
 
+### Versi 0.11.0: Pil pencarian di Entertainment Mode
+
+Permintaan pengguna (23 Desember): Entertainment Mode tidak punya akses ke Drawer, jadi pil pencarian Home ditambahkan di sana. Keputusan: pil di atas bilah tab, dan hasilnya semua aplikasi.
+
+- Pil "Search" yang sama dengan di Home (`HomePageIndicator`) tampil di tengah, di atas bilah tab, di ketiga tab. Pil menghilang dengan animasi saat keyboard terbuka (misalnya kolom cari lagu di tab Musik) dan saat Antrean terbuka.
+- Pil membuka pencarian aplikasi VenOS (`GlobalSearchLayer`) di atas Entertainment Mode, yang diburamkan di bawahnya mengikuti animasi buka dan tutup pencarian. Pencarian memakai layar baru `LauncherScreen.EntertainmentSearch`, sehingga Entertainment tetap aktif di bawahnya.
+- Back, tombol tutup, dan tombol Home kembali ke Entertainment di tab yang sama. Back gestur Entertainment dimatikan selama pencarian terbuka.
+- Aplikasi yang dibuka dari hasil pencarian dijalankan seperti aplikasi dari Entertainment (`EntertainmentActions.launch`), sehingga saat kembali Entertainment masih terbuka.
+- Di atas Entertainment, pencarian tidak memasang blur wallpaper sendiri, karena Entertainment sudah memburamkannya (`GlobalSearchLayer(blurWallpaper)`).
+- Perbaikan dari rekaman pengguna sebelum commit: ketuk dua kali di area kosong pencarian membawa ke Home VenOS. Ketukan pertama menutup pencarian dan kembali ke Entertainment. Ketukan kedua mengenai lapisan pencarian yang masih memudar, dan karena layar sudah Entertainment, tutup diartikan sebagai pencarian dari Home. Sekarang tutup dan membuka aplikasi hanya berlaku selama pencarian masih terbuka. Uji ulang ketuk dua kali belum dijalankan karena pengguna sedang memakai HP.
+- Kode versi 108, bukan 107: build uji perbaikan ketuk dua kali sempat terpasang dengan kode 108 sebelum commit, dan Android menolak downgrade tanpa uninstall, yang akan menghapus data VenOS.
+- Verifikasi: build lulus, dan 228 tes unit lulus (1 dilewati). Lint 0 error, 89 warning (sama seperti sebelumnya). Di Xiaomi (build rilis 0.11.0):
+  - Pil tampil di tab Entertainment, Musik, dan Game.
+  - Mengetuk pil membuka pencarian di atas Entertainment yang buram. Back pertama menutup keyboard, dan Back kedua kembali ke Entertainment.
+  - Di tab Musik, pil menghilang saat kolom cari lagu aktif.
+  - Kalkulator dibuka dari hasil pencarian. Setelah tombol Home, Entertainment tetap di tab Musik dan pencarian sudah tertutup.
+  - Tombol Home saat pencarian terbuka kembali ke Entertainment.
+  - Tampilan dikembalikan ke tab Entertainment. Kata "calcul" dari pengujian mungkin masuk ke riwayat pencarian.
+
 ### Versi 0.10.0: Pratinjau geser saat widget dipindah
 
 Permintaan pengguna (23 Desember): saat widget dipindah, ikon di tempat tujuan bergeser sebagai pratinjau, seperti saat folder diperbesar.

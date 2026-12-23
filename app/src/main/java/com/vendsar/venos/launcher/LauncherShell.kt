@@ -115,7 +115,8 @@ import com.vendsar.venos.search.GlobalSearchMemory
 import com.vendsar.venos.search.PreferencesGlobalSearchStorage
 
 /** The launcher's screens. Settings is Studio; Search is the global search over Home. */
-internal enum class LauncherScreen { Home, Drawer, Settings, Smart, Entertainment, Search }
+/** [EntertainmentSearch] is the app search opened from Entertainment Mode, which stays under it and returns there. */
+internal enum class LauncherScreen { Home, Drawer, Settings, Smart, Entertainment, Search, EntertainmentSearch }
 
 /** What [LauncherShell] needs from the Activity: its holders, window state, and actions. */
 internal interface ShellHost {
@@ -172,7 +173,7 @@ internal fun ShellHost.LauncherShell() {
     val musicWidgetProviders = appWidgetProviders.filter {
         it.provider.packageName == YouTubeMusicPackage && it.profile == android.os.Process.myUserHandle()
     }
-    val entertainmentActive = screen == LauncherScreen.Entertainment
+    val entertainmentActive = screen == LauncherScreen.Entertainment || screen == LauncherScreen.EntertainmentSearch
     val entertainmentApps = rememberEntertainmentApps(apps, entertainment.statsExtraPackages)
     FollowEntertainment(
         entertainment, entertainmentMusic, entertainmentExtras, apps, entertainmentApps,
@@ -258,7 +259,7 @@ internal fun ShellHost.LauncherShell() {
     LaunchedEffect(screen, resumed, focused, shell.cityPicker) {
         NavigationService.setLauncherVisibility(
             foreground = resumed,
-            homeVisible = shell.homeVisible(resumed, focused, screen == LauncherScreen.Home || screen == LauncherScreen.Entertainment),
+            homeVisible = shell.homeVisible(resumed, focused, screen == LauncherScreen.Home || entertainmentActive),
             onHome = ::returnToPrimaryHome,
         )
     }
@@ -272,7 +273,8 @@ internal fun ShellHost.LauncherShell() {
     val searchMemory = remember(context) {
         GlobalSearchMemory(PreferencesGlobalSearchStorage(context.getSharedPreferences("global_search", Context.MODE_PRIVATE)))
     }
-    val searchOpen = screen == LauncherScreen.Search
+    val searchOpen = screen == LauncherScreen.Search || screen == LauncherScreen.EntertainmentSearch
+    val entertainmentSearch = screen == LauncherScreen.EntertainmentSearch
     // The search starts moving once its layer has drawn, so its first composition does not eat the animation.
     var searchReady by remember { mutableStateOf(false) }
     val searchPosition = animateFloatAsState(
@@ -598,7 +600,7 @@ internal fun ShellHost.LauncherShell() {
             finishDrag = ::finishShortcutDrag,
             openSearch = { screen = LauncherScreen.Search },
             modifier = homeSwipeModifier,
-            surface = if (searchVisible) Modifier.graphicsLayer {
+            surface = if (searchVisible && !entertainmentActive) Modifier.graphicsLayer {
                 // Blurs Home and its Dock under the global search; the wallpaper blurs in GlobalSearchLayer.
                 val radius = 24.dp.toPx() * searchPosition.value
                 renderEffect = if (radius > .5f) BlurEffect(radius, radius, TileMode.Clamp) else null
@@ -608,23 +610,10 @@ internal fun ShellHost.LauncherShell() {
                 alpha = entertainmentTransition.offset.value.coerceIn(0f, 1f)
             } else Modifier,
         )
-        if (searchVisible) {
-            GlobalSearchLayer(
-                position = { searchPosition.value },
-                open = searchOpen,
-                resumed = resumed,
-                apps = apps,
-                icons = icons,
-                memory = searchMemory,
-                launch = ::launch,
-                close = { screen = LauncherScreen.Home },
-                onDrawn = { searchReady = true },
-            )
-        }
         // Glass styles blur the wallpaper behind the Drawer, Smart Space, Studio and Entertainment Mode, in one place, since each
         // blur sets the same window flag. The global search has its own blur.
         val studioBlurs = studioVisible && (!studio.overHome || studio.homeSettingsExpanded || studioSheetShown)
-        if (glassLayers && !searchVisible && (drawerVisible || smartVisible || studioBlurs || entertainmentActive)) {
+        if (glassLayers && (!searchVisible || entertainmentActive) && (drawerVisible || smartVisible || studioBlurs || entertainmentActive)) {
             WallpaperBlur {
                 val studioBlur = when {
                     !studioBlurs -> 0f
@@ -705,7 +694,46 @@ internal fun ShellHost.LauncherShell() {
             packageManager = packageManager,
             actions = entertainmentActions,
             exit = { entertainmentExitRequested = true },
+            openSearch = { screen = LauncherScreen.EntertainmentSearch },
+            underSearch = { if (entertainmentActive && searchVisible) searchPosition.value else 0f },
+            searchOpen = entertainmentSearch,
         )
+        // The search sits above Entertainment Mode when opened from it, and above Home otherwise.
+        if (searchVisible) {
+            GlobalSearchLayer(
+                position = { searchPosition.value },
+                open = searchOpen,
+                resumed = resumed,
+                apps = apps,
+                icons = icons,
+                memory = searchMemory,
+                // From Entertainment Mode an app opens as the mode opens its own, so the mode is there on return.
+                launch = { app ->
+                    when (screen) {
+                        LauncherScreen.EntertainmentSearch -> {
+                            entertainmentActions.launch(app)
+                            screen = LauncherScreen.Entertainment
+                        }
+                        LauncherScreen.Search -> launch(app)
+                        // A search fading out no longer takes taps.
+                        else -> Unit
+                    }
+                },
+                // Only an open search closes: a second tap on the search while it fades out must not move on from
+                // where the first one returned, such as from Entertainment Mode to Home.
+                close = {
+                    when (screen) {
+                        LauncherScreen.EntertainmentSearch -> screen = LauncherScreen.Entertainment
+                        LauncherScreen.Search -> screen = LauncherScreen.Home
+                        else -> Unit
+                    }
+                },
+                // Over Entertainment Mode the wallpaper is already blurred by the mode.
+                blurWallpaper = !entertainmentActive,
+                onDrawn = { searchReady = true },
+            )
+        }
+        BackHandler(enabled = entertainmentSearch) { screen = LauncherScreen.Entertainment }
         if (showStudioControls) {
             StudioLayer(
                 navigation = studio,

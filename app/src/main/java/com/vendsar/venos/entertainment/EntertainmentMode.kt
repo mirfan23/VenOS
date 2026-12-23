@@ -5,6 +5,8 @@ import android.media.session.PlaybackState
 import android.os.SystemClock
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import com.vendsar.venos.home.FooterIndicator
+import com.vendsar.venos.home.HomePageIndicator
 import com.vendsar.venos.media.MusicBackgroundUsage
 import com.vendsar.venos.media.MusicListeningSlice
 import androidx.compose.animation.AnimatedContent
@@ -344,6 +346,10 @@ internal fun EntertainmentMode(
     musicWidget: (@Composable () -> Unit)?,
     configureWidget: (() -> Unit)?,
     removeWidget: (() -> Unit)?,
+    /** Opens the app search, which stands in for the Drawer here; null hides the pill. */
+    openSearch: (() -> Unit)? = null,
+    /** True while the app search is open over the mode: Back goes to the search. */
+    covered: Boolean = false,
 ) {
     val palette = LocalLauncherPalette.current
     val appContext = LocalContext.current.applicationContext
@@ -525,7 +531,7 @@ internal fun EntertainmentMode(
             }
         }
     }
-    PredictiveBackHandler(enabled = !editing && !socialOpen && !settingsOpen && !profilesOpen && !extraAppsOpen) { events ->
+    PredictiveBackHandler(enabled = !covered && !editing && !socialOpen && !settingsOpen && !profilesOpen && !extraAppsOpen) { events ->
         val target = latestBackTarget
         try {
             events.collect { latestBackProgress(target, it.progress) }
@@ -900,6 +906,17 @@ internal fun EntertainmentMode(
                         onDrillIn = ::openSpecializedStats,
                         close = { statsOpen = false },
                     )
+                }
+            }
+            // The search pill of Home, above the tabs as it sits above the Dock there. It makes way for the keyboard.
+            if (openSearch != null) {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = !imeVisible && !queueVisible,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    enter = fadeIn(tween(160)) + scaleIn(tween(160), initialScale = .85f),
+                    exit = fadeOut(tween(120)) + scaleOut(tween(120), targetScale = .85f),
+                ) {
+                    HomePageIndicator(FooterIndicator.Search, 0, 1, openSearch, Modifier.height(24.dp).testTag("entertainment-search-pill"))
                 }
             }
             Surface(

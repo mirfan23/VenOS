@@ -337,7 +337,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean("entertainment_active", screen == LauncherScreen.Entertainment && !entertainmentExitRequested)
+        val entertainment = screen == LauncherScreen.Entertainment || screen == LauncherScreen.EntertainmentSearch
+        outState.putBoolean("entertainment_active", entertainment && !entertainmentExitRequested)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -351,6 +352,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun returnToPrimaryHome() {
+        // Home closes a search opened from Entertainment Mode, which stays.
+        if (screen == LauncherScreen.EntertainmentSearch) screen = LauncherScreen.Entertainment
         if (screen == LauncherScreen.Entertainment) return
         screen = LauncherScreen.Home
         homeRequests++
@@ -358,7 +361,8 @@ class MainActivity : ComponentActivity() {
 
     private fun handleEntertainmentIntent(intent: Intent) {
         if (entertainmentExtras.isTileToggle(intent)) {
-            if (screen == LauncherScreen.Entertainment) {
+            if (screen == LauncherScreen.Entertainment || screen == LauncherScreen.EntertainmentSearch) {
+                screen = LauncherScreen.Entertainment
                 entertainmentExitRequested = true
             } else {
                 screen = LauncherScreen.Entertainment

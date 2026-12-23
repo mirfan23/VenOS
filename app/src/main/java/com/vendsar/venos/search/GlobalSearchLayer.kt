@@ -121,6 +121,8 @@ internal fun GlobalSearchLayer(
     launch: (LauncherApp) -> Unit,
     close: () -> Unit,
     onDrawn: () -> Unit,
+    /** False where the screen underneath already blurs the wallpaper. */
+    blurWallpaper: Boolean = true,
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -141,7 +143,7 @@ internal fun GlobalSearchLayer(
             keyboard?.show()
         } else keyboard?.hide()
     }
-    WallpaperBlur(position)
+    if (blurWallpaper) WallpaperBlur(position)
 
     var fileAccess by remember { mutableStateOf(hasFileAccess(context)) }
     LaunchedEffect(resumed) { if (resumed) fileAccess = hasFileAccess(context) }

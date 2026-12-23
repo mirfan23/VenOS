@@ -23,7 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -165,6 +167,12 @@ internal fun EntertainmentLayer(
     packageManager: PackageManager,
     actions: EntertainmentActions,
     exit: () -> Unit,
+    /** Opens the app search over the mode. */
+    openSearch: () -> Unit,
+    /** How far the app search has opened over the mode, from 0 to 1; the mode blurs and rests beneath it. */
+    underSearch: () -> Float,
+    /** True while that search is open, so Back and touches go to it. */
+    searchOpen: Boolean,
 ) {
     var widgetPicker by rememberSaveable { mutableStateOf(false) }
     if (active) {
@@ -180,6 +188,8 @@ internal fun EntertainmentLayer(
                 alpha = 1f - progress
                 shape = RoundedCornerShape(28.dp * progress)
                 clip = progress > 0f
+                val blur = 24.dp.toPx() * underSearch()
+                renderEffect = if (blur > .5f) BlurEffect(blur, blur, TileMode.Clamp) else null
             },
         ) {
             val profile = extras.profile
@@ -235,6 +245,8 @@ internal fun EntertainmentLayer(
                         },
                         onExitBackProgress = transition::followBack,
                         exitMode = exit,
+                        openSearch = openSearch,
+                        covered = searchOpen,
                         musicWidget = if (widgets.added) ({ widgets.Content() }) else null,
                         configureWidget = if (widgetProviders.isNotEmpty()) ({ widgetPicker = true }) else null,
                         removeWidget = if (widgets.added) widgets::remove else null,
