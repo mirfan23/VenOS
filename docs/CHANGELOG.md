@@ -17,6 +17,22 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 23 Desember 2026
 
+### Versi 0.10.0: Pratinjau geser saat widget dipindah
+
+Permintaan pengguna (23 Desember): saat widget dipindah, ikon di tempat tujuan bergeser sebagai pratinjau, seperti saat folder diperbesar.
+
+- Selama widget diseret di halamannya, halaman langsung menggambar susunan seandainya widget dijatuhkan di situ. Ikon dan folder yang tertimpa meluncur ke tempat barunya, dan kembali bila widget dibawa ke tempat lain. Drop menghasilkan susunan yang sama (`swapWithWideFolders`). Widget yang diseret tetap di slot asalnya agar gestur tidak terputus. HomeScreen menerima `placement` untuk menggambar dan `dragPlacement` untuk mengukur gerakan.
+- Perbaikan yang ditemukan saat pengujian:
+  - Di mode Edit, ikon yang dipratinjau masuk ke slot asal widget mendaftarkan pegangan seret dengan nomor slot yang sama, sehingga jari diukur dari ikon itu. Akibatnya widget hampir tidak bergerak. Pegangan item yang sedang diseret kini tidak bisa diganti (`registerHandle`).
+  - Saat widget dibawa ke halaman lain, potongan widget asli terlihat di tepi layar. Widget asli kini disembunyikan selama dibawa pergi.
+  - Garis sorot satu sel (sumber atau tujuan) tidak lagi digambar saat widget dipindah, karena kotak tempat mendarat sudah menunjukkan tujuannya (`homeEditTarget(marks)`).
+  - Garis sumber di slot asal widget tidak lagi menempel pada ikon yang dipratinjau di situ.
+- Verifikasi: build lulus, dan 228 tes unit lulus (1 dilewati). Lint 0 error, 89 warning (sama seperti sebelumnya). Di Xiaomi (build rilis 0.10.0):
+  - Di luar mode Edit, menyeret widget jadwal salat ke bawah membuat baris ikon naik ke baris lama widget, dan hasil drop sama dengan pratinjau.
+  - Di halaman 2, kartu bernama "Sajda" (nama aplikasi widget) mengikuti jari, tanpa potongan widget asli di tepi layar.
+  - Di mode Edit, widget terangkat, baris ikon bergeser sebagai pratinjau ke kedua arah, tanpa label teks dan tanpa sorot sel.
+  - Susunan Home dipulihkan.
+
 ### Versi 0.9.2: Widget terangkat dan mengikuti jari saat dipindah
 
 Perbaikan dari uji pindah widget di luar mode Edit (23 Desember).
@@ -30,7 +46,7 @@ Perbaikan dari uji pindah widget di luar mode Edit (23 Desember).
   - Di halaman 2 kartu seukuran widget mengikuti jari, dan widget mendarat di tempat kartu dilepas, di tengah halaman.
   - Saat dibawa kembali ke halaman 1, kotak tempat mendarat menunjuk baris kosong terdekat karena baris di bawah jari terisi ikon, dan widget mendarat di situ.
   - Susunan Home dipulihkan.
-  - Belum dilihat di perangkat: label nama aplikasi (build pertama memakai nama jenis widget, "Horizontal (all prayers)", lalu diganti) dan widget terangkat di mode Edit. Uji dihentikan karena pengguna sedang memakai HP.
+  - Label nama aplikasi dan widget terangkat di mode Edit belum dilihat karena pengguna sedang memakai HP. Keduanya diperiksa di 0.10.0.
 
 ## Pengembangan 22 Desember 2026
 

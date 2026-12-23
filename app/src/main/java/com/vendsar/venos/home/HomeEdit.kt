@@ -97,6 +97,9 @@ internal class HomeEditBoard {
     }
 
     fun registerHandle(source: HomeEditTarget, coordinates: LayoutCoordinates) {
+        // While an item is dragged, another item the page previews in its slot must not take over its handle,
+        // or the finger would be measured from that item instead of the lifted one.
+        if (drag?.source == source && handles[source]?.isAttached == true) return
         handles[source] = coordinates
     }
 
@@ -145,10 +148,12 @@ internal fun Modifier.homeEditTarget(
     target: HomeEditTarget,
     showIdleBorder: Boolean = true,
     empty: Boolean = false,
+    /** False while a widget or large folder moves: its landing box shows where it goes, not single cells. */
+    marks: Boolean = true,
 ): Modifier {
     if (board == null) return this
-    val destination = board.drag?.target == target
-    val source = board.drag?.source == target
+    val destination = marks && board.drag?.target == target
+    val source = marks && board.drag?.source == target
     val accent = LocalLauncherPalette.current.accent
     val shape = RoundedCornerShape(13.dp)
     val border by animateColorAsState(
@@ -325,6 +330,9 @@ internal fun Modifier.liftedByDrag(board: HomeEditBoard?, source: HomeEditTarget
         settle.animateTo(Offset.Zero, tween(260, easing = FastOutSlowInEasing))
     }
     val raise by animateFloatAsState(if (dragging) 1f else 0f, tween(180, easing = FastOutSlowInEasing), label = "Angkat item")
+    // Carried to another page, the item would show at the edge of its own page as it follows the finger; a card
+    // of its size stands in for it there instead.
+    val away = dragging && board?.edgeDropPage != null
     return zIndex(if (dragging || raise > 0f) 3f else 0f).graphicsLayer {
         val offset = when {
             move != null -> move.position - move.origin
@@ -333,6 +341,7 @@ internal fun Modifier.liftedByDrag(board: HomeEditBoard?, source: HomeEditTarget
         }
         translationX = offset.x
         translationY = offset.y
+        alpha = if (away) 0f else 1f
         scaleX = 1f + (LiftedScale - 1f) * raise
         scaleY = scaleX
         shadowElevation = 14.dp.toPx() * raise

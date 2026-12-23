@@ -169,7 +169,12 @@ internal fun HomeScreen(
     reportGridBounds: (androidx.compose.ui.geometry.Rect) -> Unit,
     gridColumns: Int,
     slotCount: Int,
+    /** Where items are drawn: while a widget is dragged, where they would go if it were dropped. */
     placement: HomeGridPlacement,
+    /** Where items are now, which a drag measures from. */
+    dragPlacement: HomeGridPlacement,
+    /** Tells the widget being dragged on this page, from its slot to where it would land, or null. */
+    reportWidgetMove: (Pair<Int, Int>?) -> Unit,
     atmosphere: AtmosphereState,
     atmosphereVisible: Boolean,
     onBackgroundLongPress: (() -> Unit)?,
@@ -227,7 +232,7 @@ internal fun HomeScreen(
     val gridGeometry = remember { HomeGridGeometry() }
     // A widget or large folder moves by how far the finger went, so the part held stays under the finger.
     fun largeItemDestination(anchor: Int, move: HomeEditMove): Int? {
-        val span = placement.spanAt(anchor)
+        val span = dragPlacement.spanAt(anchor)
         val bounds = gridGeometry.coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: return null
         val cellWidth = bounds.width / gridColumns
         val cellHeight = bounds.height / gridRows
@@ -239,7 +244,7 @@ internal fun HomeScreen(
     }
     fun moveWith(board: HomeEditBoard?): (HomeEditTarget, HomeEditTarget) -> Unit = { source, target ->
         val move = board?.drag ?: board?.lastMove
-        if (source is HomeEditTarget.Grid && target is HomeEditTarget.Grid && source.slot in placement.anchors && move != null) {
+        if (source is HomeEditTarget.Grid && target is HomeEditTarget.Grid && source.slot in dragPlacement.anchors && move != null) {
             largeItemDestination(source.slot, move)?.takeIf { it != source.slot }?.let { moveEditItem(source, HomeEditTarget.Grid(it)) }
         } else moveEditItem(source, target)
     }
@@ -569,6 +574,9 @@ internal fun HomeScreen(
                         },
                     )
                 }
+                // The widget being dragged keeps its slot while the page previews the move around it.
+                val draggedWidget = ((editBoard ?: directWidgetBoard)?.drag?.source as? HomeEditTarget.Grid)?.slot
+                    ?.takeIf { widgetKeys.getOrNull(it) != null }
                 Column(Modifier.fillMaxSize()) {
                     repeat(rows) { row ->
                         Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -577,12 +585,13 @@ internal fun HomeScreen(
                                 val app = slots.getOrNull(index)
                                 val folder = folderSlots.getOrNull(index)
                                 val reserved = index in placement.anchors || placement.coveredAnchor(index) != null ||
-                                    index == folderResizing.anchor || widgetKeys.getOrNull(index) != null
+                                    index == folderResizing.anchor || (widgetKeys.getOrNull(index) != null && index != draggedWidget)
                                 if (reserved) {
                                     // Still a target, so a widget or large folder can move over cells it covers.
                                     Spacer(Modifier.weight(1f).fillMaxHeight()
-                                        .homeEditTarget(gridEditBoard, HomeEditTarget.Grid(index), showIdleBorder = false)
-                                        .homeEditTarget(directWidgetBoard.takeIf { editBoard == null }, HomeEditTarget.Grid(index), showIdleBorder = false))
+                                        .homeEditTarget(gridEditBoard, HomeEditTarget.Grid(index), showIdleBorder = false, marks = draggedWidget == null)
+                                        .homeEditTarget(directWidgetBoard.takeIf { editBoard == null }, HomeEditTarget.Grid(index),
+                                            showIdleBorder = false, marks = draggedWidget == null))
                                     return@cell
                                 }
                                 val editTarget = HomeEditTarget.Grid(index)
@@ -598,9 +607,13 @@ internal fun HomeScreen(
                                         if (index < slotCount) {
                                             Modifier.fillMaxHeight()
                                                 .then(if (editBoard != null) Modifier.padding(2.dp) else Modifier)
-                                                .homeEditTarget(gridEditBoard, editTarget, showIdleBorder = editBoard != null,
-                                                    empty = app == null && folder == null)
-                                                .homeEditTarget(directWidgetBoard.takeIf { editBoard == null }, editTarget, showIdleBorder = false)
+                                                // The dragged widget's own slot is not marked as its source when the preview
+                                                // moved another item into it.
+                                                .homeEditTarget(gridEditBoard.takeIf { index != draggedWidget }, editTarget,
+                                                    showIdleBorder = editBoard != null, empty = app == null && folder == null,
+                                                    marks = draggedWidget == null)
+                                                .homeEditTarget(directWidgetBoard.takeIf { editBoard == null && index != draggedWidget },
+                                                    editTarget, showIdleBorder = false, marks = draggedWidget == null)
                                         } else Modifier,
                                     ),
                                     contentAlignment = Alignment.Center,
@@ -693,7 +706,7 @@ internal fun HomeScreen(
                     // While its handle is dragged the widget follows the finger, then settles to the chosen size.
                     val area = if (index == folderResizing.anchor) with(density) {
                         DpSize(folderResizing.size.width.toDp(), folderResizing.size.height.toDp())
-                    } else spanArea(placement.spanAt(index))
+                    } else spanArea((if (index == draggedWidget) dragPlacement else placement).spanAt(index))
                     androidx.compose.runtime.key(key) {
                         WidgetAt(index, key, item, area, cellWidth, cellHeight)
                     }
@@ -701,9 +714,10 @@ internal fun HomeScreen(
                 // Where a dragged widget or large folder will land, drawn over the cells it will cover.
                 val landing = (editBoard ?: directWidgetBoard)?.drag?.let { move ->
                     val source = (move.source as? HomeEditTarget.Grid)?.slot ?: return@let null
-                    if (source !in placement.anchors || move.target == null) return@let null
-                    largeItemDestination(source, move)?.let { it to placement.spanAt(source) }
+                    if (source !in dragPlacement.anchors || move.target == null) return@let null
+                    largeItemDestination(source, move)?.let { it to dragPlacement.spanAt(source) }
                 }
+                SideEffect { reportWidgetMove(landing?.first?.let { to -> draggedWidget?.let { it to to } }) }
                 // An item carried here from another page lands under the finger when it fits, or in the closest free place.
                 val incomingLanding = incoming?.let { (move, span) ->
                     val grid = gridCoordinates[0]?.takeIf { it.isAttached } ?: return@let null

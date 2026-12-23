@@ -265,6 +265,17 @@ private fun HomePage(
     val shownSlots = resizePreview?.slots ?: page.slots
     val shownFolders = resizePreview?.folders ?: layout.folders
     val shownWidgets = resizePreview?.widgets?.takeIf { it.isNotEmpty() } ?: layout.widgets
+    // While a widget is dragged over its page, the page shows where everything else would go if it were dropped
+    // there, as a folder being resized does. The widget itself stays in its own slot so its gesture goes on.
+    var widgetMove by remember(page.id) { mutableStateOf<Pair<Int, Int>?>(null) }
+    val movePreview = widgetMove?.let { (from, to) ->
+        val key = shownSlots.getOrNull(from)?.takeIf { it in shownWidgets } ?: return@let null
+        val moved = shownSlots.swapWithWideFolders(from, to, layout.columns, layout.rows, shownFolders, shownWidgets)
+        if (moved.indexOf(key) != to) return@let null
+        Triple(from, key, moved)
+    }
+    val laidSlots = movePreview?.third ?: shownSlots
+    val drawnSlots = movePreview?.let { (_, key, moved) -> moved.setHomeSlot(moved.indexOf(key), EmptyHomeSlot) } ?: shownSlots
     val noRoomToUngroup = stringResource(R.string.home_edit_no_room_ungroup)
     // Smallest and largest size of a widget: what a VenOS widget needs, or what an Android widget allows, up to the grid.
     fun widgetLimits(widget: HomeWidget): Pair<FolderSpan, FolderSpan> = when (widget.kind) {
@@ -274,9 +285,13 @@ private fun HomePage(
     }
     HomeScreen(
         footerHeight = footerHeight,
-        slots = shownSlots.map(appsByKey::get),
-        folderSlots = shownSlots.map(shownFolders::get),
-        widgetKeys = shownSlots.map { key -> key.takeIf { it in shownWidgets } },
+        slots = drawnSlots.map(appsByKey::get),
+        folderSlots = drawnSlots.map(shownFolders::get),
+        widgetKeys = drawnSlots.map { key -> key.takeIf { it in shownWidgets } }.let { keys ->
+            val (from, key) = movePreview ?: return@let keys
+            keys.toMutableList().also { if (from in it.indices) it[from] = key }
+        },
+        reportWidgetMove = { move -> if (widgetMove != move) widgetMove = move },
         appsByKey = appsByKey,
         renameFolder = { slot, name -> layout.renameFolder(pageIndex, slot, name) },
         saveFolder = { slot, folder ->
@@ -304,7 +319,10 @@ private fun HomePage(
         reportGridBounds = { gridBounds[page.id] = it },
         gridColumns = layout.columns,
         slotCount = layout.capacity,
-        placement = remember(shownSlots, layout.columns, layout.rows, shownFolders, shownWidgets) {
+        placement = remember(laidSlots, layout.columns, layout.rows, shownFolders, shownWidgets) {
+            laidSlots.gridPlacement(layout.columns, layout.rows, shownFolders, shownWidgets)
+        },
+        dragPlacement = remember(shownSlots, layout.columns, layout.rows, shownFolders, shownWidgets) {
             shownSlots.gridPlacement(layout.columns, layout.rows, shownFolders, shownWidgets)
         },
         atmosphere = atmosphere,
