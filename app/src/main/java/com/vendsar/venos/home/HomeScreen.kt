@@ -13,6 +13,7 @@ import androidx.compose.foundation.BorderStroke
 import android.content.res.Configuration
 import android.widget.TextClock
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -511,8 +512,11 @@ internal fun HomeScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Box(
-                            Modifier.fillMaxWidth().then(if (item.kind == HomeWidgetKind.Android) Modifier.fillMaxHeight() else Modifier)
-                                .then(rainSurfaces.edge("widget-$key", showRainImpacts)),
+                            Modifier.fillMaxWidth().then(
+                                if (item.kind == HomeWidgetKind.Android) Modifier.fillMaxHeight()
+                                // The card wraps its parts, so a part shown or hidden grows or shrinks the card itself.
+                                else Modifier.animateContentSize(tween(220, easing = FastOutSlowInEasing)),
+                            ).then(rainSurfaces.edge("widget-$key", showRainImpacts)),
                             contentAlignment = Alignment.Center,
                         ) {
                             when (item.kind) {

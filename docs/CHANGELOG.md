@@ -17,6 +17,14 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 22 Desember 2026
 
+### Versi 0.9.1: Animasi tinggi Ringkasan
+
+- Perbaikan: animasi ukuran di 0.9.0 dipasang di kotak sel widget, padahal kotak itu transparan. Kartu Ringkasan mengikuti tinggi isinya sendiri, sehingga di layar kartunya tetap melompat. Sekarang kartu itu sendiri yang mengecil atau membesar (`animateContentSize`, 220 ms, mengikuti skala durasi animator) saat bagian disembunyikan atau ditampilkan.
+- Verifikasi: build lulus, dan 227 tes unit lulus (1 dilewati). Di Xiaomi (build rilis 0.9.1), dengan skala durasi animator sementara diubah ke 10×:
+  - Saat Perangkat disembunyikan, tangkapan di tengah gerakan menunjukkan kartu mengecil dengan bagian bawahnya terpotong, lalu berhenti di tinggi barunya.
+  - Saat Perangkat ditampilkan, kartu membesar secara bertahap.
+  - Skala animator dikembalikan ke 1.0, dan Ringkasan kembali menampilkan ketiga bagian.
+
 ### Versi 0.9.0: Bagian Ringkasan bisa dipilih (Tahap 2c)
 
 Keputusan pengguna (22 Desember 2026): Ringkasan tidak dipecah menjadi tiga widget. Ringkasan tetap satu widget, dan bagiannya dipilih lewat sakelar.
@@ -30,7 +38,7 @@ Keputusan pengguna (22 Desember 2026): Ringkasan tidak dipecah menjadi tiga widg
   - Menyembunyikan Media menyisakan Cuaca dan Perangkat dalam 2 baris.
   - Menyembunyikan Perangkat membuat Ringkasan menjadi 1 baris, baris di bawahnya kosong, dan menu tidak lagi menawarkan "Sembunyikan Cuaca".
   - Menampilkan Media lalu Perangkat mengembalikan Ringkasan seperti semula.
-  - Build dengan animasi sudah terpasang, tetapi pengujiannya dihentikan karena layar beralih ke aplikasi bank saat percobaan tekan lama. Animasi ukuran perlu dilihat langsung.
+  - Build dengan animasi sudah terpasang, tetapi pengujiannya dihentikan karena layar beralih ke aplikasi bank saat percobaan tekan lama. Pengguna kemudian melaporkan animasinya belum jalan; diperbaiki di 0.9.1.
 
 ### Versi 0.8.0: Ubah ukuran widget Home (Tahap 2b)
 
