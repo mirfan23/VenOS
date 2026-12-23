@@ -15,6 +15,23 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - [Verifikasi awal](#verifikasi-awal--1-desember-2026)
 - [Riwayat per versi](#catatan-perubahan)
 
+## Pengembangan 23 Desember 2026
+
+### Versi 0.9.2: Widget terangkat dan mengikuti jari saat dipindah
+
+Perbaikan dari uji pindah widget di luar mode Edit (23 Desember).
+
+- Widget, baik di luar maupun di dalam mode Edit, dan folder besar di mode Edit kini terangkat saat diseret: sedikit membesar (1,04×), berbayang, dan bergerak bersama jari (`liftedByDrag`). Sebelumnya widget hanya memudar di tempat asalnya, dan yang bergerak hanya kotak tempat mendarat. Setelah dilepas, item meluncur dari posisi jari ke selnya (260 ms, mengikuti skala durasi animator). Di mode Edit, label teks di dekat jari tidak lagi muncul untuk item yang terangkat.
+- Saat widget dibawa ke halaman lain lewat tepi layar, widget aslinya tertinggal di halamannya. Karena itu sebuah kartu kaca seukuran widget, dengan namanya, mengikuti jari di halaman tujuan.
+- Kotak tempat mendarat di halaman tujuan kini digambar di kisi, di sel di bawah jari bila muat, atau di tempat kosong terdekat. Drop memakai sel yang sama (`HomeEditBoard.incomingCell` → `moveAcrossPages(preferred)`). Sebelumnya, setiap kali dibawa ke halaman lain, widget selalu mendarat di tempat kosong pertama. Selain itu, pratinjau lama berupa pita di atas kisi menggeser kisi ke bawah dan terlihat seperti kotak di baris paling atas.
+- Label widget Android memakai nama aplikasinya (misalnya Muslim Pro), juga di tombol ⊖ untuk pembaca layar. Sebelumnya labelnya selalu "Widget Android".
+- Verifikasi: build lulus, dan 228 tes unit lulus (1 dilewati), termasuk tes baru untuk pendaratan di sel pilihan di halaman lain. Lint 0 error, 89 warning (sama seperti sebelumnya). Di Xiaomi (build rilis 0.9.2), di luar mode Edit:
+  - Widget jadwal salat terangkat dan mengikuti jari di atas baris ikon, dengan kotak tempat mendarat di bawahnya. Setelah dilepas, widget bertukar tempat dengan baris ikon.
+  - Di halaman 2 kartu seukuran widget mengikuti jari, dan widget mendarat di tempat kartu dilepas, di tengah halaman.
+  - Saat dibawa kembali ke halaman 1, kotak tempat mendarat menunjuk baris kosong terdekat karena baris di bawah jari terisi ikon, dan widget mendarat di situ.
+  - Susunan Home dipulihkan.
+  - Belum dilihat di perangkat: label nama aplikasi (build pertama memakai nama jenis widget, "Horizontal (all prayers)", lalu diganti) dan widget terangkat di mode Edit. Uji dihentikan karena pengguna sedang memakai HP.
+
 ## Pengembangan 22 Desember 2026
 
 ### Versi 0.9.1: Animasi tinggi Ringkasan

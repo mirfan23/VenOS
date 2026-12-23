@@ -156,7 +156,12 @@ internal fun HomeScreen(
     renameFolder: (Int, String) -> Unit,
     saveFolder: (Int, HomeFolder) -> Unit,
     /** Label of a widget dragged here from another page, shown where it will land. */
-    incomingWidget: String?,
+    /** A widget or large folder carried here from another page, with its size, or null. */
+    incoming: Pair<HomeEditMove, FolderSpan>?,
+    /** Tells where [incoming] would land on this page. */
+    reportIncomingCell: (Int?) -> Unit,
+    /** The name shown for a widget: its app's name for an Android widget. */
+    widgetLabel: (HomeWidget) -> String,
     reorderFolder: (Int, List<String>) -> Unit,
     moveFromFolder: (LauncherApp) -> Unit,
     highlightedSlot: Int?,
@@ -428,17 +433,6 @@ internal fun HomeScreen(
 
             }
         }
-        val widgetDropPreview: @Composable () -> Unit = {
-            androidx.compose.animation.AnimatedVisibility(incomingWidget != null) {
-                Text(
-                    incomingWidget.orEmpty(),
-                    Modifier.fillMaxWidth().testTag("home-widget-drop-preview").padding(vertical = 5.dp)
-                        .background(palette.glass, RoundedCornerShape(14.dp))
-                        .border(2.dp, palette.accent, RoundedCornerShape(14.dp)).padding(10.dp),
-                    color = palette.accent,
-                )
-            }
-        }
         val shortcuts: @Composable (Modifier) -> Unit = { modifier ->
             val rows = gridRows
             val gridDensity = LocalDensity.current
@@ -489,8 +483,7 @@ internal fun HomeScreen(
                 @Composable
                 fun WidgetAt(index: Int, key: String, item: HomeWidget, area: DpSize, cellWidth: Dp, cellHeight: Dp) {
                     val target = HomeEditTarget.Grid(index)
-                    val label = item.kind.label
-                    val moving = (editBoard ?: directWidgetBoard)?.drag?.source == target
+                    val label = widgetLabel(item)
                     // A widget that changes size from its menu, such as a Summary that hides a part, grows or shrinks
                     // into its new cells. While its handle is dragged it follows the finger instead.
                     val handled = index == folderResizing.anchor
@@ -501,13 +494,13 @@ internal fun HomeScreen(
                             .size(shownWidth, shownHeight)
                             .then(if (index == folderResizing.anchor) Modifier.zIndex(1f) else Modifier
                                 .slideFromLastCell(key, index, gridGeometry, gridHistory))
+                            .liftedByDrag(editBoard ?: directWidgetBoard, target)
                             .occupiedBy("widget-$key")
                             .testTag("home-widget-${item.kind.name}")
                             .then(if (editBoard == null && directWidgetBoard != null) {
                                 Modifier.homeHoldDrag(directWidgetBoard, target, label, moveWith(directWidgetBoard),
                                     onHold = { widgetSelection = index })
                             } else Modifier)
-                            .graphicsLayer { alpha = if (moving) .45f else 1f }
                             .padding(horizontal = WidgetInsetX, vertical = WidgetInsetY),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -679,6 +672,7 @@ internal fun HomeScreen(
                         Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
                             .size(area)
                             .slideFromLastCell(folder.apps.joinToString(), index, gridGeometry, gridHistory)
+                            .liftedByDrag(editBoard, target)
                             .occupiedBy("slot-$index")
                             .homeEditTarget(gridEditBoard, target, showIdleBorder = editBoard != null)
                             .then(if (isDragging && highlightedSlot == index) {
@@ -710,8 +704,17 @@ internal fun HomeScreen(
                     if (source !in placement.anchors || move.target == null) return@let null
                     largeItemDestination(source, move)?.let { it to placement.spanAt(source) }
                 }
-                if (landing != null) {
-                    val (anchor, span) = landing
+                // An item carried here from another page lands under the finger when it fits, or in the closest free place.
+                val incomingLanding = incoming?.let { (move, span) ->
+                    val grid = gridCoordinates[0]?.takeIf { it.isAttached } ?: return@let null
+                    if (gridGeometry.cellWidth <= 0f || gridGeometry.cellHeight <= 0f) return@let null
+                    val topLeft = grid.localPositionOf(grid.findRootCoordinates(), move.originBounds.topLeft + (move.position - move.origin))
+                    val column = (topLeft.x / gridGeometry.cellWidth).roundToInt().coerceIn(0, (gridColumns - span.width).coerceAtLeast(0))
+                    val row = (topLeft.y / gridGeometry.cellHeight).roundToInt().coerceIn(0, (gridRows - span.height).coerceAtLeast(0))
+                    placement.firstFree(span, preferred = row * gridColumns + column)?.let { it to span }
+                }
+                SideEffect { if (incoming != null) reportIncomingCell(incomingLanding?.first) }
+                (landing ?: incomingLanding)?.let { (anchor, span) ->
                     Box(
                         Modifier.offset(x = cellWidth * (anchor % gridColumns), y = cellHeight * (anchor / gridColumns))
                             .size(spanArea(span)).padding(3.dp)
@@ -767,7 +770,6 @@ internal fun HomeScreen(
             Row(contentModifier, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(.9f).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     header()
-                    widgetDropPreview()
                 }
                 Column(Modifier.weight(1.1f).fillMaxHeight()) {
                     shortcuts(Modifier.weight(1f))
@@ -777,7 +779,6 @@ internal fun HomeScreen(
         } else {
             Column(contentModifier, verticalArrangement = Arrangement.SpaceBetween) {
                 header()
-                widgetDropPreview()
                 shortcuts(Modifier.weight(1f).padding(top = 8.dp))
                 Spacer(Modifier.height(footerHeight))
             }

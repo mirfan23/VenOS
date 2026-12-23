@@ -44,6 +44,8 @@ internal fun List<HomePage>.encodeHomePages(): String = JSONArray().apply {
 internal fun List<HomePage>.moveAcrossPages(
     from: Int, to: Int, source: HomeEditTarget, columns: Int, rows: Int,
     folders: Map<String, HomeFolder> = emptyMap(), widgets: Map<String, HomeWidget> = emptyMap(),
+    /** The cell to land in, or the free place closest to it; the first free place when null. */
+    preferred: Int? = null,
 ): List<HomePage> {
     if (from == to) return this
     val origin = getOrNull(from) ?: return this
@@ -52,7 +54,7 @@ internal fun List<HomePage>.moveAcrossPages(
         is HomeEditTarget.Grid -> {
             val item = origin.slots.getOrNull(source.slot)?.takeUnless { it == EmptyHomeSlot } ?: return this
             val free = destination.slots.gridPlacement(columns, rows, folders, widgets)
-                .firstFree(itemSpan(item, folders, widgets)) ?: return this
+                .firstFree(itemSpan(item, folders, widgets), preferred) ?: return this
             mapIndexed { index, page ->
                 when (index) {
                     from -> page.copy(slots = page.slots.setHomeSlot(source.slot, EmptyHomeSlot))

@@ -136,6 +136,19 @@ class HomeWidgetsTest {
     }
 
     @Test
+    fun aWidgetCarriedToAnotherPageLandsUnderTheFinger() {
+        val widgets = mapOf("w" to android)
+        val pages = listOf(HomePage("a", listOf("w")), HomePage("b", listOf("x")))
+        // Under the finger, row 3 of the next page.
+        val moved = pages.moveAcrossPages(0, 1, HomeEditTarget.Grid(0), 5, 7, emptyMap(), widgets, preferred = 15)
+        assertEquals(15, moved[1].slots.indexOf("w"))
+        assertTrue("w" !in moved[0].slots)
+        // Without a preferred cell it takes the first place that fits, beside x.
+        val first = pages.moveAcrossPages(0, 1, HomeEditTarget.Grid(0), 5, 7, emptyMap(), widgets)
+        assertEquals(1, first[1].slots.indexOf("w"))
+    }
+
+    @Test
     fun widgetsAreNoPlaceForApps() {
         val arrangement = HomeArrangement(listOf("widget-a"), emptyMap())
         assertEquals(arrangement, arrangement.drop("app", 0) { "folder:new" })

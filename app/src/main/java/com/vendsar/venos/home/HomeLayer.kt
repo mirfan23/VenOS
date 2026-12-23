@@ -282,7 +282,17 @@ private fun HomePage(
         saveFolder = { slot, folder ->
             if (!layout.updateFolderLayout(pageIndex, slot, folder)) host.toast("Tidak ada ruang untuk ukuran folder ini.")
         },
-        incomingWidget = widgetDrag.board.drag?.label?.takeIf { widgetDrag.edgePage == pageIndex },
+        incoming = widgetDrag.board.drag?.takeIf { widgetDrag.edgePage == pageIndex }?.let { move ->
+            val from = widgetDrag.origin ?: return@let null
+            val slot = (move.source as? HomeEditTarget.Grid)?.slot ?: return@let null
+            val key = layout.pages.getOrNull(from)?.slots?.getOrNull(slot)?.takeUnless { it == EmptyHomeSlot } ?: return@let null
+            move to itemSpan(key, layout.folders, layout.widgets)
+        },
+        reportIncomingCell = { widgetDrag.board.incomingCell = it },
+        widgetLabel = { widget ->
+            if (widget.kind == HomeWidgetKind.Android) androidWidget.labelOf(widget.appWidgetId) ?: widget.kind.label
+            else widget.kind.label
+        },
         reorderFolder = { slot, ordered -> layout.reorderFolder(pageIndex, slot, ordered) },
         moveFromFolder = { app ->
             if (!layout.moveOutOfFolder(pageIndex, app.key)) host.toast("Kosongkan satu slot di Home dulu.")
@@ -321,7 +331,8 @@ private fun HomePage(
                     else -> Unit
                 }
                 target is HomeEditTarget.Page -> {
-                    if (layout.moveToPage(pageIndex, target.index, source)) {
+                    val cell = widgetDrag.board.incomingCell.takeIf { widgetDrag.edgePage == target.index }
+                    if (layout.moveToPage(pageIndex, target.index, source, cell)) {
                         if (widgetDrag.moving) widgetDrag.landedOnPage()
                         goToPage(target.index)
                     } else host.toast("Halaman tujuan tidak punya slot kosong.")

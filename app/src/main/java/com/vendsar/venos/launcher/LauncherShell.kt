@@ -81,6 +81,7 @@ import com.vendsar.venos.home.newHomeWidgetKey
 import com.vendsar.venos.home.HomeEditBoard
 import com.vendsar.venos.home.HomeEditGhost
 import com.vendsar.venos.home.HomeEditTarget
+import com.vendsar.venos.home.itemSpan
 import com.vendsar.venos.home.HomePage
 import com.vendsar.venos.home.SwipeDirection
 import com.vendsar.venos.home.defaultDock
@@ -721,8 +722,14 @@ internal fun ShellHost.LauncherShell() {
                 close = ::closeStudio,
             )
         }
-        if (editingHome) editBoard.drag?.let { HomeEditGhost(it) }
-        if (widgetEdgePage != null) directWidgetBoard.drag?.let { HomeEditGhost(it) }
+        if (editingHome) editBoard.drag?.let { move ->
+            // Widgets and large folders lift and follow the finger themselves; icons get a name tag.
+            val key = (move.source as? HomeEditTarget.Grid)?.slot?.let { homeLayout.pages.getOrNull(homeLayout.pageIndex)?.slots?.getOrNull(it) }
+            val lifted = key != null && (key in homeLayout.widgets || !itemSpan(key, homeLayout.folders, homeLayout.widgets).isSingle)
+            if (!lifted) HomeEditGhost(move)
+        }
+        // On another page the lifted widget stays behind on its own, so a card of its size follows the finger.
+        if (widgetEdgePage != null) directWidgetBoard.drag?.let { HomeEditGhost(it, lifted = true) }
         StudioPreviewLayer(preview, studio)
         WidgetUndoBar(undoWidget != null, ::undoWidgetRemoval, Modifier.align(Alignment.BottomCenter))
     }

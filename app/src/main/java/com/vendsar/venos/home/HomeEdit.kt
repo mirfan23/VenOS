@@ -1,6 +1,21 @@
 package com.vendsar.venos.home
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.background
@@ -60,6 +75,8 @@ internal data class HomeEditMove(
     val position: Offset,
     val label: String,
     val origin: Offset = position,
+    /** Where the dragged item sat when the drag began, in the root. */
+    val originBounds: Rect = Rect.Zero,
 )
 
 @Stable
@@ -84,12 +101,22 @@ internal class HomeEditBoard {
     }
 
     fun update(source: HomeEditTarget, point: Offset, label: String) {
-        val position = handles[source]?.takeIf { it.isAttached }?.localToRoot(point) ?: return
+        val handle = handles[source]?.takeIf { it.isAttached } ?: return
+        val position = handle.localToRoot(point)
+        val previous = drag?.takeIf { it.source == source }
+        if (previous == null) incomingCell = null
         drag = HomeEditMove(
             source, targetAt(source, position), position, label,
-            drag?.takeIf { it.source == source }?.origin ?: position,
+            previous?.origin ?: position,
+            previous?.originBounds ?: handle.boundsInRoot(),
         )
     }
+
+    /**
+     * The cell where an item dragged to another page lands there, under the finger when it fits, written by
+     * that page as it draws the landing place, so the drop and the preview agree.
+     */
+    var incomingCell: Int? = null
 
     private fun targetAt(source: HomeEditTarget, position: Offset): HomeEditTarget? =
         positions[HomeEditTarget.Remove]?.takeIf { it.isAttached && it.boundsInRoot().contains(position) }
@@ -233,7 +260,11 @@ internal fun Modifier.homeHoldDrag(
 }
 
 @Composable
-internal fun HomeEditGhost(move: HomeEditMove) {
+internal fun HomeEditGhost(move: HomeEditMove, lifted: Boolean = false) {
+    if (lifted) {
+        LiftedGhost(move)
+        return
+    }
     val palette = LocalLauncherPalette.current
     Box(
         Modifier.offset { IntOffset((move.position.x + 8.dp.toPx()).roundToInt(), (move.position.y - 34.dp.toPx()).roundToInt()) }
@@ -250,3 +281,64 @@ internal fun List<String>.swapHomeSlots(source: Int, target: Int): List<String> 
     val replacement = getOrNull(target) ?: EmptyHomeSlot
     return setHomeSlot(target, item).setHomeSlot(source, replacement)
 }
+
+/**
+ * A widget or large folder carried to another page, where the item itself stays behind on its own page:
+ * a glass card of its size under the finger, named after it.
+ */
+@Composable
+private fun LiftedGhost(move: HomeEditMove) {
+    val palette = LocalLauncherPalette.current
+    val density = LocalDensity.current
+    val bounds = move.originBounds
+    val delta = move.position - move.origin
+    Box(
+        Modifier.offset { IntOffset((bounds.left + delta.x).roundToInt(), (bounds.top + delta.y).roundToInt()) }
+            .size(with(density) { DpSize(bounds.width.toDp(), bounds.height.toDp()) })
+            .padding(4.dp)
+            .graphicsLayer { scaleX = LiftedScale; scaleY = LiftedScale }
+            .background(palette.glass, RoundedCornerShape(20.dp))
+            .border(2.dp, palette.accent, RoundedCornerShape(20.dp))
+            .semantics { hideFromAccessibility() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(move.label, color = Color.White, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/**
+ * Lifts a widget or large folder off the grid while [board] drags it: it grows a little, casts a shadow and
+ * moves with the finger. On release it glides from where the finger left it into its cell, together with
+ * the slide of the grid when it moved to another cell.
+ */
+@Composable
+internal fun Modifier.liftedByDrag(board: HomeEditBoard?, source: HomeEditTarget): Modifier {
+    val move = board?.drag?.takeIf { it.source == source }
+    val dragging = move != null
+    val left = remember { arrayOf(Offset.Zero) }
+    if (move != null) left[0] = move.position - move.origin
+    val settle = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    LaunchedEffect(dragging) {
+        if (dragging || left[0] == Offset.Zero) return@LaunchedEffect
+        settle.snapTo(left[0])
+        left[0] = Offset.Zero
+        settle.animateTo(Offset.Zero, tween(260, easing = FastOutSlowInEasing))
+    }
+    val raise by animateFloatAsState(if (dragging) 1f else 0f, tween(180, easing = FastOutSlowInEasing), label = "Angkat item")
+    return zIndex(if (dragging || raise > 0f) 3f else 0f).graphicsLayer {
+        val offset = when {
+            move != null -> move.position - move.origin
+            left[0] != Offset.Zero -> left[0]
+            else -> settle.value
+        }
+        translationX = offset.x
+        translationY = offset.y
+        scaleX = 1f + (LiftedScale - 1f) * raise
+        scaleY = scaleX
+        shadowElevation = 14.dp.toPx() * raise
+        shape = RoundedCornerShape(22.dp)
+        clip = false
+    }
+}
+
+private const val LiftedScale = 1.04f

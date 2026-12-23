@@ -199,6 +199,15 @@ internal class HomeWidgetHosting(
         return width.coerceAtMost(columns) to height
     }
 
+    /** The name of the app the widget comes from, such as "Muslim Pro", which says more than the widget's own name. */
+    fun labelOf(widget: Int): String? {
+        val info = manager.getAppWidgetInfo(widget) ?: return null
+        val packages = activity.packageManager
+        return runCatching {
+            packages.getApplicationLabel(packages.getApplicationInfo(info.provider.packageName, 0)).toString()
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: info.loadLabel(packages)?.takeIf { it.isNotBlank() }
+    }
+
     /**
      * The smallest cells the widget's own layout allows, from its minimum resize size. Any widget may grow up
      * to the whole grid, as in HyperOS, even when its app declares no resizing.

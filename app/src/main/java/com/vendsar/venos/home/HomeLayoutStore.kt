@@ -303,8 +303,8 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
     }
 
     /** Moves a grid item to page [to]. Returns false when that page has no room for it. */
-    fun moveToPage(from: Int, to: Int, source: HomeEditTarget): Boolean {
-        val moved = pages.moveAcrossPages(from, to, source, columns, rows, folders, widgets)
+    fun moveToPage(from: Int, to: Int, source: HomeEditTarget, preferred: Int? = null): Boolean {
+        val moved = pages.moveAcrossPages(from, to, source, columns, rows, folders, widgets, preferred)
         if (moved == pages) return false
         savePages(moved)
         return true
