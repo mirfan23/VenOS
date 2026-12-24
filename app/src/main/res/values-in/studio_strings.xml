@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_opacity_summary">Laci %1$d%% · Smart Space %2$d%%</string>
+    <string name="studio_title">VenOS Studio</string>
+    <string name="studio_adaptive_theme">Tema Adaptif</string>
+    <string name="studio_adaptive_intelligent">Cerdas</string>
+    <string name="studio_adaptive_dominant">Dominan</string>
+    <string name="studio_adaptive_atmospheric">Atmosferik</string>
+    <string name="studio_adaptive_custom">Kustom</string>
+    <string name="studio_adaptive_reference">Memakai foto referensi untuk wallpaper Home ini.</string>
+    <string name="studio_adaptive_auto">Warna otomatis mengikuti wallpaper Home, termasuk dari Galeri.</string>
+    <string name="studio_page_remove_title">Hapus halaman %1$d?</string>
+    <string name="studio_page_remove_items">Ikon, folder, dan widget pada halaman ini akan dilepas dari Home.</string>
+    <string name="studio_page_remove_empty">Halaman ini kosong.</string>
+    <string name="studio_page_remove">Hapus</string>
+    <string name="studio_page_drag_hint">Seret ikon, folder, atau widget ke pratinjau halaman tujuan.</string>
+    <string name="studio_page_primary">Utama</string>
+    <string name="studio_page_remove_description">Hapus halaman %1$d</string>
+    <string name="studio_page_add">Tambah halaman</string>
+    <string name="studio_page_move_left">Ke kiri</string>
+    <string name="studio_page_move_right">Ke kanan</string>
+    <string name="studio_opacity_drawer">Laci aplikasi</string>
+    <string name="studio_opacity_value">%1$s · %2$d%%</string>
+    <string name="studio_opacity_description">Opasitas %1$s</string>
+    <string name="studio_default_launcher">Launcher utama · %1$s</string>
+    <string name="studio_full_screen_description">Layar penuh VenOS</string>
+    <string name="studio_gestures_active">Gesture lintas aplikasi aktif</string>
+    <string name="studio_gestures_inactive">Gesture lintas aplikasi belum aktif</string>
+    <string name="studio_hyperos_nav_note">HyperOS dapat kembali ke tiga tombol saat VenOS dipilih sebagai launcher utama. Mode gestur layar penuh diatur oleh sistem.</string>
+    <string name="studio_device_build">Build perangkat · %1$s</string>
+</resources>

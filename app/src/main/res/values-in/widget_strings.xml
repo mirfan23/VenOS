@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_debug_usb_note">Mematikan USB debugging akan memutus sesi ADB lewat USB. Otorisasi komputer tetap dikelola Android.</string>
+    <string name="widget_debug_developer_note">Mode Developer dan USB debugging bisa diatur terpisah.</string>
+    <string name="widget_debug_turn_on">Hidupkan</string>
+    <string name="widget_debug_turn_off">Matikan</string>
+    <string name="widget_debug_rejected">Sistem menolak perubahan. Buka Pengaturan untuk melanjutkan.</string>
+    <string name="widget_control_unavailable">Pengaturan ini belum tersedia.</string>
+    <string name="widget_control_on">aktif</string>
+    <string name="widget_control_off">nonaktif</string>
+    <string name="widget_control_unknown">status tidak dapat dibaca. Buka Pengaturan</string>
+    <string name="widget_location_denied">Izin lokasi belum diberikan. Kota manual tetap tersedia.</string>
+    <string name="widget_location_unavailable">Lokasi belum tersedia. Coba lagi atau pilih kota.</string>
+    <string name="widget_settings_back">‹ Kembali</string>
+    <string name="widget_settings_intro">Cuaca, media, dan perangkat di Home HyperOS.</string>
+    <string name="widget_settings_hyperos_hint">Kamu juga bisa menambahkan VenOS lewat menu Widget di Home HyperOS.</string>
+    <string name="widget_settings_weather">Cuaca · %1$s</string>
+    <string name="widget_settings_no_place">Lokasi belum dipilih</string>
+    <string name="widget_settings_manage_media">Kelola akses media</string>
+    <string name="widget_settings_allow_media">Izinkan judul lagu dan kontrol media</string>
+    <string name="widget_cannot_add">Widget ini belum dapat ditambahkan.</string>
+    <string name="widget_settings_failed">Pengaturan widget tidak dapat dibuka.</string>
+    <string name="widget_unavailable">Widget tidak tersedia</string>
+    <string name="widget_picker_search">Cari widget</string>
+    <string name="widget_picker_empty">Belum ada widget dari aplikasi lain.</string>
+    <string name="widget_picker_no_match">Tidak ada widget yang cocok.</string>
+    <string name="widget_picker_add">Tambahkan %1$s</string>
+    <string name="widget_picker_preview">Pratinjau %1$s</string>
+    <string name="widget_picker_icon">Ikon %1$s</string>
+    <string name="widget_removed">Widget dilepas</string>
+    <string name="widget_undo">Urungkan</string>
+</resources>

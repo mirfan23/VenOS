@@ -1,5 +1,6 @@
 package com.vendsar.venos
 
+import androidx.compose.ui.res.stringResource
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -50,7 +51,7 @@ class WidgetSettingsActivity : ComponentActivity() {
     private var locationLookup: Job? = null
     private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (hasCoarseLocation() || hasFineLocation()) useCurrentLocation()
-        else Toast.makeText(this, "Izin lokasi belum diberikan. Kota manual tetap tersedia.", Toast.LENGTH_SHORT).show()
+        else Toast.makeText(this, R.string.widget_location_denied, Toast.LENGTH_SHORT).show()
     }
 
     private fun requestCurrentLocation() {
@@ -70,19 +71,19 @@ class WidgetSettingsActivity : ComponentActivity() {
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             // A visible way out: the page also opens from a HyperOS widget, where Back gestures can miss it.
-                            TextButton(onClick = ::finish) { Text("‹ Kembali") }
+                            TextButton(onClick = ::finish) { Text(stringResource(R.string.widget_settings_back)) }
                             Text("VenOS", style = MaterialTheme.typography.headlineLarge)
-                            Text("Cuaca, media, dan perangkat di Home HyperOS.")
+                            Text(stringResource(R.string.widget_settings_intro))
                             if (getSystemService(AppWidgetManager::class.java).isRequestPinAppWidgetSupported) {
-                                Button(onClick = { VenOSWidget.requestPin(this@WidgetSettingsActivity) }) { Text("Tambahkan widget") }
+                                Button(onClick = { VenOSWidget.requestPin(this@WidgetSettingsActivity) }) { Text(stringResource(R.string.studio_add_widget)) }
                             }
-                            Text("Kamu juga bisa menambahkan VenOS lewat menu Widget di Home HyperOS.")
-                            Text("Cuaca · ${place?.label ?: "Lokasi belum dipilih"}", style = MaterialTheme.typography.titleMedium)
-                            OutlinedButton(onClick = ::requestCurrentLocation) { Text("Gunakan lokasi saat ini") }
-                            OutlinedButton(onClick = { chooseCity = true }) { Text("Pilih kota") }
-                            Text("Media", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.widget_settings_hyperos_hint))
+                            Text(stringResource(R.string.widget_settings_weather, place?.label ?: stringResource(R.string.widget_settings_no_place)), style = MaterialTheme.typography.titleMedium)
+                            OutlinedButton(onClick = ::requestCurrentLocation) { Text(stringResource(R.string.home_use_current_location)) }
+                            OutlinedButton(onClick = { chooseCity = true }) { Text(stringResource(R.string.studio_city_choose)) }
+                            Text(stringResource(R.string.smart_section_media), style = MaterialTheme.typography.titleMedium)
                             OutlinedButton(onClick = ::openMediaAccess) {
-                                Text(if (mediaAllowed) "Kelola akses media" else "Izinkan judul lagu dan kontrol media")
+                                Text(stringResource(if (mediaAllowed) R.string.widget_settings_manage_media else R.string.widget_settings_allow_media))
                             }
                         }
                     }
@@ -113,7 +114,7 @@ class WidgetSettingsActivity : ComponentActivity() {
         locationLookup = lifecycleScope.launch {
             val location = deviceWeatherPlace(place)
             if (location != null) savePlace(location)
-            else Toast.makeText(this@WidgetSettingsActivity, "Lokasi belum tersedia. Coba lagi atau pilih kota.", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this@WidgetSettingsActivity, R.string.widget_location_unavailable, Toast.LENGTH_SHORT).show()
         }
     }
 

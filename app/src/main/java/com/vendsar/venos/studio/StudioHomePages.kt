@@ -84,19 +84,19 @@ internal fun StudioHomePages(
     removing?.let { page ->
         AlertDialog(
             onDismissRequest = { pendingRemoval = null },
-            title = { Text("Hapus halaman ${pages.indexOf(page) + 1}?") },
+            title = { Text(stringResource(R.string.studio_page_remove_title, pages.indexOf(page) + 1)) },
             text = {
-                Text(if (page.slots.any { it != EmptyHomeSlot }) {
-                    "Ikon, folder, dan widget pada halaman ini akan dilepas dari Home."
-                } else "Halaman ini kosong.")
+                Text(stringResource(
+                    if (page.slots.any { it != EmptyHomeSlot }) R.string.studio_page_remove_items else R.string.studio_page_remove_empty,
+                ))
             },
-            confirmButton = { TextButton(onClick = { pendingRemoval = null; remove(page.id) }) { Text("Hapus") } },
-            dismissButton = { TextButton(onClick = { pendingRemoval = null }) { Text("Batal") } },
+            confirmButton = { TextButton(onClick = { pendingRemoval = null; remove(page.id) }) { Text(stringResource(R.string.studio_page_remove)) } },
+            dismissButton = { TextButton(onClick = { pendingRemoval = null }) { Text(stringResource(R.string.ent_cancel)) } },
         )
     }
     val pageContent: @Composable () -> Unit = {
         Text(stringResource(if (compact) R.string.ui_pages_compact else R.string.ui_pages_title), style = MaterialTheme.typography.titleMedium)
-        if (!compact && pages.size > 1) Text("Seret ikon, folder, atau widget ke pratinjau halaman tujuan.")
+        if (!compact && pages.size > 1) Text(stringResource(R.string.studio_page_drag_hint))
         val previews = rememberLazyListState()
         LaunchedEffect(selected) {
             if (previews.layoutInfo.visibleItemsInfo.none { it.index == selected }) previews.animateScrollToItem(selected)
@@ -155,26 +155,28 @@ internal fun StudioHomePages(
                         if (pages.size > 1) {
                             Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
                                 androidx.compose.animation.AnimatedVisibility(page.id == primaryPageId, enter = fadeIn(), exit = fadeOut()) {
-                                    Text("Utama", color = palette.accent, style = MaterialTheme.typography.labelSmall)
+                                    Text(stringResource(R.string.studio_page_primary), color = palette.accent, style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }
                     }
                     if (pages.size > 1) {
+                        val removeLabel = stringResource(R.string.studio_page_remove_description, index + 1)
                         Box(
                             Modifier.align(Alignment.TopEnd).offset(x = 7.dp, y = (-7).dp)
                                 .size(30.dp).background(palette.scrim, RoundedCornerShape(50))
                                 .clickable(role = Role.Button) { pendingRemoval = page.id }
-                                .semantics { contentDescription = "Hapus halaman ${index + 1}" },
+                                .semantics { contentDescription = removeLabel },
                             contentAlignment = Alignment.Center,
                         ) { Text("−", color = palette.accent) }
                     }
                 }
             }
             if (pages.size < MaxHomePages) item("add-page") {
+                val addLabel = stringResource(R.string.studio_page_add)
                 Column(
                     Modifier.animateItem().padding(top = 7.dp).clickable(role = Role.Button, onClick = add)
-                        .semantics { contentDescription = "Tambah halaman" }.padding(6.dp),
+                        .semantics { contentDescription = addLabel }.padding(6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(Modifier.size(54.dp, 64.dp).border(1.dp, Color.White.copy(alpha = .16f), RoundedCornerShape(7.dp)),
@@ -192,8 +194,8 @@ internal fun StudioHomePages(
                 enabled = selectedPage.id != primaryPageId,
             ) { Text(stringResource(R.string.ui_pages_make_primary)) }
             if (!compact) {
-                TextButton(onClick = { reorder(-1) }, enabled = selected > 0) { Text("Ke kiri") }
-                TextButton(onClick = { reorder(1) }, enabled = selected < pages.lastIndex) { Text("Ke kanan") }
+                TextButton(onClick = { reorder(-1) }, enabled = selected > 0) { Text(stringResource(R.string.studio_page_move_left)) }
+                TextButton(onClick = { reorder(1) }, enabled = selected < pages.lastIndex) { Text(stringResource(R.string.studio_page_move_right)) }
             }
         }
     }

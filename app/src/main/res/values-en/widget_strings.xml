@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_debug_usb_note">Turning off USB debugging ends the ADB session over USB. Computer authorization is still managed by Android.</string>
+    <string name="widget_debug_developer_note">Developer mode and USB debugging can be set separately.</string>
+    <string name="widget_debug_turn_on">Turn on</string>
+    <string name="widget_debug_turn_off">Turn off</string>
+    <string name="widget_debug_rejected">The system rejected the change. Open Settings to continue.</string>
+    <string name="widget_control_unavailable">This setting is not available yet.</string>
+    <string name="widget_control_on">on</string>
+    <string name="widget_control_off">off</string>
+    <string name="widget_control_unknown">status can\'t be read. Open Settings</string>
+    <string name="widget_location_denied">Location permission was not granted. You can still choose a city.</string>
+    <string name="widget_location_unavailable">Location is not available yet. Try again or choose a city.</string>
+    <string name="widget_settings_back">‹ Back</string>
+    <string name="widget_settings_intro">Weather, media and device on the HyperOS Home.</string>
+    <string name="widget_settings_hyperos_hint">You can also add VenOS from the Widgets menu on the HyperOS Home.</string>
+    <string name="widget_settings_weather">Weather · %1$s</string>
+    <string name="widget_settings_no_place">No location chosen</string>
+    <string name="widget_settings_manage_media">Manage media access</string>
+    <string name="widget_settings_allow_media">Allow song titles and media controls</string>
+    <string name="widget_cannot_add">This widget can\'t be added yet.</string>
+    <string name="widget_settings_failed">The widget settings can\'t be opened.</string>
+    <string name="widget_unavailable">Widget unavailable</string>
+    <string name="widget_picker_search">Search widgets</string>
+    <string name="widget_picker_empty">No widgets from other apps yet.</string>
+    <string name="widget_picker_no_match">No matching widgets.</string>
+    <string name="widget_picker_add">Add %1$s</string>
+    <string name="widget_picker_preview">%1$s preview</string>
+    <string name="widget_picker_icon">%1$s icon</string>
+    <string name="widget_removed">Widget removed</string>
+    <string name="widget_undo">Undo</string>
+</resources>

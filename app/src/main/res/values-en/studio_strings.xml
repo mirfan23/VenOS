@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studio_opacity_summary">Drawer %1$d%% · Smart Space %2$d%%</string>
+    <string name="studio_title">VenOS Studio</string>
+    <string name="studio_adaptive_theme">Adaptive Theme</string>
+    <string name="studio_adaptive_intelligent">Intelligent</string>
+    <string name="studio_adaptive_dominant">Dominant</string>
+    <string name="studio_adaptive_atmospheric">Atmospheric</string>
+    <string name="studio_adaptive_custom">Custom</string>
+    <string name="studio_adaptive_reference">Using the reference photo for this Home wallpaper.</string>
+    <string name="studio_adaptive_auto">Colors follow the Home wallpaper automatically, including one from Gallery.</string>
+    <string name="studio_page_remove_title">Remove page %1$d?</string>
+    <string name="studio_page_remove_items">Icons, folders and widgets on this page will be removed from Home.</string>
+    <string name="studio_page_remove_empty">This page is empty.</string>
+    <string name="studio_page_remove">Remove</string>
+    <string name="studio_page_drag_hint">Drag icons, folders or widgets onto the preview of the target page.</string>
+    <string name="studio_page_primary">Main</string>
+    <string name="studio_page_remove_description">Remove page %1$d</string>
+    <string name="studio_page_add">Add page</string>
+    <string name="studio_page_move_left">Move left</string>
+    <string name="studio_page_move_right">Move right</string>
+    <string name="studio_opacity_drawer">App drawer</string>
+    <string name="studio_opacity_value">%1$s · %2$d%%</string>
+    <string name="studio_opacity_description">%1$s opacity</string>
+    <string name="studio_default_launcher">Default launcher · %1$s</string>
+    <string name="studio_full_screen_description">VenOS full screen</string>
+    <string name="studio_gestures_active">Gestures across apps are on</string>
+    <string name="studio_gestures_inactive">Gestures across apps are not on yet</string>
+    <string name="studio_hyperos_nav_note">HyperOS can switch back to three buttons when VenOS is the default launcher. Full-screen gesture mode is set by the system.</string>
+    <string name="studio_device_build">Device build · %1$s</string>
+</resources>

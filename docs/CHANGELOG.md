@@ -19,6 +19,16 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 24 Desember 2026
 
+### Versi 0.13.4: Terjemahan Studio dan widget (tahap 4)
+
+Persiapan 1.0 (syarat 4). Tahap 4 memindahkan teks Studio dan widget ke string resource (`studio_strings.xml` dan `widget_strings.xml`).
+
+- Studio: ringkasan opasitas di pratinjau, judul VenOS Studio, Adaptive Theme beserta pilihan modenya (Intelligent, Dominant, Atmospheric, Custom), dialog hapus halaman, tombol dan label halaman Home, kontrol opasitas, Gestur Home, launcher utama, layar penuh, catatan navigasi HyperOS, dan build perangkat.
+- Widget: dialog debugging di Kontrol Cepat, status kontrol untuk pembaca layar, halaman pengaturan widget VenOS untuk Home HyperOS beserta pesannya, pemilih widget (judul, pencarian, daftar kosong, label pratinjau), pesan gagal menambah widget, widget yang tidak tersedia, dan bilah "Widget removed · Undo".
+- `StudioPreset` tidak pernah dipakai, jadi dihapus.
+- Verifikasi: 242 tes unit lulus (1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.13.4 (kode 115) terpasang di Xiaomi 15T Pro. Uji tampilan di perangkat belum dijalankan karena aplikasi lain sedang terbuka di depan.
+- Tahap berikutnya: pesan di `MainActivity` dan sisa launcher, sekitar 30 teks.
+
 ### Versi 0.13.3: Terjemahan navigasi dan Drawer (tahap 3)
 
 Persiapan 1.0 (syarat 4). Tahap 3 memindahkan teks navigasi dan Drawer ke string resource (`navigation_strings.xml` dan `drawer_strings.xml`).

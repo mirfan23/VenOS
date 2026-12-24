@@ -70,19 +70,6 @@ internal fun StudioCard(content: @Composable () -> Unit) {
     }
 }
 
-internal enum class StudioPreset(
-    val label: String,
-    val columns: Int,
-    val summary: Boolean,
-    val drawerOpacity: Float,
-    val smartOpacity: Float,
-) {
-    Minimal("Minimal", 3, false, .58f, .58f),
-    Productivity("Produktivitas", 4, true, .72f, .74f),
-    Gaming("Gaming", 5, false, .82f, .78f),
-    Adaptive("Adaptif", 4, true, .65f, .65f),
-}
-
 @Composable
 internal fun StudioPreview(columns: Int, occupied: Int, opacity: Float, summary: Boolean, smartOpacity: Float) {
     val palette = LocalLauncherPalette.current
@@ -123,7 +110,7 @@ internal fun StudioPreview(columns: Int, occupied: Int, opacity: Float, summary:
                 Text(stringResource(R.string.studio_preview_home), style = MaterialTheme.typography.titleLarge, color = palette.accent)
                 Text(stringResource(R.string.studio_preview_slots, columns, occupied), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Laci " + (opacity * 100).toInt() + "% · Smart Space " + (smartOpacity * 100).toInt() + "%",
+                    stringResource(R.string.studio_opacity_summary, (opacity * 100).toInt(), (smartOpacity * 100).toInt()),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -151,7 +138,7 @@ internal fun StudioHeader(section: StudioSection?, overHome: Boolean, back: () -
             }
         }
         Text(
-            section?.let { stringResource(it.title) } ?: "VenOS Studio",
+            section?.let { stringResource(it.title) } ?: stringResource(R.string.studio_title),
             Modifier.weight(1f),
             style = MaterialTheme.typography.headlineSmall,
             color = Color(0xFFF0F7F6),
@@ -286,14 +273,21 @@ internal fun StudioAdaptiveTheme(
     var hex by rememberSaveable(custom) { mutableStateOf(custom?.let { "%06X".format(it and 0xFFFFFF) }.orEmpty()) }
     val color = hex.trim().removePrefix("#").takeIf { it.length == 6 }?.toIntOrNull(16)?.takeIf { it >= 0 }
     StudioCard {
-        Text("Adaptive Theme", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.studio_adaptive_theme), style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AdaptiveMode.entries.forEach { option ->
                 FilterChip(
                     selected = option == mode,
                     enabled = option != AdaptiveMode.Custom || custom != null,
                     onClick = { onMode(option) },
-                    label = { Text(option.name) },
+                    label = {
+                        Text(stringResource(when (option) {
+                            AdaptiveMode.Intelligent -> R.string.studio_adaptive_intelligent
+                            AdaptiveMode.Dominant -> R.string.studio_adaptive_dominant
+                            AdaptiveMode.Atmospheric -> R.string.studio_adaptive_atmospheric
+                            AdaptiveMode.Custom -> R.string.studio_adaptive_custom
+                        }))
+                    },
                 )
             }
         }
@@ -310,8 +304,7 @@ internal fun StudioAdaptiveTheme(
             }
         }
         Text(
-            if (hasReference) "Memakai foto referensi untuk wallpaper Home ini."
-            else "Warna otomatis mengikuti wallpaper Home, termasuk dari Galeri.",
+            stringResource(if (hasReference) R.string.studio_adaptive_reference else R.string.studio_adaptive_auto),
             style = MaterialTheme.typography.bodySmall,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

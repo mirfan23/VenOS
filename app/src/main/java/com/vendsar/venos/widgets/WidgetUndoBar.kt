@@ -1,5 +1,7 @@
 package com.vendsar.venos.widgets
 
+import androidx.compose.ui.res.stringResource
+import com.vendsar.venos.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,8 +43,8 @@ internal fun WidgetUndoBar(visible: Boolean, undo: () -> Unit, modifier: Modifie
             shadowElevation = 6.dp,
         ) {
             Row(Modifier.padding(start = 20.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Widget dilepas", style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = undo) { Text("Urungkan", color = palette.accent) }
+                Text(stringResource(R.string.widget_removed), style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = undo) { Text(stringResource(R.string.widget_undo), color = palette.accent) }
             }
         }
     }

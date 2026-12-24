@@ -37,23 +37,23 @@ class DebuggingControlActivity : ComponentActivity() {
 
         val title = getString(if (control == QuickControl.Developer) R.string.control_developer else R.string.control_usb)
         val note = if (control == QuickControl.Usb) {
-            "Mematikan USB debugging akan memutus sesi ADB lewat USB. Otorisasi komputer tetap dikelola Android."
+            getString(R.string.widget_debug_usb_note)
         } else {
-            "Mode Developer dan USB debugging bisa diatur terpisah."
+            getString(R.string.widget_debug_developer_note)
         }
         AlertDialog.Builder(this)
             .setTitle(title)
             .setMessage(note)
-            .setPositiveButton("Hidupkan") { _, _ -> setDebuggingValue(key, true) }
-            .setNegativeButton("Matikan") { _, _ -> setDebuggingValue(key, false) }
-            .setNeutralButton("Pengaturan") { _, _ -> control.openSettings(this) }
+            .setPositiveButton(R.string.widget_debug_turn_on) { _, _ -> setDebuggingValue(key, true) }
+            .setNegativeButton(R.string.widget_debug_turn_off) { _, _ -> setDebuggingValue(key, false) }
+            .setNeutralButton(R.string.search_settings) { _, _ -> control.openSettings(this) }
             .setOnDismissListener { finish() }
             .show()
     }
 
     private fun setDebuggingValue(key: String, enabled: Boolean) {
         if (!writeDebuggingState(this, key, enabled)) {
-            Toast.makeText(this, "Sistem menolak perubahan. Buka Pengaturan untuk melanjutkan.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.widget_debug_rejected, Toast.LENGTH_SHORT).show()
         }
     }
 }
@@ -77,7 +77,7 @@ class QuickControlsActivity : ComponentActivity() {
 
     private fun finishControl(opened: Boolean) {
         if (!opened) {
-            Toast.makeText(this, "Pengaturan ini belum tersedia.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.widget_control_unavailable, Toast.LENGTH_SHORT).show()
         }
         finish()
     }
@@ -119,9 +119,9 @@ class QuickControlsWidget : AppWidgetProvider() {
                         null -> 0xFFB9C5C8.toInt()
                     }
                     val description = when (state) {
-                        true -> "aktif"
-                        false -> "nonaktif"
-                        null -> "status tidak dapat dibaca. Buka Pengaturan"
+                        true -> context.getString(R.string.widget_control_on)
+                        false -> context.getString(R.string.widget_control_off)
+                        null -> context.getString(R.string.widget_control_unknown)
                     }
                     setImageViewIcon(control.viewId, Icon.createWithResource(context, control.icon).setTint(tint))
                     setContentDescription(control.viewId, context.getString(control.label) + " · " + description)

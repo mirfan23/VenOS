@@ -84,7 +84,7 @@ internal fun LazyListScope.studioPanelItems(
             }
             SettingSwitch(stringResource(R.string.studio_short_up), settings.closeDrawerOnShortUp,
                 settings::setCloseDrawerOnShortUp)
-            OpacityControl("Laci aplikasi", settings.drawerOpacity, settings::updateDrawerOpacity, settings::saveDrawerOpacity)
+            OpacityControl(stringResource(R.string.studio_opacity_drawer), settings.drawerOpacity, settings::updateDrawerOpacity, settings::saveDrawerOpacity)
             OpacityControl("Smart Space", settings.smartOpacity, settings::updateSmartOpacity, settings::saveSmartOpacity)
         }
     }
@@ -209,7 +209,7 @@ internal fun LazyListScope.studioAtmosphereItems(settings: StudioAtmosphereSetti
 internal fun LazyListScope.studioGestureItems(settings: StudioGestureSettings) {
     item {
         StudioCard {
-            Text("Gestur Home", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.studio_gestures_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.studio_gesture_hint))
             SwipeDirection.entries.forEach { direction ->
                 GestureActionPicker(direction, settings.gestures.getValue(direction)) { action ->
@@ -225,7 +225,7 @@ internal fun LazyListScope.studioSystemItems(settings: StudioSystemSettings, nav
     item { VenosLanguageSettings(settings::applyLanguage) }
     item {
         StudioCard {
-            Text("Launcher utama · ${settings.defaultLauncher}")
+            Text(stringResource(R.string.studio_default_launcher, settings.defaultLauncher))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (settings.defaultLauncher != "VenOS") Button(onClick = settings::requestHome) {
                     Text(stringResource(R.string.studio_make_default))
@@ -238,20 +238,21 @@ internal fun LazyListScope.studioSystemItems(settings: StudioSystemSettings, nav
     }
     item {
         StudioCard {
+            val fullScreenLabel = stringResource(R.string.studio_full_screen_description)
             Text(stringResource(R.string.studio_full_screen), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.studio_full_screen_explainer))
             Switch(
                 checked = settings.fullscreen,
                 onCheckedChange = settings::setFullscreen,
-                modifier = Modifier.semantics { contentDescription = "Layar penuh VenOS" },
+                modifier = Modifier.semantics { contentDescription = fullScreenLabel },
             )
         }
     }
     item {
         StudioCard {
             Text(stringResource(R.string.studio_system_nav), style = MaterialTheme.typography.titleMedium)
-            Text(if (navigation.active) "Gesture lintas aplikasi aktif" else "Gesture lintas aplikasi belum aktif")
-            Text("HyperOS dapat kembali ke tiga tombol saat VenOS dipilih sebagai launcher utama. Mode gestur layar penuh diatur oleh sistem.")
+            Text(stringResource(if (navigation.active) R.string.studio_gestures_active else R.string.studio_gestures_inactive))
+            Text(stringResource(R.string.studio_hyperos_nav_note))
             TextButton(onClick = { settings.openSettings(Settings.ACTION_SETTINGS) }) {
                 Text(stringResource(R.string.studio_android_settings))
             }
@@ -264,7 +265,7 @@ internal fun LazyListScope.studioSystemItems(settings: StudioSystemSettings, nav
                 settings, navigation,
                 deviceInfo = listOf(
                     "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-                    "Build perangkat · ${Build.DISPLAY}",
+                    stringResource(R.string.studio_device_build, Build.DISPLAY),
                 ),
             )
         }
@@ -285,10 +286,11 @@ private fun SettingSwitch(label: String, checked: Boolean, onCheckedChange: (Boo
 
 @Composable
 internal fun OpacityControl(label: String, value: Float, update: (Float) -> Unit, save: () -> Unit) {
-    Text("$label · " + (value * 100).roundToInt() + "%")
+    Text(stringResource(R.string.studio_opacity_value, label, (value * 100).roundToInt()))
+    val description = stringResource(R.string.studio_opacity_description, label)
     Slider(
         value = value, onValueChange = update, onValueChangeFinished = save,
         valueRange = .35f.. .95f, steps = 11,
-        modifier = Modifier.semantics { contentDescription = "Opasitas $label" },
+        modifier = Modifier.semantics { contentDescription = description },
     )
 }

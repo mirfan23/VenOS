@@ -1,5 +1,7 @@
 package com.vendsar.venos.widgets
 
+import androidx.compose.ui.res.stringResource
+import com.vendsar.venos.R
 import android.app.Activity
 import android.os.Build
 import android.view.ViewGroup
@@ -117,7 +119,7 @@ internal class HomeWidgetHosting(
             }
         } catch (_: RuntimeException) {
             cancel()
-            Toast.makeText(activity, "Widget ini belum dapat ditambahkan.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, R.string.widget_cannot_add, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -149,7 +151,7 @@ internal class HomeWidgetHosting(
             host.startAppWidgetConfigureActivityForResult(activity, widget, 0, configureRequest, null)
         } catch (_: RuntimeException) {
             cancel()
-            Toast.makeText(activity, "Pengaturan widget tidak dapat dibuka.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, R.string.widget_settings_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -226,7 +228,7 @@ internal class HomeWidgetHosting(
         if (info == null) {
             Box(modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = .08f)),
                 contentAlignment = Alignment.Center) {
-                Text("Widget tidak tersedia", color = Color.White.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.widget_unavailable), color = Color.White.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
             }
             return
         }
@@ -351,18 +353,18 @@ internal fun AndroidWidgetPicker(
         contentColor = Color.White,
     ) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(.92f).padding(horizontal = 16.dp)) {
-            Text("Tambahkan widget", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.studio_add_widget), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                 singleLine = true,
                 shape = RoundedCornerShape(19.dp),
-                placeholder = { Text("Cari widget") },
+                placeholder = { Text(stringResource(R.string.widget_picker_search)) },
             )
             if (rows.isEmpty()) {
                 Text(
-                    if (query.isBlank()) "Belum ada widget dari aplikasi lain." else "Tidak ada widget yang cocok.",
+                    stringResource(if (query.isBlank()) R.string.widget_picker_empty else R.string.widget_picker_no_match),
                     Modifier.padding(vertical = 24.dp),
                     color = Color.White.copy(alpha = .7f),
                 )
@@ -392,7 +394,7 @@ internal fun AndroidWidgetPicker(
                             row.label, Modifier.padding(top = 10.dp, start = 4.dp),
                             style = MaterialTheme.typography.titleSmall, color = Color.White.copy(alpha = .72f),
                         )
-                        is PickerRow.VenOS -> PickerTile(row.choice.label, row.choice.cells, "Tambahkan ${row.choice.label}",
+                        is PickerRow.VenOS -> PickerTile(row.choice.label, row.choice.cells, stringResource(R.string.widget_picker_add, row.choice.label),
                             onClick = { finish { chooseVenOS(row.choice) } }) {
                             Column(
                                 Modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(12.dp))
@@ -447,6 +449,8 @@ private fun PickerTile(
 @Composable
 private fun AndroidWidgetPreview(provider: AppWidgetProviderInfo, label: String, height: Dp) {
     val context = LocalContext.current
+    val previewLabel = stringResource(R.string.widget_picker_preview, label)
+    val iconLabel = stringResource(R.string.widget_picker_icon, label)
     val image = remember(provider, context) {
         runCatching { provider.loadPreviewImage(context, 0) }.getOrNull()
     }
@@ -476,7 +480,7 @@ private fun AndroidWidgetPreview(provider: AppWidgetProviderInfo, label: String,
                     setImageDrawable(image ?: runCatching { provider.loadIcon(viewContext, 0) }.getOrNull())
                 }
                 frame.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                frame.contentDescription = if (preview != null || image != null) "Pratinjau $label" else "Ikon $label"
+                frame.contentDescription = if (preview != null || image != null) previewLabel else iconLabel
                 frame
             },
         )
