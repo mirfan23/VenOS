@@ -31,7 +31,7 @@ internal class NavigationEdges(private val service: NavigationService) {
 
     fun installedCount() = views.size
 
-    fun status(): String = "${readyCount()} zona siap dari ${displayedZones.size} yang diharapkan"
+    fun status(): String = service.getString(R.string.nav_zones_ready, readyCount(), displayedZones.size)
 
     fun show(
         homeOnly: Boolean = false,
@@ -119,9 +119,9 @@ internal class NavigationEdges(private val service: NavigationService) {
                     paint.textSize = px(11).toFloat()
                     paint.textAlign = Paint.Align.CENTER
                     val label = when {
-                        zone.recents -> "↑ Recents"
-                        homeOnly -> "↑ Home · Tahan: Recents"
-                        else -> "↑ Home"
+                        zone.recents -> service.getString(R.string.nav_zone_label_recents)
+                        homeOnly -> service.getString(R.string.nav_zone_label_home_hold)
+                        else -> service.getString(R.string.nav_zone_label_home)
                     }
                     canvas.drawText(label, width / 2f, (height - paint.ascent() - paint.descent()) / 2f, paint)
                 }
@@ -230,7 +230,7 @@ internal class NavigationEdges(private val service: NavigationService) {
                             if (homeOnly && action == SystemNavigationAction.Home) {
                                 service.handleLauncherHomeGesture()
                             } else if (!homeOnly || action == SystemNavigationAction.Recents) {
-                                service.performLoggedAction(action.action, "Gestur · ${action.label}")
+                                service.performLoggedAction(action.action, "Gestur · ${service.getString(action.label)}")
                             }
                         } else if (intendedSwipe) {
                             val reason = if (singleFinger) "belum memenuhi ambang saat dilepas" else "lebih dari satu jari"

@@ -1,5 +1,7 @@
 package com.vendsar.venos.drawer
 
+import androidx.compose.ui.res.stringResource
+import com.vendsar.venos.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -93,9 +95,10 @@ internal fun DrawerIndexRail(
     ) {
         drawerAlphabet.forEach { letter ->
             val active = letter == (selected ?: visibleSection)
+            val jumpLabel = stringResource(R.string.drawer_jump_letter, letter.toString())
             Box(
                 Modifier.weight(1f).fillMaxWidth().semantics {
-                    onClick("Buka huruf " + letter) { pick(letter); release(); true }
+                    onClick(jumpLabel) { pick(letter); release(); true }
                 },
                 contentAlignment = Alignment.Center,
             ) {

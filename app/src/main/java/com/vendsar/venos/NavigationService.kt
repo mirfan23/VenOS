@@ -1,5 +1,6 @@
 package com.vendsar.venos
 
+import androidx.annotation.StringRes
 import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
@@ -205,7 +206,7 @@ internal class NavigationService : AccessibilityService() {
         override fun onClicked(controller: AccessibilityButtonController) {
             if (hasConsent(this@NavigationService)) {
                 val action = shortcutAction(this@NavigationService)
-                performLoggedAction(action.action, "Pintasan · ${action.label}")
+                performLoggedAction(action.action, "Pintasan · ${getString(action.label)}")
             }
         }
     }
@@ -338,13 +339,13 @@ internal class NavigationService : AccessibilityService() {
     }
 
     fun diagnosticStatus(): String {
-        if (unbound) return "Layanan sedang dilepas Android"
+        if (unbound) return getString(R.string.nav_service_unbinding)
         val zoneStatus = edges.status()
         if (android.os.Build.VERSION.SDK_INT < 30) return zoneStatus
         val available = systemActions.map { it.id }.toSet()
         val actions = listOf(SystemNavigationAction.Back, SystemNavigationAction.Home, SystemNavigationAction.Recents)
-            .filter { it.action in available }.joinToString { it.label }
-        return "$zoneStatus · Aksi tersedia: ${actions.ifBlank { "tidak ada" }}"
+            .filter { it.action in available }.joinToString { getString(it.label) }
+        return getString(R.string.nav_actions_available, zoneStatus, actions.ifBlank { getString(R.string.nav_actions_none) })
     }
 
     fun performLoggedAction(action: Int, label: String): Boolean {
@@ -760,11 +761,11 @@ internal class NavigationService : AccessibilityService() {
 }
 
 
-internal enum class SystemNavigationAction(val label: String, val action: Int) {
-    Recents("Aplikasi terbaru", AccessibilityService.GLOBAL_ACTION_RECENTS),
-    ControlCenter("Pusat kontrol", AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS),
-    Back("Kembali", AccessibilityService.GLOBAL_ACTION_BACK),
-    Home("Home", AccessibilityService.GLOBAL_ACTION_HOME),
+internal enum class SystemNavigationAction(@param:StringRes val label: Int, val action: Int) {
+    Recents(R.string.nav_action_recents, AccessibilityService.GLOBAL_ACTION_RECENTS),
+    ControlCenter(R.string.nav_action_control_center, AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS),
+    Back(R.string.nav_action_back, AccessibilityService.GLOBAL_ACTION_BACK),
+    Home(R.string.nav_action_home, AccessibilityService.GLOBAL_ACTION_HOME),
 }
 
 internal enum class WindowEvent { App, SystemUiPanel, SystemUiPanelClosed, SystemUiPassive }

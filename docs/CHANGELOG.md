@@ -19,6 +19,17 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 24 Desember 2026
 
+### Versi 0.13.3: Terjemahan navigasi dan Drawer (tahap 3)
+
+Persiapan 1.0 (syarat 4). Tahap 3 memindahkan teks navigasi dan Drawer ke string resource (`navigation_strings.xml` dan `drawer_strings.xml`).
+
+- Navigasi: halaman diagnostik navigasi di Studio (status uji, tombol sambung ulang, gestur lintas aplikasi, tombol aksesibilitas, panel uji Back/Home/Recents), dialog persetujuan, dialog Log navigasi, status layanan dan zona, serta label di zona bawah yang diwarnai. `SystemNavigationAction` kini `@StringRes`.
+- Drawer: tab filter, nama grup bawaan, pesan daftar kosong, menu tekan lama aplikasi, label huruf indeks, dan dialog Pengaturan laci aplikasi. `DrawerFilter` dan `DrawerGroup` kini `@StringRes`. Nama grup bawaan diambil saat ditampilkan (`DrawerFolders.names(context)`), jadi ikut bahasa aplikasi, kecuali grup yang sudah diganti namanya oleh pengguna. Jumlah aplikasi per folder memakai plurals.
+- Dalam Indonesia, tab dan grup kini berbahasa Indonesia: Kerja, Game, Keuangan, Fotografi, Makanan, Belanja, Komunikasi, Transportasi, dan Perjalanan. Sebelumnya tab dan grup ini memakai nama English di kedua bahasa. Google, Xiaomi, dan Media tetap.
+- Tidak diubah: isi Log navigasi (alasan dan sumber aksi tetap berupa catatan diagnostik), serta pesan navigasi di `MainActivity`, yang masuk tahap `MainActivity`.
+- Verifikasi: 242 tes unit lulus (1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.13.3 (kode 114) di Xiaomi 15T Pro dengan bahasa aplikasi English: tab Drawer "All, Favorites, Work, Games, Finance", grup "Productivity" (sebelumnya "Produktivitas"), dan Pengaturan laci menampilkan "App drawer settings", "All tab view", "List/Group", "Manage folders", "Move apps", "New folder", serta "22 apps". Halaman navigasi di Studio belum dibuka di perangkat. Entertainment Mode dikembalikan setelah uji.
+- Tahap berikutnya: Studio, widget, `WidgetSettingsActivity`, pesan di `MainActivity`, dan sisa launcher, sekitar 90 teks.
+
 ### Versi 0.13.2: Terjemahan Home dan Entertainment (tahap 2)
 
 Persiapan 1.0 (syarat 4). Tahap 2 memindahkan teks Home dan Entertainment yang masih ditulis langsung di Kotlin ke string resource (`home_strings.xml`, dan dua pesan baru di `venos_language_strings.xml`).

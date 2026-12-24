@@ -1,5 +1,9 @@
 package com.vendsar.venos.drawer
 
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -65,10 +69,15 @@ internal data class DrawerFolders(
     val titles: Map<String, String> = emptyMap(),
     val assignments: Map<String, String> = emptyMap(),
 ) {
-    val names: Map<String, String> = DrawerGroup.entries.associate { it.name to (titles[it.name] ?: it.label) } +
+    /** Folder ids in display order: the built-in groups, then the user's own folders. */
+    private val ids: Set<String> = DrawerGroup.entries.map { it.name }.toSet() + titles.keys.filter { it.startsWith("custom:") }
+
+    /** Folder titles by id. Built-in groups keep a renamed title, otherwise they follow the app language. */
+    fun names(context: Context): Map<String, String> =
+        DrawerGroup.entries.associate { it.name to (titles[it.name] ?: context.getString(it.label)) } +
             titles.filterKeys { it.startsWith("custom:") }
 
-    fun groupOf(app: LauncherApp): String? = assignments[app.key]?.takeIf { it in names }
+    fun groupOf(app: LauncherApp): String? = assignments[app.key]?.takeIf { it in ids }
         ?: if (app.key in assignments) null else drawerGroup(app.component.packageName, app.category)?.name
 
     fun encode(): String = JSONObject()
@@ -98,7 +107,7 @@ internal fun DrawerFolderEditor(
     setGrouped: (Boolean) -> Unit = {},
 ) {
     val palette = LocalLauncherPalette.current
-    val folderNames = settings.names
+    val folderNames = settings.names(LocalContext.current)
     val groups = remember(apps, settings) { apps.groupBy(settings::groupOf) }
     var appsTab by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf(focusedFolder) }
@@ -133,19 +142,19 @@ internal fun DrawerFolderEditor(
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.drawer_gear), null, Modifier.size(22.dp), tint = palette.accent)
-                        Text("Pengaturan laci aplikasi", Modifier.weight(1f).padding(start = 10.dp),
+                        Text(stringResource(R.string.ui_drawer_settings), Modifier.weight(1f).padding(start = 10.dp),
                             style = MaterialTheme.typography.titleLarge)
-                        TextButton(onClick = close) { Text("Selesai", color = palette.accent) }
+                        TextButton(onClick = close) { Text(stringResource(R.string.launcher_done), color = palette.accent) }
                     }
-                    Text("Tampilan tab Semua", style = MaterialTheme.typography.labelMedium,
+                    Text(stringResource(R.string.drawer_all_tab_view), style = MaterialTheme.typography.labelMedium,
                         color = Color.White.copy(alpha = .75f))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = !grouped, onClick = { setGrouped(false) }, label = { Text("Daftar") })
-                        FilterChip(selected = grouped, onClick = { setGrouped(true) }, label = { Text("Kelompokkan") })
+                        FilterChip(selected = !grouped, onClick = { setGrouped(false) }, label = { Text(stringResource(R.string.drawer_view_list)) })
+                        FilterChip(selected = grouped, onClick = { setGrouped(true) }, label = { Text(stringResource(R.string.drawer_view_grouped)) })
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = !appsTab, onClick = { appsTab = false }, label = { Text("Kelola folder") })
-                        FilterChip(selected = appsTab, onClick = { appsTab = true }, label = { Text("Pindahkan aplikasi") })
+                        FilterChip(selected = !appsTab, onClick = { appsTab = false }, label = { Text(stringResource(R.string.drawer_manage_folders)) })
+                        FilterChip(selected = appsTab, onClick = { appsTab = true }, label = { Text(stringResource(R.string.drawer_move_apps)) })
                     }
                 }
 
@@ -159,24 +168,24 @@ internal fun DrawerFolderEditor(
                         if (showApps) {
                             OutlinedTextField(
                                 query, { query = it }, Modifier.fillMaxWidth(),
-                                label = { Text("Cari aplikasi") }, shape = RoundedCornerShape(18.dp), singleLine = true,
+                                label = { Text(stringResource(R.string.ent_search_apps)) }, shape = RoundedCornerShape(18.dp), singleLine = true,
                                 leadingIcon = { Icon(painterResource(R.drawable.ss_search), null, Modifier.size(20.dp), tint = palette.accent) },
                             )
                             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 items(listed, key = LauncherApp::key) { app ->
                                     Box {
-                                        val location = settings.groupOf(app)?.let(folderNames::get) ?: "Tanpa folder"
+                                        val location = settings.groupOf(app)?.let(folderNames::get) ?: stringResource(R.string.drawer_no_folder)
                                         EditorRow(
-                                            title = app.displayName, detail = location, action = "Pindah",
+                                            title = app.displayName, detail = location, action = stringResource(R.string.drawer_move),
                                             onClick = { editingApp = app.key },
                                             icon = { EditorAppIcon(app, icons) },
                                         )
                                         DropdownMenu(expanded = editingApp == app.key, onDismissRequest = { editingApp = null }) {
-                                            DropdownMenuItem(text = { Text("Tanpa folder") }, onClick = {
+                                            DropdownMenuItem(text = { Text(stringResource(R.string.drawer_no_folder)) }, onClick = {
                                                 save(settings.copy(assignments = settings.assignments + (app.key to "")))
                                                 editingApp = null
                                             })
-                                            DropdownMenuItem(text = { Text("Gunakan kategori otomatis") }, onClick = {
+                                            DropdownMenuItem(text = { Text(stringResource(R.string.drawer_auto_category)) }, onClick = {
                                                 save(settings.copy(assignments = settings.assignments - app.key))
                                                 editingApp = null
                                             })
@@ -189,16 +198,16 @@ internal fun DrawerFolderEditor(
                                         }
                                     }
                                 }
-                                if (listed.isEmpty()) item { Text("Aplikasi tidak ditemukan.", Modifier.padding(12.dp)) }
+                                if (listed.isEmpty()) item { Text(stringResource(R.string.drawer_no_match), Modifier.padding(12.dp)) }
                             }
                         } else {
                             if (editingName) {
                                 OutlinedTextField(
                                     name, { name = it.take(32) }, Modifier.fillMaxWidth(),
-                                    label = { Text("Nama folder") }, shape = RoundedCornerShape(18.dp), singleLine = true,
+                                    label = { Text(stringResource(R.string.ui_folder_name)) }, shape = RoundedCornerShape(18.dp), singleLine = true,
                                 )
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                    TextButton(onClick = { editingName = false }) { Text("Batal") }
+                                    TextButton(onClick = { editingName = false }) { Text(stringResource(R.string.ent_cancel)) }
                                     Button(
                                         colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.scrim),
                                         enabled = name.isNotBlank(),
@@ -207,17 +216,17 @@ internal fun DrawerFolderEditor(
                                             save(settings.copy(titles = settings.titles + (id to name.trim())))
                                             editingName = false
                                         },
-                                    ) { Text(if (selected == null) "Buat" else "Simpan nama") }
+                                    ) { Text(stringResource(if (selected == null) R.string.drawer_folder_create else R.string.drawer_folder_rename)) }
                                 }
                             } else {
-                                EditorRow("Folder baru", detail = null, action = "+", onClick = { editName(null) }) {
+                                EditorRow(stringResource(R.string.drawer_new_folder), detail = null, action = "+", onClick = { editName(null) }) {
                                     Icon(painterResource(R.drawable.ss_folder), null, Modifier.size(22.dp), tint = palette.accent)
                                 }
                             }
                             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 items(folderNames.entries.toList(), key = { it.key }) { (id, title) ->
                                     val members = groups[id].orEmpty()
-                                    EditorRow(title, "${members.size} aplikasi", "Edit", { editName(id) }) {
+                                    EditorRow(title, pluralStringResource(R.plurals.drawer_folder_app_count, members.size, members.size), stringResource(R.string.home_folder_edit_short), { editName(id) }) {
                                         if (members.isNotEmpty()) EditorAppIcon(members.first(), icons)
                                         else Icon(painterResource(R.drawable.ss_folder), null, Modifier.size(20.dp), tint = palette.accent)
                                     }

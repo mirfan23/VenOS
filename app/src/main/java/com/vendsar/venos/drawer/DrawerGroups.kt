@@ -1,11 +1,15 @@
 package com.vendsar.venos.drawer
 
 import android.content.pm.ApplicationInfo
+import androidx.annotation.StringRes
+import com.vendsar.venos.R
 
-internal enum class DrawerGroup(val label: String) {
-    Google("Google"), Xiaomi("Xiaomi"), Photography("Photography"), Food("Food"),
-    Shopping("Shopping"), Communication("Communication"), Media("Media"),
-    Transportation("Transportation"), Travel("Travel"), Finance("Finance"), Games("Games"), Productivity("Produktivitas"),
+internal enum class DrawerGroup(@param:StringRes val label: Int) {
+    Google(R.string.drawer_group_google), Xiaomi(R.string.drawer_group_xiaomi),
+    Photography(R.string.drawer_group_photography), Food(R.string.drawer_group_food),
+    Shopping(R.string.drawer_group_shopping), Communication(R.string.drawer_group_communication), Media(R.string.drawer_group_media),
+    Transportation(R.string.drawer_group_transportation), Travel(R.string.drawer_group_travel),
+    Finance(R.string.drawer_filter_finance), Games(R.string.drawer_filter_games), Productivity(R.string.drawer_group_productivity),
 }
 
 private val shoppingPackages = setOf(

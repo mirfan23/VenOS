@@ -96,6 +96,7 @@ internal fun rememberNavigationSettingsState(): NavigationSettingsState {
 internal fun NavigationDiagnostics(host: NavigationSettingsHost, state: NavigationSettingsState, deviceInfo: List<String>) {
     val context = LocalContext.current
     val connected = state.connected
+    val highlightDescription = stringResource(R.string.nav_zone_highlight_description)
     NavigationLogButton()
     TextButton(onClick = { host.openSettings(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }) {
         Text(stringResource(R.string.studio_badge_access))
@@ -109,20 +110,20 @@ internal fun NavigationDiagnostics(host: NavigationSettingsHost, state: Navigati
         Switch(
             checked = NavigationService.navigationZonePreview,
             onCheckedChange = NavigationService::updateNavigationZonePreview,
-            modifier = Modifier.semantics { contentDescription = "Warnai zona navigasi bawah" },
+            modifier = Modifier.semantics { contentDescription = highlightDescription },
         )
     }
-    Text("Kembali ke Home atau buka aplikasi lain dengan gestur VenOS aktif. Warna menunjukkan zona sapuan. Area kanan yang kosong tetap transparan.")
+    Text(stringResource(R.string.nav_zone_highlight_hint))
     deviceInfo.forEach { Text(it) }
-    Text("Aplikasi terdeteksi · ${host.detectedApps}")
-    Text("Navigasi uji · " + when {
-        connected -> "Terhubung"
-        host.navigationConsent -> "Menunggu aktivasi di Pengaturan"
-        else -> "Nonaktif"
-    })
+    Text(stringResource(R.string.nav_detected_apps, host.detectedApps))
+    Text(stringResource(R.string.nav_test_status, stringResource(when {
+        connected -> R.string.nav_status_connected
+        host.navigationConsent -> R.string.nav_status_waiting
+        else -> R.string.nav_status_off
+    })))
     if (host.navigationMessage.isNotEmpty()) Text(host.navigationMessage)
     if (!host.navigationConsent) {
-        OutlinedButton(onClick = { state.confirm = true }) { Text("Siapkan uji navigasi") }
+        OutlinedButton(onClick = { state.confirm = true }) { Text(stringResource(R.string.nav_set_up_test)) }
         return
     }
     if (!connected && NavigationService.canReconnect(context)) {
@@ -133,16 +134,16 @@ internal fun NavigationDiagnostics(host: NavigationSettingsHost, state: Navigati
                 host.navigationMessage = ""
                 host.reconnectNavigation { state.reconnecting = false }
             },
-        ) { Text(if (state.reconnecting) "Menyambungkan…" else "Sambungkan ulang navigasi") }
+        ) { Text(stringResource(if (state.reconnecting) R.string.nav_reconnecting else R.string.nav_reconnect)) }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { host.openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS) }) {
-            Text("Pengaturan aksesibilitas")
+            Text(stringResource(R.string.nav_accessibility_settings))
         }
         TextButton(onClick = {
             host.setNavigationConsent(false)
-            host.navigationMessage = "Uji navigasi dimatikan."
-        }) { Text("Cabut persetujuan") }
+            host.navigationMessage = context.getString(R.string.nav_test_turned_off)
+        }) { Text(stringResource(R.string.nav_revoke_consent)) }
     }
     if (!connected) return
     NavigationPad(host::runNavigation)
@@ -151,7 +152,7 @@ internal fun NavigationDiagnostics(host: NavigationSettingsHost, state: Navigati
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Gestur lintas aplikasi", Modifier.weight(1f))
+        Text(stringResource(R.string.nav_cross_app_gestures), Modifier.weight(1f))
         Switch(checked = state.edgeGestures, onCheckedChange = {
             NavigationService.setGesturesEnabled(context, it)
             state.edgeGestures = it
@@ -165,16 +166,16 @@ internal fun NavigationDiagnostics(host: NavigationSettingsHost, state: Navigati
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Sembunyikan tiga tombol di VenOS", Modifier.weight(1f))
+            Text(stringResource(R.string.nav_hide_three_buttons), Modifier.weight(1f))
             Switch(checked = state.keepGestureBar, onCheckedChange = {
                 NavigationService.setKeepsGestureBar(context, it)
                 state.keepGestureBar = it
             })
         }
     }
-    if (state.edgeGestures) Text("Geser dari samping untuk Kembali. Geser naik dari bawah untuk Home, atau tahan sebelum melepas untuk Recents.")
-    Text("Tindakan tombol aksesibilitas")
-    Text("Pilih aksi di sini, lalu tambahkan pintasan VenOS di Pengaturan aksesibilitas Android.")
+    if (state.edgeGestures) Text(stringResource(R.string.nav_edge_gestures_hint))
+    Text(stringResource(R.string.nav_shortcut_title))
+    Text(stringResource(R.string.nav_shortcut_hint))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SystemNavigationAction.entries.forEach { action ->
             FilterChip(
@@ -183,7 +184,7 @@ internal fun NavigationDiagnostics(host: NavigationSettingsHost, state: Navigati
                     state.shortcutAction = action
                     NavigationService.setShortcutAction(context, action)
                 },
-                label = { Text(action.label) },
+                label = { Text(stringResource(action.label)) },
             )
         }
     }
@@ -194,18 +195,18 @@ internal fun NavigationConsentDialog(host: NavigationSettingsHost, state: Naviga
     if (!state.confirm) return
     AlertDialog(
         onDismissRequest = { state.confirm = false },
-        title = { Text("Izinkan uji navigasi?") },
+        title = { Text(stringResource(R.string.nav_consent_title)) },
         text = {
-            Text("VenOS memakai aksi aksesibilitas Android untuk Kembali, Home, aplikasi terbaru, dan pusat kontrol. Tombol aksesibilitas Android juga dapat menjalankan satu aksi pilihan saat aplikasi lain terbuka. Layanan tidak membaca isi layar.")
+            Text(stringResource(R.string.nav_consent_text))
         },
         confirmButton = {
             TextButton(onClick = {
                 host.setNavigationConsent(true)
                 state.confirm = false
                 host.openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-            }) { Text("Setuju dan buka Pengaturan") }
+            }) { Text(stringResource(R.string.nav_consent_accept)) }
         },
-        dismissButton = { TextButton(onClick = { state.confirm = false }) { Text("Batal") } },
+        dismissButton = { TextButton(onClick = { state.confirm = false }) { Text(stringResource(R.string.ent_cancel)) } },
     )
 }
 
@@ -214,7 +215,7 @@ private fun NavigationLogButton() {
     val context = LocalContext.current
     var failuresOnly by remember { mutableStateOf<Boolean?>(null) }
     TextButton(onClick = { failuresOnly = true }) {
-        Text("Lihat log navigasi")
+        Text(stringResource(R.string.nav_log_open))
     }
     failuresOnly?.let { failures ->
         var entriesToShow by remember(failures) {
@@ -227,9 +228,9 @@ private fun NavigationLogButton() {
             while (true) {
                 val service = NavigationService.connected
                 status = if (service != null) {
-                    "Layanan terhubung · ${service.diagnosticStatus()}"
+                    context.getString(R.string.nav_service_connected, service.diagnosticStatus())
                 } else {
-                    "Layanan tidak terhubung"
+                    context.getString(R.string.nav_service_disconnected)
                 }
                 lastSwipe = NavigationLog.lastStage(context, "last_swipe")
                 lastAction = NavigationLog.lastStage(context, "last_action")
@@ -239,23 +240,23 @@ private fun NavigationLogButton() {
         }
         AlertDialog(
             onDismissRequest = { failuresOnly = null },
-            title = { Text("Log navigasi") },
+            title = { Text(stringResource(R.string.nav_log_title)) },
             text = {
                 Column(
                     Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(status)
-                    Text("Sapuan di zona terakhir · ${lastSwipe ?: "belum tercatat"}")
-                    Text("Aksi terakhir · ${lastAction ?: "belum tercatat"}")
+                    Text(stringResource(R.string.nav_last_swipe, lastSwipe ?: stringResource(R.string.nav_not_recorded)))
+                    Text(stringResource(R.string.nav_last_action, lastAction ?: stringResource(R.string.nav_not_recorded)))
                     TextButton(onClick = { failuresOnly = !failures }) {
-                        Text(if (failures) "Tampilkan semua catatan" else "Tampilkan kegagalan saja")
+                        Text(stringResource(if (failures) R.string.nav_log_show_all else R.string.nav_log_show_failures))
                     }
-                    if (entriesToShow.isEmpty()) Text(if (failures) "Belum ada kegagalan tercatat." else "Belum ada catatan navigasi.")
+                    if (entriesToShow.isEmpty()) Text(stringResource(if (failures) R.string.nav_log_no_failures else R.string.nav_log_empty))
                     entriesToShow.forEach { Text(it) }
                 }
             },
-            confirmButton = { TextButton(onClick = { failuresOnly = null }) { Text("Tutup") } },
+            confirmButton = { TextButton(onClick = { failuresOnly = null }) { Text(stringResource(R.string.nav_log_close)) } },
         )
     }
 }
@@ -291,13 +292,13 @@ private fun NavigationPad(runNavigation: (Int) -> Unit) {
                 }.padding(12.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Geser samping untuk Back, ke atas untuk Home, atau ke bawah untuk Recents.")
+            Text(stringResource(R.string.nav_pad_hint))
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_BACK) }) { Text("Back") }
-        TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_HOME) }) { Text("Home") }
-        TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_RECENTS) }) { Text("Recents") }
-        TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS) }) { Text("Pusat kontrol") }
+        TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_BACK) }) { Text(stringResource(R.string.nav_action_back)) }
+        TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_HOME) }) { Text(stringResource(R.string.nav_action_home)) }
+        TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_RECENTS) }) { Text(stringResource(R.string.nav_action_recents)) }
+        TextButton(onClick = { runNavigation(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS) }) { Text(stringResource(R.string.nav_action_control_center)) }
     }
 }

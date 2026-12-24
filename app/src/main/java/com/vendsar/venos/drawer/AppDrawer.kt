@@ -1,5 +1,8 @@
 package com.vendsar.venos.drawer
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import android.content.pm.ApplicationInfo
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -107,8 +110,9 @@ import com.vendsar.venos.launcher.LauncherMenuAction
 import com.vendsar.venos.launcher.ShortcutDrag
 import com.vendsar.venos.launcher.dragShortcut
 
-internal enum class DrawerFilter(val label: String) {
-    All("Semua"), Favorites("Favorit"), Work("Work"), Games("Games"), Finance("Finance"),
+internal enum class DrawerFilter(@param:StringRes val label: Int) {
+    All(R.string.ui_drawer_all), Favorites(R.string.ui_drawer_favorites), Work(R.string.drawer_filter_work),
+    Games(R.string.drawer_filter_games), Finance(R.string.drawer_filter_finance),
 }
 
 internal fun matchesDrawerCategory(filter: DrawerFilter, packageName: String, category: Int): Boolean {
@@ -172,7 +176,8 @@ internal fun AppDrawer(
     var openGroup by rememberSaveable { mutableStateOf<String?>(null) }
     var drawerSettings by rememberSaveable { mutableStateOf(false) }
     var folderToManage by rememberSaveable { mutableStateOf<String?>(null) }
-    val folderNames = remember(folderSettings) { folderSettings.names }
+    val drawerContext = LocalContext.current
+    val folderNames = remember(folderSettings, LocalConfiguration.current) { folderSettings.names(drawerContext) }
     val activeGroup = openGroup.takeIf { groupAllApps && pager.currentPage == 0 && query.isBlank() }
     val filterScope = rememberCoroutineScope()
     var filterTask by remember { mutableStateOf<Job?>(null) }
@@ -224,7 +229,7 @@ internal fun AppDrawer(
                             )
                         } else {
                             TextButton(onClick = { showGroup(null) }, modifier = Modifier.weight(1f)) {
-                                Text("‹ ${folderNames[activeGroup].orEmpty()}")
+                                Text(stringResource(R.string.drawer_folder_back, folderNames[activeGroup].orEmpty()))
                             }
                         }
                         IconButton(onClick = openEntertainment) {
@@ -254,11 +259,7 @@ internal fun AppDrawer(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    when (option) {
-                                        DrawerFilter.All -> stringResource(R.string.ui_drawer_all)
-                                        DrawerFilter.Favorites -> stringResource(R.string.ui_drawer_favorites)
-                                        else -> option.label
-                                    },
+                                    stringResource(option.label),
                                     color = if (active) palette.accent else MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
@@ -327,10 +328,10 @@ internal fun AppDrawer(
                         if (listed.isEmpty() && folders.isEmpty()) {
                             Text(
                                 when {
-                                    !appsLoaded -> "Memuat aplikasi…"
-                                    query.isBlank() && filter != DrawerFilter.All -> "Belum ada aplikasi dalam kategori ini."
-                                    query.isBlank() -> "Belum ada aplikasi yang dapat dibuka."
-                                    else -> "Aplikasi tidak ditemukan."
+                                    !appsLoaded -> stringResource(R.string.drawer_loading)
+                                    query.isBlank() && filter != DrawerFilter.All -> stringResource(R.string.drawer_empty_category)
+                                    query.isBlank() -> stringResource(R.string.drawer_empty)
+                                    else -> stringResource(R.string.drawer_no_match)
                                 },
                                 modifier = Modifier.fillMaxSize().drawerSurfaceDrag(close, reportPull, releasePull) { shortUpCloses }
                                     .padding(20.dp),
@@ -360,12 +361,13 @@ internal fun AppDrawer(
                                             else Modifier.animateItem(placementSpec = null)
                                         Box(itemMotion) {
                                             val options = { selected = app }
+                                            val optionsLabel = stringResource(R.string.drawer_app_options)
                                             AppTile(
                                                 app, icons, Modifier.fillMaxWidth()
                                                     .dragShortcut(app, updateDrag, finishDrag, options) { launch(app) }
                                                     .semantics {
                                                         onClick { launch(app); true }
-                                                        onLongClick("Opsi aplikasi") { options(); true }
+                                                        onLongClick(optionsLabel) { options(); true }
                                                     },
                                                 launch = { launch(app) },
                                                 framed = false,
@@ -374,13 +376,13 @@ internal fun AppDrawer(
                                             LauncherContextMenu(
                                                 selected == app, { selected = null },
                                                 buildList {
-                                                    if (canPickAppWidget(app)) add(LauncherMenuAction("Pilih widget", R.drawable.launcher_menu_widgets) { pickAppWidget(app) })
+                                                    if (canPickAppWidget(app)) add(LauncherMenuAction(stringResource(R.string.home_pick_widget), R.drawable.launcher_menu_widgets) { pickAppWidget(app) })
                                                     if (app in grid || !gridFull) add(LauncherMenuAction(
-                                                        if (app in grid) "Lepas dari Home" else "Tambahkan ke Home",
+                                                        stringResource(if (app in grid) R.string.home_remove_from_home else R.string.drawer_add_to_home),
                                                         if (app in grid) R.drawable.launcher_menu_remove_home else R.drawable.launcher_menu_add_home,
                                                     ) { toggleGrid(app) })
                                                     if (app in dock || dock.size < 4) add(LauncherMenuAction(
-                                                        if (app in dock) "Lepas dari dock" else "Tambahkan ke dock",
+                                                        stringResource(if (app in dock) R.string.home_remove_from_dock else R.string.drawer_add_to_dock),
                                                     ) { toggleFavorite(app) })
                                                 },
                                                 app,

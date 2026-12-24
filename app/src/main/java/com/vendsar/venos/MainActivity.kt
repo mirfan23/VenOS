@@ -543,7 +543,7 @@ class MainActivity : ComponentActivity() {
     private fun runNavigation(action: Int) {
         if (!hasWindowFocus()) return
         val service = NavigationService.connected.takeIf { NavigationService.hasConsent(this) }
-        val label = SystemNavigationAction.entries.firstOrNull { it.action == action }?.label ?: "Aksi navigasi"
+        val label = SystemNavigationAction.entries.firstOrNull { it.action == action }?.let { getString(it.label) } ?: "Aksi navigasi"
         if (service?.performLoggedAction(action, "VenOS · $label") == true) return
         if (service == null) NavigationLog.record(this, "VenOS · $label · layanan belum terhubung", failure = true)
         message = if (service == null) "Aktifkan navigasi VenOS di Smart Space → Pengaturan."

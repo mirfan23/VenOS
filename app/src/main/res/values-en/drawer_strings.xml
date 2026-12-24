@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_filter_work">Work</string>
+    <string name="drawer_filter_games">Games</string>
+    <string name="drawer_filter_finance">Finance</string>
+    <string name="drawer_group_photography">Photography</string>
+    <string name="drawer_group_food">Food</string>
+    <string name="drawer_group_shopping">Shopping</string>
+    <string name="drawer_group_communication">Communication</string>
+    <string name="drawer_group_media">Media</string>
+    <string name="drawer_group_transportation">Transportation</string>
+    <string name="drawer_group_travel">Travel</string>
+    <string name="drawer_group_productivity">Productivity</string>
+    <string name="drawer_loading">Loading apps…</string>
+    <string name="drawer_empty_category">No apps in this category yet.</string>
+    <string name="drawer_empty">No apps can be opened yet.</string>
+    <string name="drawer_no_match">No apps found.</string>
+    <string name="drawer_app_options">App options</string>
+    <string name="drawer_add_to_home">Add to Home</string>
+    <string name="drawer_add_to_dock">Add to Dock</string>
+    <string name="drawer_folder_back">‹ %1$s</string>
+    <string name="drawer_all_tab_view">All tab view</string>
+    <string name="drawer_view_list">List</string>
+    <string name="drawer_view_grouped">Group</string>
+    <string name="drawer_manage_folders">Manage folders</string>
+    <string name="drawer_move_apps">Move apps</string>
+    <string name="drawer_no_folder">No folder</string>
+    <string name="drawer_move">Move</string>
+    <string name="drawer_auto_category">Use automatic category</string>
+    <string name="drawer_folder_create">Create</string>
+    <string name="drawer_folder_rename">Save name</string>
+    <string name="drawer_new_folder">New folder</string>
+    <plurals name="drawer_folder_app_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="drawer_jump_letter">Go to letter %1$s</string>
+</resources>

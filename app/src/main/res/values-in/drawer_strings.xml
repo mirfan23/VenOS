@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drawer_filter_work">Kerja</string>
+    <string name="drawer_filter_games">Game</string>
+    <string name="drawer_filter_finance">Keuangan</string>
+    <string name="drawer_group_photography">Fotografi</string>
+    <string name="drawer_group_food">Makanan</string>
+    <string name="drawer_group_shopping">Belanja</string>
+    <string name="drawer_group_communication">Komunikasi</string>
+    <string name="drawer_group_media">Media</string>
+    <string name="drawer_group_transportation">Transportasi</string>
+    <string name="drawer_group_travel">Perjalanan</string>
+    <string name="drawer_group_productivity">Produktivitas</string>
+    <string name="drawer_loading">Memuat aplikasi…</string>
+    <string name="drawer_empty_category">Belum ada aplikasi dalam kategori ini.</string>
+    <string name="drawer_empty">Belum ada aplikasi yang dapat dibuka.</string>
+    <string name="drawer_no_match">Aplikasi tidak ditemukan.</string>
+    <string name="drawer_app_options">Opsi aplikasi</string>
+    <string name="drawer_add_to_home">Tambahkan ke Home</string>
+    <string name="drawer_add_to_dock">Tambahkan ke Dock</string>
+    <string name="drawer_folder_back">‹ %1$s</string>
+    <string name="drawer_all_tab_view">Tampilan tab Semua</string>
+    <string name="drawer_view_list">Daftar</string>
+    <string name="drawer_view_grouped">Kelompokkan</string>
+    <string name="drawer_manage_folders">Kelola folder</string>
+    <string name="drawer_move_apps">Pindahkan aplikasi</string>
+    <string name="drawer_no_folder">Tanpa folder</string>
+    <string name="drawer_move">Pindah</string>
+    <string name="drawer_auto_category">Gunakan kategori otomatis</string>
+    <string name="drawer_folder_create">Buat</string>
+    <string name="drawer_folder_rename">Simpan nama</string>
+    <string name="drawer_new_folder">Folder baru</string>
+    <plurals name="drawer_folder_app_count">
+        <item quantity="other">%1$d aplikasi</item>
+    </plurals>
+    <string name="drawer_jump_letter">Buka huruf %1$s</string>
+</resources>
