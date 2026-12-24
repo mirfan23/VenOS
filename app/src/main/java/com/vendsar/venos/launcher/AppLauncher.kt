@@ -44,12 +44,14 @@ internal class LauncherAppOpener(
     private val launcherApps: LauncherApps,
     private val start: (Intent) -> Boolean,
     private val notify: (String) -> Unit,
+    /** Called after an app opened, so its launch can be remembered. */
+    private val onOpened: (LauncherApp) -> Unit = {},
 ) : AppOpener<LauncherApp> {
     override fun open(app: LauncherApp): Boolean {
         val opened = if (app.user != null) {
             runCatching { launcherApps.startMainActivity(app.component, app.user, null, null) }.isSuccess
         } else start(Intent.makeMainActivity(app.component))
-        if (!opened) notify("Aplikasi atau profilnya belum bisa dibuka.")
+        if (opened) onOpened(app) else notify("Aplikasi atau profilnya belum bisa dibuka.")
         return opened
     }
 }

@@ -106,9 +106,10 @@ private const val CollapsedAppRows = 4
 private const val SettingRows = 4
 
 /**
- * The global search the Home search pill opens, after HyperOS: a field at the top over the blurred Home, recent
- * searches while it is empty, then apps, settings pages, media files when allowed, and searches inside other
- * apps. Enter opens the top result. It fades and slides with [position] and stays composed until that reaches 0.
+ * The global search the Home search pill opens, after HyperOS: a field at the top over the blurred Home. While it
+ * is empty it shows today's date, next alarm and battery, the apps usually opened around now, and recent
+ * searches. Typed text shows a calculation, commands such as an alarm or timer, apps, app shortcuts, settings
+ * pages, media files when allowed, and searches inside other apps. Enter runs the first of those. It fades and slides with [position] and stays composed until that reaches 0.
  */
 @Composable
 internal fun GlobalSearchLayer(
@@ -118,6 +119,7 @@ internal fun GlobalSearchLayer(
     apps: List<LauncherApp>,
     icons: LauncherIcons,
     memory: GlobalSearchMemory,
+    launchHistory: AppLaunchHistory,
     launch: (LauncherApp) -> Unit,
     close: () -> Unit,
     onDrawn: () -> Unit,
@@ -178,6 +180,22 @@ internal fun GlobalSearchLayer(
         fileResults = text to searchFiles(context.contentResolver, text)
     }
     val files = fileResults.second.takeIf { fileResults.first == text }.orEmpty()
+    val calculation = remember(text) { calculate(text) }
+    val (toggleTorch, torchOn) = rememberTorch(open)
+    val commands = remember(text, torchOn) {
+        searchCommands(text).filter { it != SearchCommand.Torch || torchOn != null }
+    }
+    var shortcuts by remember { mutableStateOf(emptyList<SearchShortcut>()) }
+    LaunchedEffect(open, apps) { if (open) shortcuts = loadSearchShortcuts(context, apps) }
+    val shortcutMatches = remember(text, shortcuts) {
+        if (text.isEmpty()) emptyList() else rankMatches(text, shortcuts, SearchShortcut::label, SearchShortcut::keywords)
+    }
+    val suggestions = remember(open, apps) {
+        if (!open) return@remember emptyList()
+        val byKey = apps.associateBy(LauncherApp::key)
+        launchHistory.suggestions(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), byKey.keys, SuggestionCount)
+            .mapNotNull(byKey::get)
+    }
     val targets = remember(apps) {
         AppSearchTarget.entries.mapNotNull { target ->
             if (target.packageName == null) target to null
@@ -199,8 +217,27 @@ internal fun GlobalSearchLayer(
         openIntents(listOf(Intent(setting.action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
     fun openFile(file: FileResult) = openIntents(listOf(openFileIntent(file)))
     fun searchIn(target: AppSearchTarget) = openIntents(target.intents(text))
+    fun copy(result: Calculation) {
+        memory.record(text)
+        copyCalculation(context, result)
+    }
+    fun runCommand(command: SearchCommand) {
+        if (command == SearchCommand.Torch) {
+            if (!toggleTorch()) failed()
+        } else openIntents(commandIntents(command))
+    }
+    fun openShortcut(shortcut: SearchShortcut) {
+        memory.record(text)
+        if (startShortcut(context, shortcut)) close() else failed()
+    }
     fun openTop() {
         if (text.isEmpty()) return
+        calculation?.let { return copy(it) }
+        commands.firstOrNull { it != SearchCommand.Torch }?.let { return runCommand(it) }
+        if (appMatches.isEmpty() && settingMatches.isEmpty() && files.isEmpty()) {
+            shortcutMatches.firstOrNull()?.let { return openShortcut(it) }
+            if (SearchCommand.Torch in commands) return runCommand(SearchCommand.Torch)
+        }
         when (topResult(appMatches.size, settingMatches.size, files.size)) {
             TopResult.App -> openApp(appMatches.first())
             TopResult.Setting -> openSetting(settingMatches.first())
@@ -237,7 +274,8 @@ internal fun GlobalSearchLayer(
                 query = query,
                 onQueryChange = { query = it },
                 focus = focus,
-                showOpenHint = text.isNotEmpty() && (appMatches.isNotEmpty() || settingMatches.isNotEmpty() || files.isNotEmpty()),
+                showOpenHint = text.isNotEmpty() && calculation == null && commands.none { it != SearchCommand.Torch } &&
+                    (appMatches.isNotEmpty() || settingMatches.isNotEmpty() || files.isNotEmpty()),
                 onSearch = ::openTop,
                 onFocusTap = {
                     runCatching { focus.requestFocus() }
@@ -253,6 +291,10 @@ internal fun GlobalSearchLayer(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (text.isEmpty()) {
+                    item(key = "today") { TodayCard(open, Modifier.animateItem(), ::openIntents) }
+                    if (suggestions.isNotEmpty()) {
+                        item(key = "suggestions") { SuggestionsCard(suggestions, icons, Modifier.animateItem(), launch) }
+                    }
                     if (memory.history.isNotEmpty()) {
                         item(key = "history") {
                             HistoryCard(memory.history, Modifier.animateItem(), memory::clearHistory) { entry ->
@@ -271,6 +313,14 @@ internal fun GlobalSearchLayer(
                     }
                     return@LazyColumn
                 }
+                if (calculation != null) {
+                    item(key = "calculator") {
+                        CalculatorCard(text, calculation, Modifier.animateItem()) { copy(calculation) }
+                    }
+                }
+                if (commands.isNotEmpty()) {
+                    item(key = "commands") { CommandsCard(commands, torchOn, Modifier.animateItem(), ::runCommand) }
+                }
                 val top = appMatches.take(TopResultCount)
                 if (top.isNotEmpty()) {
                     item(key = "top") {
@@ -288,6 +338,9 @@ internal fun GlobalSearchLayer(
                 if (more.isNotEmpty()) {
                     item(key = "apps") { MoreAppsCard(more, icons, Modifier.animateItem(), ::openApp) }
                 }
+                if (shortcutMatches.isNotEmpty()) {
+                    item(key = "shortcuts") { ShortcutsCard(shortcutMatches, Modifier.animateItem(), ::openShortcut) }
+                }
                 if (settingMatches.isNotEmpty()) {
                     item(key = "settings") {
                         SearchCard(stringResource(R.string.search_settings), Modifier.animateItem()) {
@@ -299,7 +352,9 @@ internal fun GlobalSearchLayer(
                         }
                     }
                 }
-                if (appMatches.isEmpty() && settingMatches.isEmpty() && files.isEmpty()) {
+                val nothing = appMatches.isEmpty() && settingMatches.isEmpty() && files.isEmpty() &&
+                    shortcutMatches.isEmpty() && calculation == null && commands.isEmpty()
+                if (nothing) {
                     item(key = "none") {
                         Text(
                             stringResource(R.string.search_no_results, text),
@@ -421,7 +476,7 @@ private data class SuffixHint(val suffix: String, val color: Color) : VisualTran
 
 /** A soft glass card. It takes taps so those between its rows do not close the search. */
 @Composable
-private fun SearchCard(
+internal fun SearchCard(
     title: String?,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
@@ -540,7 +595,7 @@ private fun CardButton(label: String, color: Color, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ResultRow(title: String, subtitle: String?, onClick: () -> Unit, leading: @Composable () -> Unit) {
+internal fun ResultRow(title: String, subtitle: String?, onClick: () -> Unit, leading: @Composable () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 7.dp),
@@ -561,7 +616,7 @@ private fun ResultRow(title: String, subtitle: String?, onClick: () -> Unit, lea
 }
 
 @Composable
-private fun SymbolBadge(icon: Int) {
+internal fun SymbolBadge(icon: Int) {
     Box(
         Modifier.size(36.dp).background(Color.White.copy(alpha = .14f), RoundedCornerShape(50)),
         contentAlignment = Alignment.Center,

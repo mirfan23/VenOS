@@ -2,6 +2,8 @@
 
 Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPMENT_STATUS.md).
 
+- [24 Desember](#pengembangan-24-desember-2026)
+- [23 Desember](#pengembangan-23-desember-2026)
 - [22 Desember](#pengembangan-22-desember-2026)
 - [21 Desember](#pengembangan-21-desember-2026)
 - [18 Desember](#pengembangan-18-desember-2026)
@@ -14,6 +16,20 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - [10 Desember](#pengembangan-dan-verifikasi-pada-10-desember-2026)
 - [Verifikasi awal](#verifikasi-awal--1-desember-2026)
 - [Riwayat per versi](#catatan-perubahan)
+
+## Pengembangan 24 Desember 2026
+
+### Versi 0.12.0: Pencarian yang lebih berguna
+
+Permintaan pengguna (24 Desember): pil Search sudah sering dipakai dan diminta lebih berguna. Ide awal menampilkan total saldo dari Auto Finance tidak diambil, karena VenOS tidak punya sumber saldo tanpa integrasi, dan membaca notifikasi atau layar aplikasi bank tidak diizinkan. Pengguna memilih lima tambahan berikut.
+
+- **Kalkulator.** Hitungan seperti `125000*3`, `50rb x 4`, `1,5jt * 2`, `15% dari 80000`, atau `80.000 + 10%` menampilkan kartu Kalkulator paling atas (`search/SearchCalculator.kt`). Titik ribuan dan koma desimal gaya Indonesia dibaca, begitu juga gaya English. Hasil ditampilkan sesuai bahasa aplikasi. Ketuk atau Enter menyalin angka polos tanpa pemisah ribuan. Teks dengan kurang dari dua angka, nomor yang diawali nol (nomor telepon), dan pembagian dengan nol tidak dianggap hitungan.
+- **Perintah cepat.** `alarm 5.30`, `bangunkan jam 6 sore`, `wake me up at 7:45`, `timer 10 menit`, `timer 1 jam 30 menit`, dan awalan `senter` atau `flashlight` menampilkan kartu Perintah (`search/SearchCommands.kt`). Alarm dan timer dibuka di aplikasi Jam lewat `AlarmClock` tanpa melewati layarnya, sehingga pengguna masih melihat dan bisa membatalkan. Senter menyala dan mati tanpa menutup pencarian, dan barisnya hanya muncul bila senter tersedia. Izin baru di manifest: `com.android.alarm.permission.SET_ALARM`, izin normal yang diberikan saat instalasi tanpa dialog.
+- **Pintasan aplikasi.** Pintasan yang dipublikasikan aplikasi untuk launcher, sama seperti di menu tekan lama ikon, ikut dicari menurut labelnya, label panjangnya, dan nama aplikasinya (`loadSearchShortcuts`). Pintasan dimuat sekali setiap pencarian dibuka. Pintasan percakapan (yang berisi nama orang) tidak diambil. Pintasan aplikasi bank dan absensi juga tidak diambil, karena aplikasi itu harus dibuka lewat jeda navigasi atau opsi developer VenOS, dan pintasan akan melewatinya.
+- **Saran aplikasi.** Saat kolom masih kosong, satu baris berisi sampai lima aplikasi yang biasa dibuka sekitar jam itu (`search/AppLaunchHistory.kt`). Data hanya berasal dari aplikasi yang dibuka lewat VenOS (`LauncherAppOpener` memanggil `onOpened`), bukan dari data penggunaan sistem. Data dicatat per jam dan memudar sedikit setiap kali ada pembukaan baru, menyimpan paling banyak 120 aplikasi, dan disimpan di preferensi `app_launches` yang tidak ikut Backup VenOS maupun cadangan Android. Kartu baru muncul setelah ada aplikasi yang dibuka dari VenOS sejak versi ini.
+- **Kartu Hari ini.** Saat kolom kosong, kartu paling atas menampilkan hari dan tanggal, alarm berikutnya (jam saja untuk hari ini, "Besok" untuk besok, nama hari setelahnya), dan baterai dengan status mengisi. Tanggal membuka Kalender, alarm membuka daftar alarm, dan baterai membuka pemakaian baterai.
+- Urutan saat mengetik: Kalkulator, Perintah, Hasil teratas, Aplikasi, Pintasan aplikasi, Pengaturan, File, lalu Cari di aplikasi. Enter menjalankan yang pertama dari: salin hasil hitungan, alarm atau timer, hasil teratas lama. Pintasan dan senter dipakai bila tidak ada aplikasi, pengaturan, atau file yang cocok. Semua kartu masuk dan keluar dengan animasi daftar yang sudah ada (`animateItem`).
+- Verifikasi: 238 tes unit lulus (10 baru di `SearchExtrasTest`, 1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.12.0 (kode 109) terpasang di Xiaomi 15T Pro dengan data tetap, dan `SET_ALARM` diberikan. **Belum diuji di layar:** HyperOS menolak ketukan dari ADB (`INJECT_EVENTS`) dan pemberian ulang `WRITE_SECURE_SETTINGS` (`GRANT_RUNTIME_PERMISSIONS`), yang menandakan "USB debugging (Security settings)" mati. Izin `WRITE_SECURE_SETTINGS` dari instalasi sebelumnya masih aktif untuk profil utama.
 
 ## Pengembangan 23 Desember 2026
 

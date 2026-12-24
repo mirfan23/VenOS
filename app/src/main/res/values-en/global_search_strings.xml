@@ -42,4 +42,32 @@
     <string name="search_setting_developer">Developer options</string>
     <string name="search_setting_about">About phone</string>
     <string name="search_setting_all">All settings</string>
+    <string name="search_suggestions">Suggested apps</string>
+    <string name="search_shortcuts">App shortcuts</string>
+    <string name="search_calculator">Calculator</string>
+    <string name="search_calculator_copy">Copy</string>
+    <string name="search_calculator_copied">Result copied</string>
+    <string name="search_commands">Commands</string>
+    <string name="search_command_alarm">Set an alarm for %1$s</string>
+    <string name="search_command_timer">Start a %1$s timer</string>
+    <string name="search_command_in_clock">In the Clock app</string>
+    <string name="search_command_torch_on">Turn on the flashlight</string>
+    <string name="search_command_torch_off">Turn off the flashlight</string>
+    <string name="search_command_torch_is_on">The flashlight is on</string>
+    <plurals name="search_duration_hours">
+        <item quantity="one">%1$d hr</item>
+        <item quantity="other">%1$d hr</item>
+    </plurals>
+    <plurals name="search_duration_minutes">
+        <item quantity="one">%1$d min</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+    <plurals name="search_duration_seconds">
+        <item quantity="one">%1$d sec</item>
+        <item quantity="other">%1$d sec</item>
+    </plurals>
+    <string name="search_today_no_alarm">No alarm</string>
+    <string name="search_today_tomorrow">Tomorrow %1$s</string>
+    <string name="search_today_battery">%1$d%%</string>
+    <string name="search_today_battery_charging">%1$d%% · Charging</string>
 </resources>

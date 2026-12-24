@@ -42,4 +42,29 @@
     <string name="search_setting_developer">Opsi pengembang</string>
     <string name="search_setting_about">Tentang ponsel</string>
     <string name="search_setting_all">Semua pengaturan</string>
+    <string name="search_suggestions">Saran aplikasi</string>
+    <string name="search_shortcuts">Pintasan aplikasi</string>
+    <string name="search_calculator">Kalkulator</string>
+    <string name="search_calculator_copy">Salin</string>
+    <string name="search_calculator_copied">Hasil disalin</string>
+    <string name="search_commands">Perintah</string>
+    <string name="search_command_alarm">Setel alarm %1$s</string>
+    <string name="search_command_timer">Mulai timer %1$s</string>
+    <string name="search_command_in_clock">Di aplikasi Jam</string>
+    <string name="search_command_torch_on">Nyalakan senter</string>
+    <string name="search_command_torch_off">Matikan senter</string>
+    <string name="search_command_torch_is_on">Senter sedang menyala</string>
+    <plurals name="search_duration_hours">
+        <item quantity="other">%1$d jam</item>
+    </plurals>
+    <plurals name="search_duration_minutes">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <plurals name="search_duration_seconds">
+        <item quantity="other">%1$d detik</item>
+    </plurals>
+    <string name="search_today_no_alarm">Tidak ada alarm</string>
+    <string name="search_today_tomorrow">Besok %1$s</string>
+    <string name="search_today_battery">%1$d%%</string>
+    <string name="search_today_battery_charging">%1$d%% · Mengisi</string>
 </resources>

@@ -85,6 +85,8 @@ import com.vendsar.venos.launcher.LauncherIconSize
 import com.vendsar.venos.launcher.LauncherIcons
 import com.vendsar.venos.launcher.LocalNotificationBadges
 import com.vendsar.venos.launcher.ShellHost
+import com.vendsar.venos.search.AppLaunchHistory
+import com.vendsar.venos.search.PreferencesAppLaunchStorage
 import com.vendsar.venos.launcher.LauncherShell
 import com.vendsar.venos.launcher.LauncherScreen
 import com.vendsar.venos.launcher.LauncherWindow
@@ -115,11 +117,14 @@ import com.vendsar.venos.weather.hasCoarseLocation
 import com.vendsar.venos.weather.hasFineLocation
 import com.vendsar.venos.weather.weatherLocationPermissions
 import com.vendsar.venos.widgets.HomeWidgetHosting
+import java.util.Calendar
 
 class MainActivity : ComponentActivity() {
     private val appLauncher by lazy {
         AppLauncher(
-            opener = LauncherAppOpener(launcherApps, ::open, ::showToast),
+            opener = LauncherAppOpener(launcherApps, ::open, ::showToast) { app ->
+                launchHistory.record(app.key, Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
+            },
             navigation = bankingNavigation,
             window = launcherWindow,
             state = ViewModelProvider(this)[BankingLaunchState::class.java],
@@ -198,6 +203,9 @@ class MainActivity : ComponentActivity() {
     private var fullscreen by mutableStateOf(true)
     private var gestures by mutableStateOf(DefaultHomeGestures)
     private val preferences by lazy { getSharedPreferences("launcher", MODE_PRIVATE) }
+    private val launchHistory by lazy {
+        AppLaunchHistory(PreferencesAppLaunchStorage(getSharedPreferences("app_launches", MODE_PRIVATE)))
+    }
     private val backup by lazy {
         BackupController(
             ContentBackupDocuments(contentResolver, preferences),
@@ -579,6 +587,7 @@ class MainActivity : ComponentActivity() {
         override val smartHost: SmartSpaceHost get() = a.smartHost
         override val homeHost: HomeHost get() = a.homeHost
         override val entertainmentActions: EntertainmentActions get() = a.entertainmentActions
+        override val launchHistory get() = a.launchHistory
         override fun launch(app: LauncherApp) = a.launch(app)
         override fun saveDock(apps: List<LauncherApp>) = a.saveDock(apps)
         override fun returnToPrimaryHome() = a.returnToPrimaryHome()

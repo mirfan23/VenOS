@@ -110,6 +110,7 @@ import com.vendsar.venos.NavigationService
 import com.vendsar.venos.NavigationRecoveryJob
 import com.vendsar.venos.PlaybackBeatService
 import com.vendsar.venos.smartspace.SmartSpaceSettings
+import com.vendsar.venos.search.AppLaunchHistory
 import com.vendsar.venos.search.GlobalSearchLayer
 import com.vendsar.venos.search.GlobalSearchMemory
 import com.vendsar.venos.search.PreferencesGlobalSearchStorage
@@ -151,6 +152,7 @@ internal interface ShellHost {
     val smartHost: SmartSpaceHost
     val homeHost: HomeHost
     val entertainmentActions: EntertainmentActions
+    val launchHistory: AppLaunchHistory
     fun launch(app: LauncherApp)
     fun saveDock(apps: List<LauncherApp>)
     fun returnToPrimaryHome()
@@ -707,6 +709,7 @@ internal fun ShellHost.LauncherShell() {
                 apps = apps,
                 icons = icons,
                 memory = searchMemory,
+                launchHistory = launchHistory,
                 // From Entertainment Mode an app opens as the mode opens its own, so the mode is there on return.
                 launch = { app ->
                     when (screen) {
