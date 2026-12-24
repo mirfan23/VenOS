@@ -1,5 +1,6 @@
 package com.vendsar.venos.studio
 
+import androidx.compose.ui.platform.LocalContext
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
@@ -171,9 +172,9 @@ internal fun LazyListScope.studioAtmosphereItems(settings: StudioAtmosphereSetti
                 settings.automaticWeather && !settings.locationAllowed -> stringResource(R.string.studio_location_required)
                 settings.automaticWeather && settings.effectiveWeatherPlace == null -> stringResource(R.string.studio_location_unavailable)
                 !settings.automaticWeather && settings.weatherPlace == null -> stringResource(R.string.studio_location_enable)
-                settings.weatherUnavailable -> "Cuaca tidak tersedia · $place"
-                settings.weather != null -> "${settings.weather?.description} · $place"
-                else -> "Memuat cuaca · $place"
+                settings.weatherUnavailable -> stringResource(R.string.weather_status_unavailable, place)
+                settings.weather != null -> "${settings.weather?.description(LocalContext.current)} · $place"
+                else -> stringResource(R.string.weather_status_loading, place)
             })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = settings::requestAutomaticWeather) { Text(stringResource(R.string.studio_location_use)) }

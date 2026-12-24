@@ -1,5 +1,7 @@
 package com.vendsar.venos.weather
 
+import com.vendsar.venos.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -33,19 +35,19 @@ internal fun WeatherCityDialog(close: () -> Unit, useLocation: () -> Unit, choos
     val scope = rememberCoroutineScope()
     AlertDialog(
         onDismissRequest = close,
-        title = { Text("Lokasi cuaca") },
+        title = { Text(stringResource(R.string.weather_city_title)) },
         text = {
             Column {
-                TextButton(onClick = useLocation) { Text("Gunakan lokasi perangkat") }
-                Text("Pilih kelurahan atau desa untuk memakai BMKG, atau cari kota untuk prakiraan umum.")
+                TextButton(onClick = useLocation) { Text(stringResource(R.string.weather_city_use_device)) }
+                Text(stringResource(R.string.weather_city_hint))
                 OutlinedTextField(
-                    value = query, onValueChange = { query = it }, label = { Text("Kota, kelurahan, atau desa") },
+                    value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.weather_city_field)) },
                     enabled = !loading, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 TextButton(enabled = query.trim().length >= 2 && !loading, onClick = {
                     val search = query.trim()
                     loading = true
-                    status = "Mencari kota…"
+                    status = context.getString(R.string.weather_city_searching)
                     results = emptyList()
                     villages = emptyList()
                     scope.launch {
@@ -56,22 +58,22 @@ internal fun WeatherCityDialog(close: () -> Unit, useLocation: () -> Unit, choos
                             val response = withContext(Dispatchers.IO) { runCatching { OpenMeteo.places(search) } }
                             response.onSuccess {
                                 results = it
-                                status = if (it.isEmpty()) "Lokasi tidak ditemukan." else ""
-                            }.onFailure { status = "Pencarian gagal. Periksa koneksi lalu coba lagi." }
+                                status = if (it.isEmpty()) context.getString(R.string.weather_city_not_found) else ""
+                            }.onFailure { status = context.getString(R.string.weather_city_failed) }
                         }
                         loading = false
                     }
-                }) { Text("Cari lokasi") }
+                }) { Text(stringResource(R.string.weather_city_search)) }
                 if (status.isNotEmpty()) Text(status)
                 Column(Modifier.heightIn(max = 228.dp).verticalScroll(rememberScrollState())) {
                     villages.forEach { village ->
                         TextButton(enabled = !loading, onClick = {
                             loading = true
-                            status = "Memuat lokasi BMKG…"
+                            status = context.getString(R.string.weather_city_loading_bmkg)
                             scope.launch {
                                 val place = withContext(Dispatchers.IO) { runCatching { BmkgWeather.place(village.code) } }
                                 loading = false
-                                place.onSuccess(choose).onFailure { status = "Lokasi BMKG belum bisa dimuat." }
+                                place.onSuccess(choose).onFailure { status = context.getString(R.string.weather_city_bmkg_failed) }
                             }
                         }) { Text(village.label + " · BMKG") }
                     }
@@ -81,6 +83,6 @@ internal fun WeatherCityDialog(close: () -> Unit, useLocation: () -> Unit, choos
                 }
             }
         },
-        confirmButton = { TextButton(onClick = close) { Text("Tutup") } },
+        confirmButton = { TextButton(onClick = close) { Text(stringResource(R.string.weather_city_close)) } },
     )
 }

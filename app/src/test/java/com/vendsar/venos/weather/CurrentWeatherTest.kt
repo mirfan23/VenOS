@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.vendsar.venos.R
 import com.vendsar.venos.appearance.WeatherEffect
 
 class CurrentWeatherTest {
@@ -19,7 +20,7 @@ class CurrentWeatherTest {
 
     @Test
     fun nonPrecipitationCodesNeverRenderRain() {
-        assertEquals("Malam cerah", CurrentWeather(23.0, 0, false).description)
+        assertEquals(R.string.weather_clear_night, CurrentWeather(23.0, 0, false).descriptionRes)
         assertEquals(WeatherEffect.Cloudy, CurrentWeather(27.0, 45, true).effect)
         assertEquals(WeatherEffect.None, CurrentWeather(27.0, -1, true).effect)
     }

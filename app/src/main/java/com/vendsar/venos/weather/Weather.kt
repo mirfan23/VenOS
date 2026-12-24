@@ -1,6 +1,9 @@
 package com.vendsar.venos.weather
 
+import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
+import com.vendsar.venos.R
 import java.net.URL
 import java.time.Instant
 import java.time.ZoneId
@@ -31,7 +34,7 @@ internal data class WeatherPlace(
                 WeatherPlace(
                     data.getString("name"), data.getString("region"),
                     data.getDouble("latitude"), data.getDouble("longitude"),
-                    data.optBoolean("automatic", data.optString("name") == "Lokasi saat ini"),
+                    data.optBoolean("automatic", data.optString("name") in setOf("Lokasi saat ini", "Current location")),
                     data.optString("countryCode").takeIf(String::isNotBlank),
                     data.optString("bmkgCode").takeIf(String::isNotBlank),
                 )
@@ -52,7 +55,12 @@ internal data class BmkgForecast(
     fun isUpcoming(now: Instant) = now.isBefore(slot)
     fun isExpired(now: Instant) = !now.isBefore(expiresAt)
 
-    fun formatTime(time: Instant): String {
+    /** [time] in the forecast's own zone, such as "07 Des, 14.00 WIB"; callers pass the app language's [pattern]. */
+    fun formatTime(
+        time: Instant,
+        pattern: String = "dd MMM, HH.mm",
+        locale: java.util.Locale = java.util.Locale.forLanguageTag("id-ID"),
+    ): String {
         val local = time.atZone(zone)
         val suffix = when (local.offset.totalSeconds) {
             25_200 -> "WIB"
@@ -60,7 +68,7 @@ internal data class BmkgForecast(
             32_400 -> "WIT"
             else -> local.offset.id
         }
-        return local.format(DateTimeFormatter.ofPattern("dd MMM, HH.mm", java.util.Locale.forLanguageTag("id-ID"))) +
+        return local.format(DateTimeFormatter.ofPattern(pattern, locale)) +
             " " + suffix
     }
 }
@@ -70,7 +78,9 @@ internal data class CurrentWeather(
     val code: Int,
     val daylight: Boolean,
     val source: String = "Open-Meteo",
+    /** BMKG's own wording, in Indonesian and, when BMKG sends it, English. */
     val reportedDescription: String? = null,
+    val reportedDescriptionEn: String? = null,
     val bmkgCode: String? = null,
     val bmkgForecast: BmkgForecast? = null,
 ) {
@@ -83,14 +93,22 @@ internal data class CurrentWeather(
         else -> WeatherEffect.None
     }
 
-    val description: String get() = reportedDescription ?: when (effect) {
-        WeatherEffect.Clear -> if (daylight) "Cerah" else "Malam cerah"
-        WeatherEffect.Cloudy -> if (code in 45..48) "Berkabut" else "Berawan"
-        WeatherEffect.Rain -> "Hujan"
-        WeatherEffect.Storm -> "Badai petir"
-        WeatherEffect.Snow -> "Salju"
-        WeatherEffect.None -> "Kondisi belum diketahui"
+    /** The condition in VenOS's own words, used when the source gave none in the app language. */
+    @get:StringRes
+    val descriptionRes: Int get() = when (effect) {
+        WeatherEffect.Clear -> if (daylight) R.string.weather_clear else R.string.weather_clear_night
+        WeatherEffect.Cloudy -> if (code in 45..48) R.string.weather_fog else R.string.weather_cloudy
+        WeatherEffect.Rain -> R.string.weather_rain
+        WeatherEffect.Storm -> R.string.weather_storm
+        WeatherEffect.Snow -> R.string.weather_snow
+        WeatherEffect.None -> R.string.weather_unknown
     }
+
+    /** BMKG's wording in the app language, or null when it has none in that language. */
+    fun reportedDescription(english: Boolean): String? = if (english) reportedDescriptionEn else reportedDescription
+
+    fun description(context: Context): String =
+        reportedDescription(context.weatherInEnglish()) ?: context.getString(descriptionRes)
 }
 
 internal object OpenMeteo {
@@ -130,3 +148,10 @@ internal fun readWeatherJson(uri: Uri): JSONObject {
         connection.disconnect()
     }
 }
+
+/** Whether the app language is English, which picks BMKG's English wording. */
+internal fun Context.weatherInEnglish() = getString(R.string.weather_bmkg_language) == "en"
+
+/** [BmkgForecast.formatTime] in the app language. */
+internal fun BmkgForecast.formatTimeIn(time: Instant, context: Context): String =
+    formatTime(time, context.getString(R.string.weather_time_pattern), context.resources.configuration.locales[0])

@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import com.vendsar.venos.R
 import kotlin.coroutines.resume
 import kotlin.math.round
 import kotlinx.coroutines.Dispatchers
@@ -99,7 +100,7 @@ internal suspend fun Context.deviceWeatherPlace(previous: WeatherPlace? = null):
         .firstOrNull { !it.isNullOrBlank() }
     val region = address?.adminArea.orEmpty().takeUnless { it == locality }.orEmpty()
     val code = address?.let { BmkgWeather.resolve(this, it, location.latitude, location.longitude) }
-    return WeatherPlace(locality ?: "Lokasi saat ini", region, latitude, longitude,
+    return WeatherPlace(locality ?: getString(R.string.weather_current_location), region, latitude, longitude,
         automatic = true, countryCode = address?.countryCode, bmkgCode = code)
 }
 

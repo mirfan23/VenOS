@@ -116,7 +116,7 @@ class VenOSWidget : AppWidgetProvider() {
             val musicApp = context.musicLaunchIntent(session)
             val views = RemoteViews(context.packageName, R.layout.venos_widget)
             val weatherSummary = when {
-                weather != null -> listOfNotNull("${weather.temperature.roundToInt()}°", weather.description, location, weather.source)
+                weather != null -> listOfNotNull("${weather.temperature.roundToInt()}°", weather.description(context), location, weather.source)
                     .joinToString(" · ")
                 location != null -> context.getString(R.string.ui_weather_location_unavailable, location)
                 else -> context.widgetPreferences().getString("weather_summary", null)
@@ -186,7 +186,7 @@ class WidgetWeatherRefresh : JobService() {
             val weather = withContext(Dispatchers.IO) { runCatching { forecastWeather(place) } }.getOrNull()
             if (weather != null && widgetWeatherPlace() == place) {
                 widgetPreferences().edit().putString("weather_summary",
-                    "${weather.temperature.roundToInt()}° · ${weather.description} · ${place.label} · ${weather.source}").putInt("weather_code", weather.code).apply()
+                    "${weather.temperature.roundToInt()}° · ${weather.description(this@WidgetWeatherRefresh)} · ${place.label} · ${weather.source}").putInt("weather_code", weather.code).apply()
             }
             VenOSWidget.update(this@WidgetWeatherRefresh)
             jobFinished(params, weather == null)

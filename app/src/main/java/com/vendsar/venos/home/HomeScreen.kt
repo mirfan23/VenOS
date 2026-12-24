@@ -1,5 +1,6 @@
 package com.vendsar.venos.home
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.animation.core.Animatable
@@ -369,7 +370,7 @@ internal fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Image(
-                                painterResource(icon), weather?.description,
+                                painterResource(icon), weather?.description(LocalContext.current),
                                 Modifier.size(22.dp),
                                 colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
                                     if (weather?.effect == WeatherEffect.Clear && weather.daylight) Color(0xFFFFD172)

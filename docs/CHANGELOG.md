@@ -19,6 +19,19 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 24 Desember 2026
 
+### Versi 0.13.1: Terjemahan Smart Space dan cuaca (tahap 1)
+
+Persiapan 1.0 (syarat 4 di status pengembangan): teks yang masih ditulis langsung di Kotlin dipindah ke string resource, bertahap per bagian. Tahap 1 mencakup Smart Space dan cuaca.
+
+- Smart Space: judul bagian, aksi pencarian, status prakiraan, waktu terbit BMKG dan waktu diambil, keterangan irama, tombol media, Opsi developer, dialog Sumber musik, dan menu Opsi Media (`smartspace_strings.xml`). Judul `SmartSection` kini `@StringRes`.
+- Cuaca: dialog Lokasi cuaca dan status cuaca di Studio (`weather_strings.xml`). Kondisi cuaca kini `descriptionRes`, dan `description(context)` memilih kata-kata BMKG sesuai bahasa aplikasi. Dalam English dipakai `weather_desc_en` dari BMKG, yang sekarang ikut disimpan di snapshot cuaca. Snapshot lama tanpa teks English memakai label VenOS sendiri. Waktu prakiraan memakai pola dan locale bahasa aplikasi (`formatTimeIn`): "24 Dec, 15:00 WIB" dalam English dan "24 Des, 15.00 WIB" dalam Indonesia.
+- Verifikasi: API BMKG publik untuk Gambir, Jakarta Pusat mengirim `weather_desc` "Hujan Ringan" dan `weather_desc_en` "Light Rain". 242 tes unit lulus (1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.13.1 (kode 112) di Xiaomi 15T Pro dengan bahasa aplikasi English: widget Ringkasan menampilkan "Light Rain", sebelumnya "Berawan". Smart Space menampilkan "Light Rain", "Upcoming forecast · 24 Dec, 15:00 WIB", "Play music to see its rhythm", serta detail "Issued by BMKG", "Fetched by VenOS", dan "This forecast is not in effect yet." Entertainment Mode dikembalikan setelah uji.
+- Tahap berikutnya: Home, Entertainment, navigasi, Drawer, Studio, widget, dan pesan di `MainActivity`, sekitar 250 teks.
+
+### Skrip rilis GitHub
+
+Persiapan 1.0 (syarat 5 di status pengembangan). `scripts/package-release.sh` menjalankan tes unit dan lint, membangun APK rilis, lalu menandatanganinya dengan kunci yang sama seperti `install-release.sh`, tanpa tanda tangan v4. Hasilnya di `dist/` (diabaikan git): APK, checksum SHA-256, dan catatan rilis dari bagian `### Versi` CHANGELOG sejak tag terakhir, atau hanya versinya sendiri untuk rilis pertama. Skrip menolak tree yang belum di-commit dan tag yang sudah ada, tidak membuat tag, dan tidak mengunggah apa pun. Uji coba 0.13.0 dengan `--allow-dirty`: 242 tes lulus, lint sama, `apksigner verify` lulus, dan catatan rilis 2,4 KB. Cara pakai ada di [BUILD.md](BUILD.md#rilis-di-github).
+
 ### Versi 0.13.0: Ketuk lagu di Antrean untuk memutarnya
 
 Permintaan pengguna (24 Desember): memutar lagu lewat Antrean. Kodenya sudah ada sejak Desember, tetapi hanya aktif bila sesi mengumumkan `ACTION_SKIP_TO_QUEUE_ITEM`. Cek ulang di Xiaomi saat YouTube Music memutar lagu: `actions=2600887`, sama dengan 11 Desember. Sesi mendukung Next, Previous, Seek, Acak, Ulangi, dan putar dari ID media, pencarian, atau URI, tetapi tidak mendukung pemilihan lagu antrean.

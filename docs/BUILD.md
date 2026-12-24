@@ -19,3 +19,23 @@ bash scripts/install-debug.sh
 Jika beberapa perangkat terhubung, jalankan `bash scripts/install-debug.sh <serial-perangkat>` memakai serial dari daftar ADB. Skrip membangun APK debug dari kode terbaru, memasangnya dengan `adb install -r` agar data aplikasi dipertahankan, lalu memberikan `WRITE_SECURE_SETTINGS` ke `com.vendsar.venos` setelah pemasangan berhasil.
 
 Lihat [status pengembangan](DEVELOPMENT_STATUS.md) untuk build dan verifikasi perangkat terbaru.
+
+## Rilis di GitHub
+
+VenOS dirilis sebagai APK di GitHub Releases untuk pemakaian pribadi. Siapkan rilis dari tree yang sudah di-commit:
+
+```sh
+bash scripts/package-release.sh
+```
+
+Skrip menjalankan tes unit dan lint, membangun APK rilis, lalu menandatanganinya dengan kunci yang sama seperti `scripts/install-release.sh` (`~/.android/debug.keystore`, atau `VENOS_KEYSTORE`). Dengan begitu APK rilis bisa dipasang di atas VenOS yang ada tanpa kehilangan data. Hasilnya ada di `dist/` (tidak di-commit):
+
+- `VenOS-<versi>.apk`
+- `VenOS-<versi>.apk.sha256`
+- `VenOS-<versi>-notes.md`: bagian `### Versi …` dari `docs/CHANGELOG.md` sejak tag rilis terakhir, ditambah kode versi, commit, dan SHA-256 sertifikat. Rilis pertama hanya memuat versinya sendiri beserta rc-nya.
+
+Skrip tidak membuat tag dan tidak mengunggah apa pun. Baris terakhir keluarannya berisi perintah `git tag` serta langkah rilis lewat web GitHub atau `gh release create`. Versi dengan tanda hubung, misalnya `1.0.0-rc1`, ditandai sebagai prarilis.
+
+Skrip menolak berjalan bila ada perubahan yang belum di-commit, atau bila tag versi itu sudah ada. `--allow-dirty` hanya untuk uji coba; hasilnya jangan dirilis.
+
+Cadangkan `~/.android/debug.keystore` di luar Mac. Tanpa berkas itu, rilis berikutnya tidak bisa dipasang di atas VenOS yang ada tanpa uninstall.

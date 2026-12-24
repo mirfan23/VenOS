@@ -1,0 +1,26 @@
+<resources>
+    <string name="weather_clear">Cerah</string>
+    <string name="weather_clear_night">Malam cerah</string>
+    <string name="weather_fog">Berkabut</string>
+    <string name="weather_cloudy">Berawan</string>
+    <string name="weather_rain">Hujan</string>
+    <string name="weather_storm">Badai petir</string>
+    <string name="weather_snow">Salju</string>
+    <string name="weather_unknown">Kondisi belum diketahui</string>
+    <string name="weather_bmkg_language">id</string>
+    <string name="weather_time_pattern">dd MMM, HH.mm</string>
+    <string name="weather_current_location">Lokasi saat ini</string>
+    <string name="weather_city_title">Lokasi cuaca</string>
+    <string name="weather_city_use_device">Gunakan lokasi perangkat</string>
+    <string name="weather_city_hint">Pilih kelurahan atau desa untuk memakai BMKG, atau cari kota untuk prakiraan umum.</string>
+    <string name="weather_city_field">Kota, kelurahan, atau desa</string>
+    <string name="weather_city_searching">Mencari kota…</string>
+    <string name="weather_city_not_found">Lokasi tidak ditemukan.</string>
+    <string name="weather_city_failed">Pencarian gagal. Periksa koneksi lalu coba lagi.</string>
+    <string name="weather_city_search">Cari lokasi</string>
+    <string name="weather_city_loading_bmkg">Memuat lokasi BMKG…</string>
+    <string name="weather_city_bmkg_failed">Lokasi BMKG belum bisa dimuat.</string>
+    <string name="weather_city_close">Tutup</string>
+    <string name="weather_status_unavailable">Cuaca tidak tersedia · %1$s</string>
+    <string name="weather_status_loading">Memuat cuaca · %1$s</string>
+</resources>

@@ -102,6 +102,7 @@ import com.vendsar.venos.media.rememberMusicSpectrum
 import com.vendsar.venos.usage.AppUsageToday
 import com.vendsar.venos.usage.readAppUsageToday
 import com.vendsar.venos.weather.CurrentWeather
+import com.vendsar.venos.weather.formatTimeIn
 
 internal data class AgendaEntry(val id: Long, val title: String, val start: Long, val allDay: Boolean)
 
@@ -121,7 +122,7 @@ internal fun Context.todayAgenda(): List<AgendaEntry> {
     )?.use { cursor ->
         buildList {
             while (size < 6 && cursor.moveToNext()) {
-                add(AgendaEntry(cursor.getLong(0), cursor.getString(1) ?: "Acara", cursor.getLong(2), cursor.getInt(3) == 1))
+                add(AgendaEntry(cursor.getLong(0), cursor.getString(1) ?: getString(R.string.smart_event_untitled), cursor.getLong(2), cursor.getInt(3) == 1))
             }
         }
     }.orEmpty()
@@ -205,7 +206,7 @@ internal fun SmartSpace(
             expiredForecast -> stringResource(R.string.ui_smart_forecast_expired)
             else -> stringResource(R.string.ui_smart_forecast)
         }
-        "$status · ${it.formatTime(it.slot)}"
+        "$status · ${it.formatTimeIn(it.slot, context)}"
     } ?: stringResource(R.string.ui_smart_forecast_unknown).takeIf { weather?.source == "BMKG" }
     val forecastLocation = forecast?.location?.takeIf(String::isNotBlank) ?: location
     var chooseMusic by rememberSaveable { mutableStateOf(false) }
@@ -288,9 +289,10 @@ internal fun SmartSpace(
         }
     }
     val actions = listOf(
-        "Cuaca dan lokasi" to chooseWeather, "Kalender" to openCalendar, "Aplikasi musik" to openMusic,
-        "Pengaturan VenOS" to openSettings, "Opsi developer" to openDeveloper,
-        "Aplikasi terbaru" to openRecents, "Pusat kontrol" to openControlCenter,
+        stringResource(R.string.smart_action_weather) to chooseWeather, stringResource(R.string.smart_action_calendar) to openCalendar,
+        stringResource(R.string.smart_action_music) to openMusic, stringResource(R.string.smart_action_settings) to openSettings,
+        stringResource(R.string.smart_action_developer) to openDeveloper, stringResource(R.string.smart_action_recents) to openRecents,
+        stringResource(R.string.smart_action_control_center) to openControlCenter,
     )
     val term = query.trim()
     val list = rememberLazyListState()
@@ -327,7 +329,7 @@ internal fun SmartSpace(
                     if (term.isEmpty()) {
                         TextButton(onClick = { editing = !editing }) { Text(stringResource(if (editing) R.string.launcher_done else R.string.ui_smart_reorder)) }
                     }
-                    SmartIconButton(R.drawable.ic_venos_studio, "Buka VenOS Studio", openSettings)
+                    SmartIconButton(R.drawable.ic_venos_studio, stringResource(R.string.smart_open_studio), openSettings)
                 }
                 if (editing && term.isEmpty()) {
                     Text(stringResource(R.string.ui_reorder_cards), color = SmartMuted)
@@ -373,7 +375,7 @@ internal fun SmartSpace(
                                             if (weather != null) {
                                                 Text("${weather.temperature.roundToInt()}°", style = MaterialTheme.typography.displaySmall)
                                             }
-                                            Text(weather?.description ?: stringResource(R.string.ui_weather_unavailable), style = MaterialTheme.typography.titleMedium)
+                                            Text(weather?.description(context) ?: stringResource(R.string.ui_weather_unavailable), style = MaterialTheme.typography.titleMedium)
                                             forecastLocation?.let { Text(it, color = SmartMuted) }
                                             weather?.let {
                                                 Crossfade(targetState = forecastLabel, label = "Jam prakiraan") { label ->
@@ -399,20 +401,22 @@ internal fun SmartSpace(
                                     androidx.compose.animation.AnimatedVisibility(visible = weatherExpanded) {
                                         Column {
                                             forecast?.issuedAt?.let {
-                                                Text("Diterbitkan BMKG · " + forecast.formatTime(it), color = SmartMuted)
+                                                Text(stringResource(R.string.smart_bmkg_issued, forecast.formatTimeIn(it, context)), color = SmartMuted)
                                             }
                                             weatherUpdatedAt?.let {
-                                                val fetched = forecast?.formatTime(Instant.ofEpochMilli(it))
+                                                val fetched = forecast?.formatTimeIn(Instant.ofEpochMilli(it), context)
                                                     ?: dateFormatter.format(java.util.Date(it))
-                                                Text("Diambil VenOS · $fetched", color = SmartMuted)
+                                                Text(stringResource(R.string.smart_fetched, fetched), color = SmartMuted)
                                             }
                                             Text(
-                                                if (weatherRefreshing) "Memuat prakiraan terbaru."
-                                                else if (weatherOffline) "Menunggu koneksi atau lokasi baru."
-                                                else if (weather == null) "Pilih lokasi untuk memuat cuaca."
-                                                else if (upcomingForecast) "Prakiraan ini belum berlaku."
-                                                else if (expiredForecast) "Menunggu slot prakiraan baru."
-                                                else if (weather.daylight) "Kondisi siang hari" else "Kondisi malam hari",
+                                                stringResource(
+                                                    if (weatherRefreshing) R.string.smart_weather_loading
+                                                    else if (weatherOffline) R.string.smart_weather_offline
+                                                    else if (weather == null) R.string.smart_weather_choose
+                                                    else if (upcomingForecast) R.string.smart_weather_upcoming
+                                                    else if (expiredForecast) R.string.smart_weather_expired
+                                                    else if (weather.daylight) R.string.smart_weather_day else R.string.smart_weather_night,
+                                                ),
                                                 color = SmartMuted,
                                             )
                                         }
@@ -425,7 +429,7 @@ internal fun SmartSpace(
                                         agenda == null -> Text(stringResource(R.string.ui_agenda_unavailable), color = SmartMuted)
                                         agenda.orEmpty().isEmpty() -> Text(stringResource(R.string.ui_agenda_empty), color = SmartMuted)
                                         else -> agenda.orEmpty().forEach { entry ->
-                                            val time = if (entry.allDay) "Seharian"
+                                            val time = if (entry.allDay) stringResource(R.string.smart_all_day)
                                             else android.text.format.DateFormat.getTimeFormat(context).format(entry.start)
                                             TextButton(onClick = { openEvent(entry) }) {
                                                 Column(Modifier.fillMaxWidth()) {
@@ -450,7 +454,7 @@ internal fun SmartSpace(
                                     waiting = false
                                 }
                                 SmartCard(
-                                    "Media",
+                                    stringResource(R.string.smart_section_media),
                                     R.drawable.ss_music,
                                     tint = mediaTint,
                                     headerActions = {
@@ -492,26 +496,26 @@ internal fun SmartSpace(
                                     }
                                     if (beatPermission && beatEnabled) {
                                         val status = when {
-                                            synced -> "Sinyal audio terdeteksi"
+                                            synced -> stringResource(R.string.smart_beat_synced)
                                             waiting -> null
-                                            localMediaSelected && !playing -> "Putar lagu untuk melihat irama"
-                                            localMediaSelected -> "Irama file ini belum terdeteksi"
-                                            !playing -> "Putar musik untuk melihat irama"
+                                            localMediaSelected && !playing -> stringResource(R.string.smart_beat_play_track)
+                                            localMediaSelected -> stringResource(R.string.smart_beat_file_unknown)
+                                            !playing -> stringResource(R.string.smart_beat_play_music)
                                             captureActive -> stringResource(R.string.ui_audio_unavailable)
-                                            else -> "Buka Opsi Media untuk menghubungkan audio aplikasi"
+                                            else -> stringResource(R.string.smart_beat_connect)
                                         }
                                         status?.let {
                                             Text(it, color = SmartMuted, style = MaterialTheme.typography.labelSmall)
                                         }
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                                        SmartIconButton(R.drawable.ss_previous, if (localMediaSelected) "Mundur 15 detik" else "Sebelumnya") {
+                                        SmartIconButton(R.drawable.ss_previous, stringResource(if (localMediaSelected) R.string.smart_rewind_15 else R.string.smart_previous)) {
                                             onMedia(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
                                         }
-                                        SmartIconButton(R.drawable.ss_play_pause, if (playing) "Jeda" else "Putar") {
+                                        SmartIconButton(R.drawable.ss_play_pause, stringResource(if (playing) R.string.smart_pause else R.string.smart_play)) {
                                             onMedia(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
                                         }
-                                        SmartIconButton(R.drawable.ss_next, if (localMediaSelected) "Maju 15 detik" else "Berikutnya") {
+                                        SmartIconButton(R.drawable.ss_next, stringResource(if (localMediaSelected) R.string.smart_forward_15 else R.string.smart_next)) {
                                             onMedia(KeyEvent.KEYCODE_MEDIA_NEXT)
                                         }
                                     }
@@ -528,9 +532,9 @@ internal fun SmartSpace(
                                     }
                                     TextButton(onClick = openDeveloper) {
                                         Text(when (developerMode) {
-                                            true -> "Opsi developer · aktif"
-                                            false -> "Opsi developer · nonaktif"
-                                            null -> "Buka Opsi developer"
+                                            true -> stringResource(R.string.smart_developer_on)
+                                            false -> stringResource(R.string.smart_developer_off)
+                                            null -> stringResource(R.string.smart_developer_open)
                                         })
                                     }
                                 }
@@ -653,7 +657,7 @@ private fun MusicAppDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.panel,
-        title = { Text("Sumber musik") },
+        title = { Text(stringResource(R.string.smart_music_source)) },
         icon = { Icon(painterResource(R.drawable.ss_music), contentDescription = null, tint = palette.accent) },
         text = {
             LazyColumn(
@@ -662,8 +666,8 @@ private fun MusicAppDialog(
             ) {
                 item {
                     MusicAppRow(
-                        name = "Otomatis",
-                        detail = "Ikuti aplikasi yang sedang memutar",
+                        name = stringResource(R.string.smart_music_automatic),
+                        detail = stringResource(R.string.smart_music_automatic_detail),
                         packageName = null,
                         selected = preferred == null,
                         onClick = { onSelect(null) },
@@ -673,12 +677,12 @@ private fun MusicAppDialog(
                 if (installed == null) {
                     item { CircularProgressIndicator(Modifier.size(24.dp), color = palette.accent) }
                 } else if (installed.isEmpty()) {
-                    item { Text("Belum ada aplikasi musik yang terdeteksi.") }
+                    item { Text(stringResource(R.string.smart_music_none)) }
                 } else {
                     items(installed, key = { it }) { packageName ->
                         MusicAppRow(
                             name = context.mediaAppName(packageName),
-                            detail = if (packageName == connected) "Terhubung" else null,
+                            detail = if (packageName == connected) stringResource(R.string.smart_music_connected) else null,
                             packageName = packageName,
                             selected = packageName == preferred,
                             onClick = { onSelect(packageName) },
@@ -687,7 +691,7 @@ private fun MusicAppDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Tutup") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.smart_close)) } },
     )
 }
 
@@ -707,10 +711,11 @@ private fun MusicSourceButton(packageName: String?, automatic: Boolean, onClick:
     val palette = LocalLauncherPalette.current
     val icon = rememberMusicAppIcon(packageName)
     val name = remember(context, packageName) { packageName?.let(context::mediaAppName) }
-    val source = if (automatic) listOfNotNull("Otomatis", name).joinToString(" · ") else name.orEmpty()
+    val source = if (automatic) listOfNotNull(stringResource(R.string.smart_music_automatic), name).joinToString(" · ") else name.orEmpty()
+    val chooseLabel = stringResource(R.string.smart_music_choose, source)
     IconButton(
         onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = "Pilih sumber musik · $source" },
+        modifier = Modifier.semantics { contentDescription = chooseLabel },
     ) {
         if (icon == null) {
             Icon(painterResource(R.drawable.ss_music), contentDescription = null, tint = palette.accent)
@@ -779,22 +784,22 @@ private fun MediaOptions(
         action()
     }
     Box {
-        SmartIconButton(R.drawable.ss_more, "Opsi Media") { expanded = true }
+        SmartIconButton(R.drawable.ss_more, stringResource(R.string.smart_media_options)) { expanded = true }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(if (followBeat) "Ikuti irama lagu · aktif" else "Ikuti irama lagu") },
+                text = { Text(stringResource(if (followBeat) R.string.smart_follow_beat_on else R.string.smart_follow_beat)) },
                 onClick = { perform(requestBeat) },
             )
             DropdownMenuItem(
-                text = { Text(if (audioConnected) "Putuskan audio aplikasi" else "Hubungkan audio aplikasi") },
+                text = { Text(stringResource(if (audioConnected) R.string.smart_audio_disconnect else R.string.smart_audio_connect)) },
                 enabled = audioConnected || canConnect,
                 onClick = { perform(if (audioConnected) stopPlayback else connectPlayback) },
             )
-            DropdownMenuItem(text = { Text("Pilih audio") }, onClick = { perform(pickAudio) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.smart_audio_pick)) }, onClick = { perform(pickAudio) })
             clearAudio?.let { action ->
-                DropdownMenuItem(text = { Text("Lepas audio") }, onClick = { perform(action) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.smart_audio_release)) }, onClick = { perform(action) })
             }
-            DropdownMenuItem(text = { Text("Buka aplikasi musik") }, onClick = { perform(openMusic) })
+            DropdownMenuItem(text = { Text(stringResource(R.string.smart_open_music)) }, onClick = { perform(openMusic) })
             requestMediaAccess?.let { action ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.ui_media_titles_access)) },

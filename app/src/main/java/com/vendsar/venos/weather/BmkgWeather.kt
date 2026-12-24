@@ -131,6 +131,7 @@ internal object BmkgWeather {
         val hour = current.first.atZone(zone).hour
         val forecast = current.second
         val description = forecast.getString("weather_desc")
+        val descriptionEn = forecast.optString("weather_desc_en").takeIf(String::isNotBlank)
         val condition = description.lowercase(Locale.ROOT)
         val iconCode = when {
             "petir" in condition -> 95
@@ -145,7 +146,7 @@ internal object BmkgWeather {
         }
         val bmkgForecast = BmkgForecast(current.first, issuedAt, zone, location.optString("desa"))
         return CurrentWeather(forecast.getDouble("t"), iconCode, hour in 6..17,
-            source = "BMKG", reportedDescription = description, bmkgCode = code, bmkgForecast = bmkgForecast)
+            source = "BMKG", reportedDescription = description, reportedDescriptionEn = descriptionEn, bmkgCode = code, bmkgForecast = bmkgForecast)
     }
 
     private data class AreaIndex(

@@ -1,0 +1,26 @@
+<resources>
+    <string name="weather_clear">Clear</string>
+    <string name="weather_clear_night">Clear night</string>
+    <string name="weather_fog">Foggy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_storm">Thunderstorm</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_unknown">Conditions unknown</string>
+    <string name="weather_bmkg_language">en</string>
+    <string name="weather_time_pattern">d MMM, HH:mm</string>
+    <string name="weather_current_location">Current location</string>
+    <string name="weather_city_title">Weather location</string>
+    <string name="weather_city_use_device">Use device location</string>
+    <string name="weather_city_hint">Choose a village or urban village to use BMKG, or search for a city for a general forecast.</string>
+    <string name="weather_city_field">City, urban village, or village</string>
+    <string name="weather_city_searching">Searching…</string>
+    <string name="weather_city_not_found">Location not found.</string>
+    <string name="weather_city_failed">Search failed. Check the connection and try again.</string>
+    <string name="weather_city_search">Search location</string>
+    <string name="weather_city_loading_bmkg">Loading BMKG location…</string>
+    <string name="weather_city_bmkg_failed">The BMKG location could not be loaded yet.</string>
+    <string name="weather_city_close">Close</string>
+    <string name="weather_status_unavailable">Weather unavailable · %1$s</string>
+    <string name="weather_status_loading">Loading weather · %1$s</string>
+</resources>

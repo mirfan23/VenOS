@@ -30,7 +30,8 @@ internal fun SharedPreferences.readWeatherSnapshot(): WeatherSnapshot? =
             }
             WeatherSnapshot(place, CurrentWeather(data.getDouble("temperature"), data.getInt("code"),
                 data.getBoolean("daylight"), data.optString("source", "Open-Meteo"),
-                data.optString("description").takeIf(String::isNotBlank), bmkgForecast = forecast),
+                data.optString("description").takeIf(String::isNotBlank),
+                data.optString("descriptionEn").takeIf(String::isNotBlank), bmkgForecast = forecast),
                 data.getLong("updatedAt"))
         }.getOrNull()
     }
@@ -44,6 +45,7 @@ internal fun SharedPreferences.saveWeatherSnapshot(snapshot: WeatherSnapshot) {
             .put("daylight", snapshot.current.daylight)
             .put("source", snapshot.current.source)
             .put("description", snapshot.current.reportedDescription)
+            .put("descriptionEn", snapshot.current.reportedDescriptionEn)
             .put("bmkgForecast", snapshot.current.bmkgForecast?.let {
                 JSONObject().put("slot", it.slot.toString()).put("issuedAt", it.issuedAt?.toString())
                     .put("zone", it.zone.id).put("location", it.location)

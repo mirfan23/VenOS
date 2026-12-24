@@ -1,5 +1,7 @@
 package com.vendsar.venos.smartspace
 
+import com.vendsar.venos.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -117,21 +119,25 @@ internal fun SmartReorderHandle(
     val palette = LocalLauncherPalette.current
     val shape = RoundedCornerShape(12.dp)
     val index = order.indexOf(section)
+    val title = stringResource(section.title)
+    val dragLabel = stringResource(R.string.smart_reorder_drag, title)
+    val earlierLabel = stringResource(R.string.smart_reorder_earlier)
+    val laterLabel = stringResource(R.string.smart_reorder_later)
     Box(
         Modifier.fillMaxWidth().padding(bottom = 5.dp)
             .background(palette.card, shape)
             .border(1.dp, palette.accent.copy(alpha = .45f), shape)
             .semantics {
-                contentDescription = "Seret " + section.title
+                contentDescription = dragLabel
                 customActions = listOfNotNull(
                     order.getOrNull(index - 1)?.let { target ->
-                        CustomAccessibilityAction("Geser lebih awal") {
+                        CustomAccessibilityAction(earlierLabel) {
                             onOrderChanged(order.moveSmartSection(section, target))
                             true
                         }
                     },
                     order.getOrNull(index + 1)?.let { target ->
-                        CustomAccessibilityAction("Geser lebih akhir") {
+                        CustomAccessibilityAction(laterLabel) {
                             onOrderChanged(order.moveSmartSection(section, target))
                             true
                         }
@@ -151,7 +157,7 @@ internal fun SmartReorderHandle(
             }.padding(vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text("≡  " + section.title, color = palette.accent)
+        Text("≡  $title", color = palette.accent)
     }
 }
 

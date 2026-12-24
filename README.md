@@ -92,6 +92,10 @@ Setelah terpasang:
 
 Bila VenOS tidak bisa dibuka, buka Pengaturan dari panel notifikasi dan kembalikan launcher bawaan di daftar aplikasi default.
 
+## Rilis
+
+APK rilis disiapkan dengan `bash scripts/package-release.sh`, lalu diunggah ke GitHub Releases. Langkahnya ada di [docs/BUILD.md](docs/BUILD.md#rilis-di-github).
+
 ## Struktur kode
 
 Satu modul `app` dengan paket `com.vendsar.venos`, dikelompokkan per fitur:

@@ -1,8 +1,12 @@
 package com.vendsar.venos.smartspace
 
-internal enum class SmartSection(val title: String) {
-    Weather("Cuaca"), Agenda("Agenda hari ini"), Media("Media"), Navigation("Navigasi"), Device("Perangkat"),
-    AppUsage("Penggunaan aplikasi"),
+import androidx.annotation.StringRes
+import com.vendsar.venos.R
+
+internal enum class SmartSection(@param:StringRes val title: Int) {
+    Weather(R.string.smart_section_weather), Agenda(R.string.smart_section_agenda), Media(R.string.smart_section_media),
+    Navigation(R.string.smart_section_navigation), Device(R.string.smart_section_device),
+    AppUsage(R.string.smart_section_app_usage),
 }
 
 internal fun readSmartOrder(saved: String?): List<SmartSection> {
