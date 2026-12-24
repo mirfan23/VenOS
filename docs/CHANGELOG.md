@@ -19,6 +19,15 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 24 Desember 2026
 
+### Uji halaman Antrean Entertainment
+
+Diuji di Xiaomi 15T Pro dengan build rilis 0.12.1 lewat wireless debugging, gaya kaca aktif, dan tanpa musik diputar (YouTube Music tidak berbagi antrean, jadi halaman menampilkan pesan antrean tidak tersedia).
+
+- Ikon antrean di kartu YouTube Music tab Musik membuka Antrean. Halaman masuk dari kanan sementara halaman Musik memudar, bilah tab dan pil Search menghilang, dan latar kaca berada di atas wallpaper buram.
+- Tombol ← dan tombol Back sama-sama menutup Antrean. Halaman bergeser ke kanan, halaman Musik muncul kembali, lalu pil Search tampil dengan animasinya (diperiksa per frame dari rekaman layar 20 fps).
+- Interupsi: Back sekitar 80 ms setelah membuka. Antrean baru mengintip di tepi kanan lalu kembali dengan mulus, dan halaman Musik tetap utuh dengan bilah tab serta pil Search.
+- Belum diuji: Back dengan jari (zona tepi VenOS tidak bisa ditiru lewat ADB karena sapuan tepi diambil HyperOS), dan daftar lagu, pencarian antrean, serta tombol lagu sekarang, yang butuh sesi musik aktif.
+
 ### Versi 0.12.1: Pintasan ganda dan riwayat pencarian terpotong
 
 Ditemukan saat uji 0.12.0 di Xiaomi, setelah pengguna mengaktifkan "USB debugging (Security settings)".
