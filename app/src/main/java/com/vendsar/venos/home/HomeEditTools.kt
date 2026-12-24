@@ -183,11 +183,12 @@ internal fun HomeEditRemoveTarget(board: HomeEditBoard, modifier: Modifier, read
     val palette = LocalLauncherPalette.current
     val dragging = ready && board.drag != null
     val highlighted = dragging && board.drag?.target == HomeEditTarget.Remove
+    val removeLabel = stringResource(R.string.home_remove_from_home)
     val alpha by animateFloatAsState(if (dragging) 1f else 0f, tween(140), label = "Zona lepas dari Home")
     Surface(
         modifier.homeEditTarget(board, HomeEditTarget.Remove, showIdleBorder = false)
             .alpha(alpha).semantics {
-                if (dragging) contentDescription = "Lepas dari Home"
+                if (dragging) contentDescription = removeLabel
                 else hideFromAccessibility()
             },
         shape = RoundedCornerShape(24.dp),

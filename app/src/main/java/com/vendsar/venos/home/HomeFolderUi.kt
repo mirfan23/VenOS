@@ -112,7 +112,7 @@ internal fun HomeFolderTile(
     val palette = LocalLauncherPalette.current
     Surface(
         modifier = modifier.onGloballyPositioned { reportBounds(it.boundsInRoot()) }
-            .combinedClickable(role = Role.Button, onClick = open, onLongClick = edit, onLongClickLabel = "Edit folder"),
+            .combinedClickable(role = Role.Button, onClick = open, onLongClick = edit, onLongClickLabel = stringResource(R.string.ui_folder_edit)),
         color = Color.Transparent,
         shape = RoundedCornerShape(14.dp),
     ) {
@@ -182,6 +182,7 @@ private fun BoxScope.FolderCardIcons(
     open: () -> Unit,
 ) {
     val grid = folderIconGrid(card, compact)
+    val openFolderLabel = stringResource(R.string.home_folder_open_named, folder.title)
     val overflow = apps.size > grid.slots
     val shown = if (overflow) grid.slots - 1 else minOf(apps.size, grid.slots)
     val usedWidth = grid.icon * grid.columns + FolderIconGap * (grid.columns - 1)
@@ -202,7 +203,7 @@ private fun BoxScope.FolderCardIcons(
             Box(
                 Modifier.offset { IntOffset(x.roundToPx(), y.roundToPx()) }.size(size).then(if (launch != null) {
                     Modifier.combinedClickable(
-                        role = Role.Button, onClick = { launch(app) }, onLongClick = edit, onLongClickLabel = "Edit folder",
+                        role = Role.Button, onClick = { launch(app) }, onLongClick = edit, onLongClickLabel = stringResource(R.string.ui_folder_edit),
                     ).semantics { contentDescription = app.displayName }
                 } else Modifier),
                 contentAlignment = Alignment.Center,
@@ -217,8 +218,8 @@ private fun BoxScope.FolderCardIcons(
         val y by animateDpAsState(target.y, motion, label = "Sisa folder y")
         Box(
             Modifier.offset { IntOffset(x.roundToPx(), y.roundToPx()) }.size(grid.icon).combinedClickable(
-                role = Role.Button, onClick = open, onLongClick = edit, onLongClickLabel = "Edit folder",
-            ).semantics { contentDescription = "Buka folder ${folder.title}" },
+                role = Role.Button, onClick = open, onLongClick = edit, onLongClickLabel = stringResource(R.string.ui_folder_edit),
+            ).semantics { contentDescription = openFolderLabel },
             contentAlignment = Alignment.Center,
         ) {
             MiniFolderGrid(apps.drop(shown), icons, (grid.icon / 3).coerceAtLeast(4.dp))
@@ -266,6 +267,7 @@ internal fun HomeFolderDialog(
     reorder: (List<String>) -> Unit,
 ) {
     val palette = LocalLauncherPalette.current
+    val manageIconLabel = stringResource(R.string.home_folder_manage_icon)
     var title by rememberSaveable(folder.title) { mutableStateOf(folder.title) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var selectedApp by remember { mutableStateOf<LauncherApp?>(null) }
@@ -410,7 +412,7 @@ internal fun HomeFolderDialog(
                                             )
                                             .semantics {
                                                 onClick { openApp(); true }
-                                                onLongClick("Kelola ikon") { options(); true }
+                                                onLongClick(manageIconLabel) { options(); true }
                                             },
                                         launch = openApp,
                                         framed = true,
@@ -479,6 +481,6 @@ internal fun EditHomeFolder(
         },
         confirmButton = { TextButton(onClick = { save(preview.copy(title = title.trim())); close() },
             enabled = title.isNotBlank()) { Text(stringResource(R.string.ui_folder_save)) } },
-        dismissButton = { TextButton(onClick = close) { Text("Batal") } },
+        dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.ent_cancel)) } },
     )
 }

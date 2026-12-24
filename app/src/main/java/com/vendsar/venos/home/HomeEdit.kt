@@ -50,9 +50,7 @@ import kotlin.math.roundToInt
 import com.vendsar.venos.appearance.LocalLauncherPalette
 
 /** The parts Home used to stack above its icons, before widgets joined the grid. Read only to move old layouts. */
-internal enum class HomeBlock(val label: String) {
-    Summary("Ringkasan Smart Space"), Controls("Kontrol Cepat"), Android("Widget Android"), Apps("Kisi aplikasi"),
-}
+internal enum class HomeBlock { Summary, Controls, Android, Apps }
 
 internal fun homeBlocks(raw: String?, androidFirst: Boolean): List<HomeBlock> {
     val defaults = if (androidFirst) {

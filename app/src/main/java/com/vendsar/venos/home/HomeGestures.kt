@@ -1,5 +1,6 @@
 package com.vendsar.venos.home
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenu
@@ -12,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.vendsar.venos.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -20,20 +23,20 @@ import kotlin.math.abs
 import com.vendsar.venos.drawer.trackSurfaceDrag
 import com.vendsar.venos.smartspace.SmartSpace
 
-internal enum class SwipeDirection(val label: String) {
-    Up("Geser ke atas"),
-    Down("Geser ke bawah"),
-    Left("Geser ke kiri"),
-    Right("Geser ke kanan"),
+internal enum class SwipeDirection(@param:StringRes val label: Int) {
+    Up(R.string.home_swipe_up),
+    Down(R.string.home_swipe_down),
+    Left(R.string.home_swipe_left),
+    Right(R.string.home_swipe_right),
 }
 
-internal enum class HomeAction(val label: String) {
-    Drawer("Buka semua aplikasi"),
-    Recents("Buka aplikasi terbaru"),
-    ControlCenter("Buka pusat kontrol"),
-    SmartSpace("Buka Smart Space"),
-    FirstShortcut("Buka pintasan pertama"),
-    None("Tidak ada aksi"),
+internal enum class HomeAction(@param:StringRes val label: Int) {
+    Drawer(R.string.home_action_drawer),
+    Recents(R.string.home_action_recents),
+    ControlCenter(R.string.home_action_control_center),
+    SmartSpace(R.string.home_action_smart_space),
+    FirstShortcut(R.string.home_action_first_shortcut),
+    None(R.string.home_action_none),
 }
 
 internal val DefaultHomeGestures = mapOf(
@@ -105,12 +108,12 @@ internal fun GestureActionPicker(
     var expanded by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("${direction.label} · ${action.label}")
+            Text(stringResource(R.string.home_gesture_choice, stringResource(direction.label), stringResource(action.label)))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             HomeAction.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.label) },
+                    text = { Text(stringResource(option.label)) },
                     onClick = {
                         expanded = false
                         onSelected(option)

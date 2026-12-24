@@ -19,6 +19,17 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 24 Desember 2026
 
+### Versi 0.13.2: Terjemahan Home dan Entertainment (tahap 2)
+
+Persiapan 1.0 (syarat 4). Tahap 2 memindahkan teks Home dan Entertainment yang masih ditulis langsung di Kotlin ke string resource (`home_strings.xml`, dan dua pesan baru di `venos_language_strings.xml`).
+
+- Home: menu tekan lama widget Ringkasan (Buka Smart Space, Segarkan cuaca, Sembunyikan/Tampilkan bagian, Ubah ukuran, Lepas widget), menu tekan lama folder (Buka/Edit) dan label aksesibilitasnya, pegangan ubah ukuran folder, pesan "tidak ada ruang", pesan cuaca yang belum tersedia, label Dock, Kalender, penunjuk halaman, serta nama dan keterangan widget VenOS di pemilih widget.
+- Label enum kini `@StringRes`: `HomeWidgetKind`, `SummarySection` (memakai `smart_section_*`), `SwipeDirection`, dan `HomeAction`, sehingga pilihan gestur Home di Studio ikut diterjemahkan. Label `HomeBlock` tidak pernah dipakai dan dihapus.
+- Entertainment hampir seluruhnya sudah memakai resource. Yang tersisa dua pesan YouTube Music di `EntertainmentMusic` (kontrol tidak tersedia dan aplikasi tidak dapat dibuka).
+- Tidak diubah: nama folder bawaan "Folder" (sama di dua bahasa), label animasi Compose, dan kunci penyimpanan.
+- Verifikasi: 242 tes unit lulus (1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.13.2 (kode 113) di Xiaomi 15T Pro dengan bahasa aplikasi English: Entertainment Mode tampil dalam English, menu widget Ringkasan menampilkan "Open Smart Space", "Refresh weather", "Hide Weather", "Hide Media", "Hide Device", "Resize", dan "Remove widget", dan menu folder menampilkan "Open" dan "Edit". Entertainment Mode dikembalikan setelah uji.
+- Tahap berikutnya: navigasi, Drawer, Studio, widget, `WidgetSettingsActivity`, pesan di `MainActivity`, dan sisa launcher, sekitar 160 teks.
+
 ### Versi 0.13.1: Terjemahan Smart Space dan cuaca (tahap 1)
 
 Persiapan 1.0 (syarat 4 di status pengembangan): teks yang masih ditulis langsung di Kotlin dipindah ke string resource, bertahap per bagian. Tahap 1 mencakup Smart Space dan cuaca.

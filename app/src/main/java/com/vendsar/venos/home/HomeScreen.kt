@@ -220,6 +220,11 @@ internal fun HomeScreen(
     finishDrag: (ShortcutDrag) -> Unit,
 ) {
     val palette = LocalLauncherPalette.current
+    val editHomeLabel = stringResource(R.string.home_edit_home)
+    val folderMenuLabel = stringResource(R.string.home_folder_menu)
+    val manageShortcutLabel = stringResource(R.string.home_manage_shortcut)
+    val pickWidgetLabel = stringResource(R.string.home_pick_widget)
+    val removeFromHomeLabel = stringResource(R.string.home_remove_from_home)
     var openFolderSlot by rememberSaveable { mutableStateOf<Int?>(null) }
     var editFolderSlot by rememberSaveable { mutableStateOf<Int?>(null) }
     val folderBounds = remember { mutableMapOf<Int, androidx.compose.ui.geometry.Rect>() }
@@ -311,7 +316,7 @@ internal fun HomeScreen(
     Box(
         Modifier.fillMaxSize().testTag("venos-home").onGloballyPositioned { homeCoordinates[0] = it }
             .then(if (openStudio != null) Modifier.semantics {
-                onLongClick("Edit Home") { openStudio(); true }
+                onLongClick(editHomeLabel) { openStudio(); true }
             } else Modifier)
             .background(
                 Brush.verticalGradient(
@@ -349,9 +354,9 @@ internal fun HomeScreen(
                             R.string.atmosphere_preview_condition, stringResource(atmospherePreview.previewLabel),
                         )
                         weather != null -> listOfNotNull("${weather.temperature.roundToInt()}°", weatherCity).joinToString(" · ")
-                        weatherCity != null -> "Cuaca belum tersedia · $weatherCity"
-                        weatherNeedsLocation -> "Gunakan lokasi saat ini"
-                        else -> "Cuaca belum tersedia"
+                        weatherCity != null -> stringResource(R.string.ui_weather_location_unavailable, weatherCity)
+                        weatherNeedsLocation -> stringResource(R.string.home_use_current_location)
+                        else -> stringResource(R.string.ui_weather_unavailable)
                     }
                     val icon = when (atmosphere.effect) {
                         WeatherEffect.Clear -> if (atmospherePreview != null || atmosphere.daylight) R.drawable.ss_sun else R.drawable.ss_cloud
@@ -556,7 +561,7 @@ internal fun HomeScreen(
                         Modifier.homeHoldDrag(
                             folderDragBoard, source, folder.title, moveWith(folderDragBoard),
                             onHold = {}, onPress = { folderMenu = index }, onDragStart = { folderMenu = null },
-                        ).semantics { onLongClick("Menu folder") { folderMenu = index; true } }
+                        ).semantics { onLongClick(folderMenuLabel) { folderMenu = index; true } }
                     } else Modifier
                     HomeFolderTile(
                         folder, folder.apps.mapNotNull(appsByKey::get), icons, compact = compactGrid,
@@ -645,7 +650,7 @@ internal fun HomeScreen(
                                                     .dragShortcut(app, updateDrag, finishDrag, options) { launch(app) }
                                                     .semantics {
                                                         onClick { launch(app); true }
-                                                        onLongClick("Kelola pintasan") { options(); true }
+                                                        onLongClick(manageShortcutLabel) { options(); true }
                                                     }
                                                 else Modifier,
                                             ),
@@ -655,8 +660,8 @@ internal fun HomeScreen(
                                         LauncherContextMenu(
                                             gridSelection == app, { gridSelection = null },
                                             buildList {
-                                                if (canPickAppWidget(app)) add(LauncherMenuAction("Pilih widget", R.drawable.launcher_menu_widgets) { pickAppWidget(app) })
-                                                add(LauncherMenuAction("Lepas dari Home", R.drawable.launcher_menu_remove_home) { toggleGrid(app) })
+                                                if (canPickAppWidget(app)) add(LauncherMenuAction(pickWidgetLabel, R.drawable.launcher_menu_widgets) { pickAppWidget(app) })
+                                                add(LauncherMenuAction(removeFromHomeLabel, R.drawable.launcher_menu_remove_home) { toggleGrid(app) })
                                             },
                                             app,
                                         )
@@ -903,6 +908,9 @@ internal fun HomeFooter(
     editProgress: () -> Float,
 ) {
     val palette = LocalLauncherPalette.current
+    val pickWidgetLabel = stringResource(R.string.home_pick_widget)
+    val removeFromDockLabel = stringResource(R.string.home_remove_from_dock)
+    val showDockLabel = stringResource(R.string.home_show_dock)
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var selected by remember { mutableStateOf<LauncherApp?>(null) }
     val dockVisible = !autoHideDock || dockRevealed
@@ -955,7 +963,7 @@ internal fun HomeFooter(
                     ) {
                         val movingWidget = widgetBoard.drag != null
                         if (movingWidget && pageIndex > 0) {
-                            Text("‹ Halaman $pageIndex", Modifier.homeEditTarget(widgetBoard, HomeEditTarget.Page(pageIndex - 1))
+                            Text(stringResource(R.string.home_page_previous, pageIndex), Modifier.homeEditTarget(widgetBoard, HomeEditTarget.Page(pageIndex - 1))
                                 .padding(horizontal = 8.dp, vertical = 3.dp), color = palette.accent,
                                 style = MaterialTheme.typography.labelSmall)
                         }
@@ -968,7 +976,7 @@ internal fun HomeFooter(
                         HomePageIndicator(indicator, pageIndex, pageCount, openSearch,
                             Modifier.padding(horizontal = 8.dp).fillMaxHeight())
                         if (movingWidget && pageIndex < pageCount - 1) {
-                            Text("Halaman ${pageIndex + 2} ›", Modifier.homeEditTarget(widgetBoard, HomeEditTarget.Page(pageIndex + 1))
+                            Text(stringResource(R.string.home_page_next, pageIndex + 2), Modifier.homeEditTarget(widgetBoard, HomeEditTarget.Page(pageIndex + 1))
                                 .padding(horizontal = 8.dp, vertical = 3.dp), color = palette.accent,
                                 style = MaterialTheme.typography.labelSmall)
                         }
@@ -1022,7 +1030,7 @@ internal fun HomeFooter(
                                     .graphicsLayer { alpha = 1f - dockProgress.value }
                                     .then(if (!dockRevealed && dockGestureEnabled) {
                                         Modifier.clickable(role = Role.Button) { revealDock(true) }
-                                            .semantics { contentDescription = "Tampilkan Dock" }
+                                            .semantics { contentDescription = showDockLabel }
                                     } else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -1085,8 +1093,8 @@ internal fun HomeFooter(
                                         LauncherContextMenu(
                                             selected == app, { selected = null },
                                             buildList {
-                                                if (canPickAppWidget(app)) add(LauncherMenuAction("Pilih widget", R.drawable.launcher_menu_widgets) { pickAppWidget(app) })
-                                                add(LauncherMenuAction("Lepas dari dock") { unpin(app) })
+                                                if (canPickAppWidget(app)) add(LauncherMenuAction(pickWidgetLabel, R.drawable.launcher_menu_widgets) { pickAppWidget(app) })
+                                                add(LauncherMenuAction(removeFromDockLabel) { unpin(app) })
                                             },
                                             app,
                                         )
@@ -1112,12 +1120,13 @@ internal fun HomeFooter(
 
 @Composable
 private fun Clock(date: Boolean, compact: Boolean, open: (() -> Unit)? = null) {
+    val openCalendarLabel = stringResource(R.string.home_open_calendar)
     if (date && open != null) {
         Box {
             ClockText(date = true, compact = compact)
             Box(
                 Modifier.matchParentSize()
-                    .semantics { contentDescription = "Buka Kalender" }
+                    .semantics { contentDescription = openCalendarLabel }
                     .clickable(role = Role.Button, onClick = open),
             )
         }

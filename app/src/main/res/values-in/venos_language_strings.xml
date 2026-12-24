@@ -114,4 +114,6 @@
     <string name="atmosphere_rain">Hujan</string>
     <string name="atmosphere_storm">Hujan petir</string>
     <string name="atmosphere_clear">Cerah</string>
+    <string name="ent_music_controls_unavailable">Kontrol YouTube Music saat ini tidak tersedia.</string>
+    <string name="ent_music_open_failed">YouTube Music tidak dapat dibuka.</string>
 </resources>

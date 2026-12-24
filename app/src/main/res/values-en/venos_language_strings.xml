@@ -114,4 +114,6 @@
     <string name="ent_editor_empty">No apps here</string>
     <string name="ent_settings">Entertainment settings</string>
     <string name="ent_accessibility">Accessibility</string>
+    <string name="ent_music_controls_unavailable">YouTube Music controls are not available right now.</string>
+    <string name="ent_music_open_failed">YouTube Music can\'t be opened.</string>
 </resources>

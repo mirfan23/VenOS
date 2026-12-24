@@ -1,5 +1,6 @@
 package com.vendsar.venos.entertainment
 
+import com.vendsar.venos.R
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadata
@@ -79,7 +80,7 @@ internal class EntertainmentMusic(
         val session = context.youtubeMusicController()
         val completed = session != null && session.sessionToken == playback?.token &&
             runCatching { action(session, session.entertainmentPlayback(playback)) }.getOrDefault(false)
-        if (!completed) notify("Kontrol YouTube Music saat ini tidak tersedia.")
+        if (!completed) notify(context.getString(R.string.ent_music_controls_unavailable))
         refresh(context.youtubeMusicController())
     }
 
@@ -160,6 +161,6 @@ internal class EntertainmentMusic(
         if (destination != null && open(Intent(Intent.ACTION_VIEW, destination).setPackage(YouTubeMusicPackage))) return
         if (destination == null && context.packageManager.getLaunchIntentForPackage(YouTubeMusicPackage)?.let(open) == true) return
         if (open(Intent(Intent.ACTION_VIEW, destination ?: Uri.parse("https://music.youtube.com")))) return
-        notify("YouTube Music tidak dapat dibuka.")
+        notify(context.getString(R.string.ent_music_open_failed))
     }
 }

@@ -92,6 +92,7 @@ internal fun HomePageIndicator(
 ) {
     val palette = LocalLauncherPalette.current
     val transition = updateTransition(indicator, label = "Pil pencarian")
+    val pagePosition = stringResource(R.string.home_page_position, pageIndex + 1, pageCount)
     val pill by transition.animateFloat(
         transitionSpec = {
             // Faster toward the dots so they are there as soon as the page moves.
@@ -112,7 +113,7 @@ internal fun HomePageIndicator(
                     val scale = .6f + .4f * dots
                     scaleX = scale
                     scaleY = scale
-                }.semantics { contentDescription = "Halaman ${pageIndex + 1} dari $pageCount" },
+                }.semantics { contentDescription = pagePosition },
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 repeat(pageCount) { index ->

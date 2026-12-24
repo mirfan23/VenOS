@@ -114,4 +114,6 @@
     <string name="atmosphere_rain">Rain</string>
     <string name="atmosphere_storm">Thunderstorm</string>
     <string name="atmosphere_clear">Clear</string>
+    <string name="ent_music_controls_unavailable">YouTube Music controls are not available right now.</string>
+    <string name="ent_music_open_failed">YouTube Music can\'t be opened.</string>
 </resources>

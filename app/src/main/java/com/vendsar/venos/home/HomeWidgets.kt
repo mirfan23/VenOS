@@ -1,20 +1,22 @@
 package com.vendsar.venos.home
 
+import androidx.annotation.StringRes
+import com.vendsar.venos.R
 import org.json.JSONArray
 import org.json.JSONObject
 
 /** What a widget on the Home grid shows. */
-internal enum class HomeWidgetKind(val label: String) {
-    Summary("Cuaca, media, dan perangkat"),
-    Controls("Kontrol Cepat"),
-    Android("Widget Android"),
+internal enum class HomeWidgetKind(@param:StringRes val label: Int) {
+    Summary(R.string.home_widget_summary),
+    Controls(R.string.home_widget_controls),
+    Android(R.string.home_widget_android),
 }
 
 /** A part of the Summary widget that can be shown or hidden on its own. */
-internal enum class SummarySection(val label: String) {
-    Weather("Cuaca"),
-    Media("Media"),
-    Device("Perangkat"),
+internal enum class SummarySection(@param:StringRes val label: Int) {
+    Weather(R.string.smart_section_weather),
+    Media(R.string.smart_section_media),
+    Device(R.string.smart_section_device),
 }
 
 internal val AllSummarySections: Set<SummarySection> = SummarySection.entries.toSet()

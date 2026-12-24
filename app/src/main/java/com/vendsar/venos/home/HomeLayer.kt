@@ -2,6 +2,7 @@ package com.vendsar.venos.home
 
 import com.vendsar.venos.R
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import android.annotation.SuppressLint
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -277,6 +278,7 @@ private fun HomePage(
     val laidSlots = movePreview?.third ?: shownSlots
     val drawnSlots = movePreview?.let { (_, key, moved) -> moved.setHomeSlot(moved.indexOf(key), EmptyHomeSlot) } ?: shownSlots
     val noRoomToUngroup = stringResource(R.string.home_edit_no_room_ungroup)
+    val context = LocalContext.current
     // Smallest and largest size of a widget: what a VenOS widget needs, or what an Android widget allows, up to the grid.
     fun widgetLimits(widget: HomeWidget): Pair<FolderSpan, FolderSpan> = when (widget.kind) {
         HomeWidgetKind.Android -> (androidWidget.minSpanOf(widget.appWidgetId, layout.columns) ?: FolderSpan.Single) to
@@ -295,7 +297,7 @@ private fun HomePage(
         appsByKey = appsByKey,
         renameFolder = { slot, name -> layout.renameFolder(pageIndex, slot, name) },
         saveFolder = { slot, folder ->
-            if (!layout.updateFolderLayout(pageIndex, slot, folder)) host.toast("Tidak ada ruang untuk ukuran folder ini.")
+            if (!layout.updateFolderLayout(pageIndex, slot, folder)) host.toast(context.getString(R.string.home_folder_no_room))
         },
         incoming = widgetDrag.board.drag?.takeIf { widgetDrag.edgePage == pageIndex }?.let { move ->
             val from = widgetDrag.origin ?: return@let null
@@ -305,12 +307,12 @@ private fun HomePage(
         },
         reportIncomingCell = { widgetDrag.board.incomingCell = it },
         widgetLabel = { widget ->
-            if (widget.kind == HomeWidgetKind.Android) androidWidget.labelOf(widget.appWidgetId) ?: widget.kind.label
-            else widget.kind.label
+            if (widget.kind == HomeWidgetKind.Android) androidWidget.labelOf(widget.appWidgetId) ?: context.getString(widget.kind.label)
+            else context.getString(widget.kind.label)
         },
         reorderFolder = { slot, ordered -> layout.reorderFolder(pageIndex, slot, ordered) },
         moveFromFolder = { app ->
-            if (!layout.moveOutOfFolder(pageIndex, app.key)) host.toast("Kosongkan satu slot di Home dulu.")
+            if (!layout.moveOutOfFolder(pageIndex, app.key)) host.toast(context.getString(R.string.home_folder_free_slot))
         },
         highlightedSlot = drag?.takeIf { currentPage }?.let {
             previewSlot(it, gridBounds[page.id] ?: Rect.Zero, layout.columns, layout.rows, page.slots, layout.folders, layout.widgets)
@@ -353,7 +355,7 @@ private fun HomePage(
                     if (layout.moveToPage(pageIndex, target.index, source, cell)) {
                         if (widgetDrag.moving) widgetDrag.landedOnPage()
                         goToPage(target.index)
-                    } else host.toast("Halaman tujuan tidak punya slot kosong.")
+                    } else host.toast(context.getString(R.string.home_page_full))
                 }
                 source is HomeEditTarget.Grid && target is HomeEditTarget.Grid ->
                     layout.swapSlots(pageIndex, source.slot, target.slot)
@@ -384,7 +386,7 @@ private fun HomePage(
                 }
             },
             commit = { slot, span ->
-                if (!layout.resizeFolder(pageIndex, slot, span)) host.toast("Tidak ada ruang untuk ukuran folder ini.")
+                if (!layout.resizeFolder(pageIndex, slot, span)) host.toast(context.getString(R.string.home_folder_no_room))
                 resizePreview = null
             },
         ),
@@ -399,22 +401,24 @@ private fun HomePage(
         widgetActions = { slot, widget ->
             buildList {
                 if (widget.kind == HomeWidgetKind.Summary) {
-                    add(LauncherMenuAction("Buka Smart Space") { openSmartSpace() })
-                    if (SummarySection.Weather in widget.sections) add(LauncherMenuAction("Segarkan cuaca") { weather.refresh() })
+                    add(LauncherMenuAction(context.getString(R.string.home_action_smart_space)) { openSmartSpace() })
+                    if (SummarySection.Weather in widget.sections) add(LauncherMenuAction(context.getString(R.string.home_widget_refresh_weather)) { weather.refresh() })
                     for (section in SummarySection.entries) {
                         val shown = section in widget.sections
                         // The last shown part stays: a Summary with nothing in it would be an empty frame.
                         if (shown && widget.sections.size == 1) continue
-                        add(LauncherMenuAction("${if (shown) "Sembunyikan" else "Tampilkan"} ${section.label}") {
+                        val name = context.getString(section.label)
+                        val title = if (shown) R.string.home_widget_hide_section else R.string.home_widget_show_section
+                        add(LauncherMenuAction(context.getString(title, name)) {
                             val sections = if (shown) widget.sections - section else widget.sections + section
                             if (!layout.setSummarySections(pageIndex, slot, sections)) {
-                                host.toast("Tidak ada ruang untuk menampilkan ${section.label}.")
+                                host.toast(context.getString(R.string.home_widget_no_room_section, name))
                             }
                         })
                     }
                 }
-                add(LauncherMenuAction("Ubah ukuran") { openStudio() })
-                add(LauncherMenuAction("Lepas widget") { removeWidget(pageIndex, slot) })
+                add(LauncherMenuAction(context.getString(R.string.home_widget_resize)) { openStudio() })
+                add(LauncherMenuAction(context.getString(R.string.home_widget_remove)) { removeWidget(pageIndex, slot) })
             }
         },
         androidWidget = { id, size -> androidWidget.View(id, size.width, size.height) },

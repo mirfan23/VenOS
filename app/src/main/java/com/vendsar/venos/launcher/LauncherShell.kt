@@ -1,5 +1,7 @@
 package com.vendsar.venos.launcher
 
+import com.vendsar.venos.R
+import androidx.compose.ui.res.stringResource
 import com.vendsar.venos.appearance.LocalLauncherPalette
 import com.vendsar.venos.appearance.blursLayers
 import com.vendsar.venos.appearance.WallpaperBlur
@@ -771,12 +773,12 @@ internal fun ShellHost.LauncherShell() {
         packageManager = packageManager,
         venOSWidgets = listOf(
             VenOSWidgetChoice(
-                HomeWidgetKind.Summary.name, HomeWidgetKind.Summary.label,
-                "Cuaca, lagu yang diputar, baterai, RAM, dan penyimpanan.", "${homeLayout.columns} × 2",
+                HomeWidgetKind.Summary.name, stringResource(HomeWidgetKind.Summary.label),
+                stringResource(R.string.home_widget_summary_detail), "${homeLayout.columns} × 2",
             ),
             VenOSWidgetChoice(
-                HomeWidgetKind.Controls.name, HomeWidgetKind.Controls.label,
-                "Wi-Fi, Bluetooth, senter, dan pintasan lain.", "${homeLayout.columns} × 1",
+                HomeWidgetKind.Controls.name, stringResource(HomeWidgetKind.Controls.label),
+                stringResource(R.string.home_widget_controls_detail), "${homeLayout.columns} × 1",
             ),
         ),
         chooseWidget = homeWidgets::choose,

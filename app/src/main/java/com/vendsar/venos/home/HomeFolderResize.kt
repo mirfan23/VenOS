@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.vendsar.venos.appearance.LocalLauncherPalette
+import androidx.compose.ui.res.stringResource
+import com.vendsar.venos.R
 import kotlin.math.roundToInt
 
 /** What Home needs from the layout to resize a folder on one page. */
@@ -259,7 +261,7 @@ private fun FolderMenu(box: Rect, card: Rect, open: () -> Unit, edit: () -> Unit
             .background(palette.scrim.copy(alpha = .86f), shape)
             .glassEdge(shape, androidx.compose.foundation.BorderStroke(.5.dp, Color.White.copy(alpha = .16f))),
     ) {
-        listOf("Buka" to open, "Edit" to edit).forEach { (label, action) ->
+        listOf(stringResource(R.string.home_folder_open) to open, stringResource(R.string.home_folder_edit_short) to edit).forEach { (label, action) ->
             Text(
                 label,
                 Modifier.clickable(role = Role.Button, onClick = action).padding(horizontal = 18.dp, vertical = 13.dp),
@@ -275,11 +277,12 @@ private fun FolderMenu(box: Rect, card: Rect, open: () -> Unit, edit: () -> Unit
 internal fun ResizeHandle(corner: Offset) {
     val density = LocalDensity.current
     val side = 40.dp
+    val resizeLabel = stringResource(R.string.home_folder_resize_handle)
     val sidePx = with(density) { side.toPx() }
     Canvas(
         Modifier.offset { IntOffset((corner.x - sidePx).roundToInt(), (corner.y - sidePx).roundToInt()) }
             .size(side)
-            .semantics { contentDescription = "Seret untuk mengubah ukuran folder" },
+            .semantics { contentDescription = resizeLabel },
     ) {
         val cornerRadius = 22.dp.toPx()
         val radius = cornerRadius + 5.dp.toPx()
