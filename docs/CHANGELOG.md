@@ -27,7 +27,7 @@ Permintaan pengguna (24 Desember): memutar lagu lewat Antrean. Kodenya sudah ada
 - Mengetuk lagu di bawah lagu sekarang kini memutarnya. Bila sesi mendukung pemilihan, VenOS memakai `skipToQueueItem`. Bila tidak, VenOS memanggil `skipToNext` sebanyak jarak barisnya (`media/SmartMedia.kt`, `queueJump`). Jarak dihitung ulang dari antrean sesi saat itu menurut ID baris (`EntertainmentMusic.selectQueueItem`), jadi lagu yang habis atau ditambahkan di antaranya ikut terhitung.
 - Tidak ada aksi untuk lagu yang sedang diputar, lagu sebelum lagu sekarang, ID yang hilang atau ganda, lagu sekarang yang tidak diketahui, dan lompatan lebih dari 50 lagu. Dengan begitu ketukan tidak pernah memutar lagu selain yang diketuk.
 - Petunjuk Antrean menjadi "Ketuk lagu untuk memutarnya. Untuk menghapus atau memindahkan lagu, buka Berikutnya (Up Next) di YouTube Music."
-- Verifikasi: 242 tes unit lulus (4 baru di `QueueJumpTest`, 1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.13.0 (kode 111) di Xiaomi 15T Pro. Mengetuk baris ke-4 memutar lagu itu dari awal (16 → 13 lagu), mengetuk baris ke-2 memutar lagu berikutnya (13 → 12), dan mengetuk lagu yang sedang diputar tidak mengubah apa pun.
+- Verifikasi: 242 tes unit lulus (4 baru di `QueueJumpTest`, 1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.13.0 (kode 111) di Xiaomi 15T Pro. Mengetuk baris ke-4 memutar lagu itu dari awal (16 → 13 lagu), mengetuk baris ke-2 memutar lagu berikutnya (13 → 12), dan mengetuk lagu yang sedang diputar tidak mengubah apa pun. Pengguna mengonfirmasi tidak ada potongan lagu yang terdengar saat lagu dilewati.
 
 ### Uji halaman Antrean Entertainment
 
