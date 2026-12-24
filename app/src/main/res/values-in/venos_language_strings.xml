@@ -98,7 +98,7 @@
     <string name="studio_nav_highlight">Warnai zona navigasi bawah</string>
     <string name="launcher_done">Selesai</string>
     <string name="ent_queue_manage_hint">Buka Berikutnya (Up Next) di YouTube Music untuk memilih, menghapus, atau memindahkan lagu.</string>
-    <string name="ent_queue_edit_hint">Untuk memindahkan lagu, buka Berikutnya (Up Next) di YouTube Music.</string>
+    <string name="ent_queue_edit_hint">Ketuk lagu untuk memutarnya. Untuk menghapus atau memindahkan lagu, buka Berikutnya (Up Next) di YouTube Music.</string>
     <string name="media_resume_unavailable">Sumber musik belum dapat diputar dari VenOS.</string>
     <string name="media_resume_other_source">Sumber aktif: %1$s. Buka %2$s dan ketuk Putar.</string>
     <string name="ent_editor_all">Semua</string>

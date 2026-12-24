@@ -105,7 +105,7 @@
     <string name="studio_nav_highlight">Highlight bottom navigation zones</string>
     <string name="launcher_done">Done</string>
     <string name="ent_queue_manage_hint">Open Up Next in YouTube Music to select, remove, or move tracks.</string>
-    <string name="ent_queue_edit_hint">To move tracks, open Up Next in YouTube Music.</string>
+    <string name="ent_queue_edit_hint">Tap a track to play it. To remove or move tracks, open Up Next in YouTube Music.</string>
     <string name="media_resume_unavailable">This music source cannot be started from VenOS right now.</string>
     <string name="media_resume_other_source">Media source: %1$s. Open %2$s and press Play.</string>
     <string name="ent_editor_all">All</string>

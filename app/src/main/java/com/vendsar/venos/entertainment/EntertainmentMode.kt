@@ -1109,7 +1109,8 @@ private fun EntertainmentQueuePage(
 ) {
     val palette = LocalLauncherPalette.current
     val queue = music?.queue.orEmpty()
-    val canSelect = music?.canSelectQueue == true
+    // Rows play when tapped if the session selects them, or by skipping forward to them.
+    val canSelect = music?.canSelectQueue == true || music?.supports(PlaybackState.ACTION_SKIP_TO_NEXT) == true
     var filter by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -1192,7 +1193,7 @@ private fun EntertainmentQueuePage(
                         .clip(RoundedCornerShape(10.dp))
                         .background(if (isCurrent) palette.accent.copy(alpha = .14f) else Color.Transparent)
                         .semantics { selected = isCurrent }
-                        .then(if (active && canSelect && item.id >= 0) {
+                        .then(if (active && music?.canPlayQueueItem(item.id) == true) {
                             Modifier.clickable { selectQueueItem(item.id) }
                         } else Modifier)
                         .heightIn(min = 46.dp).padding(horizontal = 8.dp, vertical = 4.dp),

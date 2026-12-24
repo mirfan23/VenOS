@@ -19,6 +19,16 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 24 Desember 2026
 
+### Versi 0.13.0: Ketuk lagu di Antrean untuk memutarnya
+
+Permintaan pengguna (24 Desember): memutar lagu lewat Antrean. Kodenya sudah ada sejak Desember, tetapi hanya aktif bila sesi mengumumkan `ACTION_SKIP_TO_QUEUE_ITEM`. Cek ulang di Xiaomi saat YouTube Music memutar lagu: `actions=2600887`, sama dengan 11 Desember. Sesi mendukung Next, Previous, Seek, Acak, Ulangi, dan putar dari ID media, pencarian, atau URI, tetapi tidak mendukung pemilihan lagu antrean.
+
+- Tes lompat maju lewat `cmd media_session dispatch next`, dengan izin pengguna: Next 3 kali berjeda 150 ms memutar lagu baris ke-4, dan Next 5 kali tanpa jeda memutar lagu baris ke-6, keduanya dari awal. YouTube Music hanya membagikan lagu sekarang dan sesudahnya, dan membuang lagu yang sudah lewat (25 → 22 → 17 lagu). Jadi baris ke-n butuh tepat n−1 kali Next.
+- Mengetuk lagu di bawah lagu sekarang kini memutarnya. Bila sesi mendukung pemilihan, VenOS memakai `skipToQueueItem`. Bila tidak, VenOS memanggil `skipToNext` sebanyak jarak barisnya (`media/SmartMedia.kt`, `queueJump`). Jarak dihitung ulang dari antrean sesi saat itu menurut ID baris (`EntertainmentMusic.selectQueueItem`), jadi lagu yang habis atau ditambahkan di antaranya ikut terhitung.
+- Tidak ada aksi untuk lagu yang sedang diputar, lagu sebelum lagu sekarang, ID yang hilang atau ganda, lagu sekarang yang tidak diketahui, dan lompatan lebih dari 50 lagu. Dengan begitu ketukan tidak pernah memutar lagu selain yang diketuk.
+- Petunjuk Antrean menjadi "Ketuk lagu untuk memutarnya. Untuk menghapus atau memindahkan lagu, buka Berikutnya (Up Next) di YouTube Music."
+- Verifikasi: 242 tes unit lulus (4 baru di `QueueJumpTest`, 1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.13.0 (kode 111) di Xiaomi 15T Pro. Mengetuk baris ke-4 memutar lagu itu dari awal (16 → 13 lagu), mengetuk baris ke-2 memutar lagu berikutnya (13 → 12), dan mengetuk lagu yang sedang diputar tidak mengubah apa pun.
+
 ### Uji halaman Antrean Entertainment
 
 Diuji di Xiaomi 15T Pro dengan build rilis 0.12.1 lewat wireless debugging, gaya kaca aktif, dan tanpa musik diputar (YouTube Music tidak berbagi antrean, jadi halaman menampilkan pesan antrean tidak tersedia).

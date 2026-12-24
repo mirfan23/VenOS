@@ -13,9 +13,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.vendsar.venos.media.EntertainmentPlayback
 import com.vendsar.venos.media.EntertainmentQueueAction
+import com.vendsar.venos.media.QueueJump
 import com.vendsar.venos.media.YouTubeMusicPackage
 import com.vendsar.venos.media.entertainmentPlayback
 import com.vendsar.venos.media.playInactiveMedia
+import com.vendsar.venos.media.queueJump
 import com.vendsar.venos.media.removeEntertainmentQueueItem
 import com.vendsar.venos.media.youtubeMusicController
 import kotlinx.coroutines.delay
@@ -129,12 +131,21 @@ internal class EntertainmentMusic(
             session.removeEntertainmentQueueItem(context, id)
     }
 
+    /**
+     * Plays the queue row [id]. The jump is worked out again from the session's queue as it is now, by the row's
+     * ID, so tracks that ended or were added since the tap are counted correctly.
+     */
     fun selectQueueItem(id: Long) = withSession { session, current ->
-        if (!current.canSelectQueue || current.queue.none { it.id == id }) false
-        else {
-            session.transportControls.skipToQueueItem(id)
-            true
+        val jump = queueJump(
+            session.queue.orEmpty().map { it.queueId }, current.activeQueueId, id,
+            canSelect = current.canSelectQueue, canSkipNext = current.supports(PlaybackState.ACTION_SKIP_TO_NEXT),
+        )
+        when (jump) {
+            is QueueJump.Select -> session.transportControls.skipToQueueItem(jump.id)
+            is QueueJump.SkipNext -> repeat(jump.count) { session.transportControls.skipToNext() }
+            null -> Unit
         }
+        jump != null
     }
 
     fun openApp() = openDestination(null)

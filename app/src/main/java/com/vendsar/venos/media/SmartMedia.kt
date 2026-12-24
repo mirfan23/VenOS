@@ -103,6 +103,12 @@ internal data class EntertainmentPlayback(
             actions and PlaybackState.ACTION_PLAY_PAUSE != 0L)
 
     val canSelectQueue: Boolean get() = supports(PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM)
+
+    /** Whether tapping the queue row [id] can play it, as [queueJump] decides from this snapshot. */
+    fun canPlayQueueItem(id: Long): Boolean = queueJump(
+        queue.map(EntertainmentQueueItem::id), activeQueueId, id,
+        canSelect = canSelectQueue, canSkipNext = supports(PlaybackState.ACTION_SKIP_TO_NEXT),
+    ) != null
     val canSeek: Boolean get() = !awaitingPosition && durationMs != null && supports(PlaybackState.ACTION_SEEK_TO)
     val itemIdentity get() = listOf(mediaId, activeQueueId, track?.title, track?.artist)
 
@@ -112,6 +118,30 @@ internal data class EntertainmentPlayback(
         } else 0L
         (position + elapsed * playbackSpeed.toDouble()).toLong().coerceIn(0L, durationMs ?: Long.MAX_VALUE)
     }
+}
+
+/** How to reach a queue row: the session's own selection, or a number of skips forward. */
+internal sealed interface QueueJump {
+    data class Select(val id: Long) : QueueJump
+    data class SkipNext(val count: Int) : QueueJump
+}
+
+/** The most skips one tap sends, so a long radio queue cannot start a long burst of tracks. */
+internal const val MaxQueueSkips = 50
+
+/**
+ * How to play the queue row [target] from [queueIds] while [activeId] plays. A session that offers selection
+ * ([canSelect]) selects it. Otherwise a row after the playing one is reached by skipping forward once per row
+ * between them: YouTube Music shares only the playing track and those after it, and drops tracks once passed.
+ * Returns null for the playing row, a row before it, a row no longer in the queue, or when the playing row is
+ * unknown, so a tap never plays a track other than the one tapped.
+ */
+internal fun queueJump(queueIds: List<Long>, activeId: Long?, target: Long, canSelect: Boolean, canSkipNext: Boolean): QueueJump? {
+    if (target < 0 || target == activeId || queueIds.count { it == target } != 1) return null
+    if (canSelect) return QueueJump.Select(target)
+    if (!canSkipNext || activeId == null || queueIds.count { it == activeId } != 1) return null
+    val steps = queueIds.indexOf(target) - queueIds.indexOf(activeId)
+    return if (steps in 1..MaxQueueSkips) QueueJump.SkipNext(steps) else null
 }
 
 internal fun Context.youtubeMusicController(): MediaController? =
