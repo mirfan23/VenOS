@@ -77,7 +77,9 @@ internal fun LauncherContextMenu(
                 launcher.getShortcuts(query, user).orEmpty()
                     .filter { it.isEnabled && !it.shortLabel.isNullOrBlank() &&
                         (Build.VERSION.SDK_INT < 33 || !it.isExcludedFromSurfaces(ShortcutInfo.SURFACE_LAUNCHER)) }
-                    .distinctBy(ShortcutInfo::getId).take(5)
+                    // Some apps publish one shortcut several times with other icons; keep one per label.
+                    .sortedBy(ShortcutInfo::getRank)
+                    .distinctBy { it.shortLabel.toString() }.take(5)
                     .map { shortcut ->
                         val icon = runCatching {
                             launcher.getShortcutBadgedIconDrawable(shortcut, metrics.densityDpi)?.toBitmap(pixels, pixels)

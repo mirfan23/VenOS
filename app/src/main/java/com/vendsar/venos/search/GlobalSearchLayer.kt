@@ -51,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -132,6 +133,8 @@ internal fun GlobalSearchLayer(
     val focus = remember { FocusRequester() }
     var query by remember { mutableStateOf(TextFieldValue("")) }
     val text = query.text.trim()
+    // Result rows that did not redraw for the last letter still hold an older action; history reads this instead.
+    val latestText by rememberUpdatedState(text)
 
     LaunchedEffect(Unit) {
         withFrameNanos { }
@@ -206,19 +209,19 @@ internal fun GlobalSearchLayer(
 
     fun failed() = Toast.makeText(context, R.string.search_open_failed, Toast.LENGTH_SHORT).show()
     fun openApp(app: LauncherApp) {
-        memory.record(text)
+        memory.record(latestText)
         launch(app)
     }
     fun openIntents(intents: List<Intent>) {
-        memory.record(text)
+        memory.record(latestText)
         if (startFirst(context, intents)) close() else failed()
     }
     fun openSetting(setting: SettingsShortcut) =
         openIntents(listOf(Intent(setting.action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)))
     fun openFile(file: FileResult) = openIntents(listOf(openFileIntent(file)))
-    fun searchIn(target: AppSearchTarget) = openIntents(target.intents(text))
+    fun searchIn(target: AppSearchTarget) = openIntents(target.intents(latestText))
     fun copy(result: Calculation) {
-        memory.record(text)
+        memory.record(latestText)
         copyCalculation(context, result)
     }
     fun runCommand(command: SearchCommand) {
@@ -227,7 +230,7 @@ internal fun GlobalSearchLayer(
         } else openIntents(commandIntents(command))
     }
     fun openShortcut(shortcut: SearchShortcut) {
-        memory.record(text)
+        memory.record(latestText)
         if (startShortcut(context, shortcut)) close() else failed()
     }
     fun openTop() {

@@ -19,6 +19,16 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 24 Desember 2026
 
+### Versi 0.12.1: Pintasan ganda dan riwayat pencarian terpotong
+
+Ditemukan saat uji 0.12.0 di Xiaomi, setelah pengguna mengaktifkan "USB debugging (Security settings)".
+
+- **Pintasan ganda.** Mengetik "youtube" menampilkan pintasan "Search" milik YouTube empat kali. YouTube mendeklarasikan satu pintasan beberapa kali dengan ikon lain (`search-shortcut-icon1` sampai `icon7`, juga untuk Shorts), masing-masing dengan ID sendiri. Pintasan kini diurutkan menurut rank lalu diambil satu per label per aplikasi. Aturan yang sama dipakai di menu tekan lama ikon (`LauncherContextMenu`), yang sebelumnya bisa menampilkan Shorts berulang.
+- **Riwayat terpotong.** Membuka pintasan setelah mengetik "youtube" mencatat "yout" di riwayat. Kartu yang tidak digambar ulang untuk huruf terakhir, karena hasilnya sama, masih memegang aksi dengan teks lama. Riwayat dan "Cari di aplikasi" kini membaca teks terbaru (`rememberUpdatedState`).
+- Verifikasi: 238 tes unit lulus (1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.12.1 (kode 110) di Xiaomi 15T Pro: YouTube tinggal menampilkan Search, Shorts, dan Subscriptions, dan pintasan Shorts membuka YouTube. Calculator yang dibuka dari pencarian tercatat sebagai "calculator" utuh dan langsung muncul di Saran aplikasi.
+
+Uji 0.12.0 di Xiaomi pada hari yang sama, dengan bahasa aplikasi English: kartu Hari ini menampilkan tanggal, alarm berikutnya ("Tomorrow 03:00"), dan baterai dengan status mengisi. Ketukan baterai membuka Power center HyperOS, dan Back kembali ke VenOS. Saran aplikasi menampilkan aplikasi yang dibuka dari VenOS sejak update. `15% dari 80000` menghasilkan "= 12,000", dan Copy menyalin "12000". `sent` menampilkan "Turn on the flashlight", dan senter menyala lalu mati dari baris yang sama (dicek di log kamera). `timer 1 jam 30 menit` tampil sebagai "Start a 1 hr 30 min timer", dan `alarm 5:15 sore` sebagai "Set an alarm for 17:15". `SET_ALARM`, `SET_TIMER`, dan `SHOW_ALARMS` ditangani `com.android.deskclock`, dan kalender oleh `com.xiaomi.calendar`. Alarm dan timer sengaja tidak dijalankan agar tidak membuat alarm sungguhan di HP pengguna.
+
 ### Versi 0.12.0: Pencarian yang lebih berguna
 
 Permintaan pengguna (24 Desember): pil Search sudah sering dipakai dan diminta lebih berguna. Ide awal menampilkan total saldo dari Auto Finance tidak diambil, karena VenOS tidak punya sumber saldo tanpa integrasi, dan membaca notifikasi atau layar aplikasi bank tidak diizinkan. Pengguna memilih lima tambahan berikut.

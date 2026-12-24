@@ -101,7 +101,10 @@ internal suspend fun loadSearchShortcuts(context: Context, apps: List<LauncherAp
                             (Build.VERSION.SDK_INT < 33 || !shortcut.isExcludedFromSurfaces(ShortcutInfo.SURFACE_LAUNCHER)) &&
                             shortcut.categories?.contains(ConversationCategory) != true
                     }
-                    .distinctBy { it.`package` + "/" + it.id }
+                    // Some apps publish one shortcut several times with other icons, such as YouTube's
+                    // "search-shortcut-icon1" to "icon7": keep one per label, the one the app ranks first.
+                    .sortedBy(ShortcutInfo::getRank)
+                    .distinctBy { it.`package` + "/" + it.shortLabel }
                     .mapNotNull { shortcut ->
                         val owner = byPackage[shortcut.`package`]?.let { candidates ->
                             candidates.firstOrNull { it.component == shortcut.activity } ?: candidates.first()
