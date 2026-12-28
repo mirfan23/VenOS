@@ -269,19 +269,26 @@ internal fun HomeScreen(
     LaunchedEffect(folderResizing.span) {
         if (folderResizing.dragging) folderHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
+    // The resize handles keep references to the functions below, and the Compose compiler remembers those references
+    // without the values they read. Through State they see the page as it is now, not as it was when the handles were
+    // first composed: otherwise a widget added to a new page could shrink below its minimum and then never grow, and a
+    // second drag after the page changed could snap back to the old size.
+    val currentFolderResize by rememberUpdatedState(folderResize)
+    val currentPlacement by rememberUpdatedState(placement)
     fun beginFolderResize(index: Int) {
-        folderResizing.begin(index, placement.spanAt(index), gridGeometry.cellWidth, gridGeometry.cellHeight)
+        folderResizing.begin(index, currentPlacement.spanAt(index), gridGeometry.cellWidth, gridGeometry.cellHeight)
         folderMenu = null
     }
     fun followFolderResize(index: Int, distance: Offset) {
+        val actions = currentFolderResize
         folderResizing.follow(
-            distance, gridGeometry.cellWidth, gridGeometry.cellHeight, folderResize.maxSpan(index), folderResize.minSpan(index),
+            distance, gridGeometry.cellWidth, gridGeometry.cellHeight, actions.maxSpan(index), actions.minSpan(index),
         ) { candidate ->
-            folderResize.preview(index, candidate)
+            actions.preview(index, candidate)
         }
     }
     fun endFolderResize(index: Int) {
-        folderResize.commit(index, folderResizing.span)
+        currentFolderResize.commit(index, folderResizing.span)
         resizeScope.launch { folderResizing.settle(gridGeometry.cellWidth, gridGeometry.cellHeight) }
     }
     val folderBlur by animateFloatAsState(

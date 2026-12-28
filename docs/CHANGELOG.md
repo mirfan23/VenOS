@@ -19,6 +19,22 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 28 Desember 2026
 
+### Versi 0.13.6: Ubah ukuran widget memakai keadaan halaman yang basi
+
+Uji tertunda 1.0 (syarat 3). Diuji 28 Desember di Xiaomi 15T Pro pada halaman uji sementara, yang dihapus setelahnya. Halaman utama pengguna tidak diubah.
+
+- **Gejala yang ditemukan.** Quick Controls yang baru ditambahkan ke halaman baru bisa diperkecil sampai 1 × 1, padahal batasnya 3 × 1. Setelah itu, setiap tarikan untuk melebarkan diikuti kartu sampai 5 sel, tetapi kisi tidak berubah dan kartu kembali ke 1 × 1 saat dilepas. Setelah aplikasi dimulai ulang, ubah ukuran normal lagi. Ini menjelaskan keluhan lama "tarikan kedua yang sekali mengembalikan ukuran widget".
+- **Penyebab.** Log sementara di build debug menunjukkan bahwa `minSpan`, `maxSpan`, dan `preview` membaca daftar slot halaman yang kosong (`slots=0`), padahal widget sudah tampil. Gestur juga memanggil `FolderResizeActions` yang berbeda dari komposisi terakhir HomeScreen. Pegangan ubah ukuran memegang referensi ke fungsi lokal (`::followFolderResize` dan sejenisnya). Compose compiler (strong skipping) mengingat referensi itu tanpa nilai yang dibacanya, sehingga gestur memakai `folderResize` dan `placement` dari komposisi pertama halaman. Setiap perubahan tata letak sesudahnya tidak terlihat oleh gestur.
+- **Perbaikan** (`home/HomeScreen.kt`). Fungsi mulai, ikuti, dan akhiri ubah ukuran membaca `folderResize` dan `placement` lewat `rememberUpdatedState`, sehingga selalu memakai keadaan halaman saat ini.
+- **Verifikasi di perangkat**, dengan build debug berisi perbaikan:
+  - Pada halaman dan widget yang baru dibuat dalam sesi yang sama, Quick Controls berhenti di 3 × 1, lalu tarikan kedua melebarkannya ke 5 × 1.
+  - Uji widget melebar di halaman yang masih punya ruang: Clock dan Settings di sebelah Quick Controls 3 × 1 meluncur ke baris berikutnya saat widget dilebarkan ke 4 lalu 5 sel.
+  - Dialog "Remove page 2?" tampil dalam English.
+  - Halaman uji dihapus, dan HP dikembalikan ke build rilis 0.13.6.
+- **Dock lanskap** (tanpa perubahan kode). Dengan rotasi dikunci ke lanskap sementara, ketuk handle memunculkan Dock dengan animasi. Ikon di atasnya bergeser naik bertahap selama sekitar 12 bingkai pada 120 Hz, dan label memudar masuk. Geser ke bawah menyembunyikan Dock mengikuti jari, dan geser naik dari handle memunculkannya mengikuti jari. Rotasi dikembalikan ke potret (`user_rotation=0`, rotasi otomatis tetap mati).
+- **Temuan baru** (belum diperbaiki). Dalam lanskap, kartu Ringkasan terpotong: bagian Perangkat tidak terlihat. Saat Dock tampil, baris tombol media juga ikut terpotong.
+- 242 tes unit lulus (1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Perbaikan ini tidak punya tes unit, karena kesalahannya ada pada cara Compose compiler mengingat referensi fungsi.
+
 ### Versi 0.13.5: Terjemahan MainActivity dan launcher (tahap 5, selesai)
 
 Persiapan 1.0 (syarat 4, tahap terakhir). Pesan sistem yang tersisa dipindah ke `system_message_strings.xml`.
