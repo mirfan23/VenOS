@@ -1,5 +1,6 @@
 package com.vendsar.venos.media
 
+import com.vendsar.venos.R
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -90,7 +91,7 @@ internal class SmartMediaHost(
         }
         val active = context.activeMediaController()
         if (active != null) {
-            runCatching { active.sendTransportKey(code) }.onFailure { notify("Kontrol media tidak tersedia.") }
+            runCatching { active.sendTransportKey(code) }.onFailure { notify(context.getString(R.string.msg_media_control_unavailable)) }
             return
         }
         if (code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
@@ -102,7 +103,7 @@ internal class SmartMediaHost(
         runCatching {
             audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
             audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
-        }.onFailure { notify("Kontrol media tidak tersedia.") }
+        }.onFailure { notify(context.getString(R.string.msg_media_control_unavailable)) }
     }
 
     /** Opens the app behind the active session or the chosen music app. Returns false when there is none. */

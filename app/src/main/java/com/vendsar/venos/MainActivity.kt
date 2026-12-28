@@ -122,7 +122,7 @@ import java.util.Calendar
 class MainActivity : ComponentActivity() {
     private val appLauncher by lazy {
         AppLauncher(
-            opener = LauncherAppOpener(launcherApps, ::open, ::showToast) { app ->
+            opener = LauncherAppOpener(launcherApps, ::open, { showToast(getString(it)) }) { app ->
                 launchHistory.record(app.key, Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
             },
             navigation = bankingNavigation,
@@ -163,7 +163,7 @@ class MainActivity : ComponentActivity() {
         override fun onPackagesAvailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = refreshCatalog()
         override fun onPackagesUnavailable(packageNames: Array<String>, user: UserHandle, replacing: Boolean) = refreshCatalog()
     }
-    private var home by mutableStateOf("Belum diperiksa")
+    private var home by mutableStateOf("")
     private var consent by mutableStateOf(false)
     private var message by mutableStateOf("")
     private var screen by mutableStateOf(LauncherScreen.Home)
@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
         if (uri == null) return@registerForActivityResult
         val aspect = wallpaperAspect()
         theme.importReference({ themeSource.analyzeReference(uri, aspect)?.also(themeSource::saveReference) != null }) {
-            Toast.makeText(this, "Foto referensi tidak dapat digunakan.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.msg_reference_photo_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -289,7 +289,7 @@ class MainActivity : ComponentActivity() {
     private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         weather.locationAllowed = hasCoarseLocation() || hasFineLocation()
         if (weather.locationAllowed) weather.enableAutomatic()
-        else Toast.makeText(this, "Izin lokasi belum diberikan. Kota manual tetap tersedia.", Toast.LENGTH_SHORT).show()
+        else Toast.makeText(this, R.string.widget_location_denied, Toast.LENGTH_SHORT).show()
     }
     private val calendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         calendarAllowed = it
@@ -483,7 +483,7 @@ class MainActivity : ComponentActivity() {
         val role = getSystemService(RoleManager::class.java)
         home = when {
             role.isRoleHeld(RoleManager.ROLE_HOME) -> "VenOS"
-            resolved == null || resolved.activityInfo.packageName == "android" -> "Belum dipilih"
+            resolved == null || resolved.activityInfo.packageName == "android" -> getString(R.string.msg_home_not_chosen)
             else -> "${resolved.loadLabel(packageManager)} (${resolved.activityInfo.packageName})"
         }
         consent = NavigationService.hasConsent(this)
@@ -506,7 +506,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openDeveloperControl() {
         if (!QuickControl.Developer.openSettings(this)) {
-            message = "Pengaturan Mode Developer belum tersedia."
+            message = getString(R.string.msg_developer_settings_unavailable)
         }
     }
 
@@ -519,7 +519,7 @@ class MainActivity : ComponentActivity() {
     private fun openSettings(action: String) {
         if (!open(Intent(action))) {
             if (open(Intent(Settings.ACTION_SETTINGS))) {
-                message = "Gunakan menu Pengaturan untuk melanjutkan."
+                message = getString(R.string.msg_use_settings_menu)
             }
         }
     }
@@ -530,10 +530,10 @@ class MainActivity : ComponentActivity() {
             startActivity(intent)
             true
         } catch (_: ActivityNotFoundException) {
-            message = "Tujuan tidak tersedia. Perbarui daftar aplikasi atau buka Pengaturan."
+            message = getString(R.string.msg_destination_unavailable)
             false
         } catch (_: SecurityException) {
-            message = "Android memblokir tujuan ini."
+            message = getString(R.string.msg_destination_blocked)
             false
         }
     }
@@ -546,8 +546,7 @@ class MainActivity : ComponentActivity() {
         val label = SystemNavigationAction.entries.firstOrNull { it.action == action }?.let { getString(it.label) } ?: "Aksi navigasi"
         if (service?.performLoggedAction(action, "VenOS · $label") == true) return
         if (service == null) NavigationLog.record(this, "VenOS · $label · layanan belum terhubung", failure = true)
-        message = if (service == null) "Aktifkan navigasi VenOS di Smart Space → Pengaturan."
-            else "Aksi ini belum tersedia di HyperOS."
+        message = getString(if (service == null) R.string.msg_navigation_enable else R.string.msg_navigation_action_unavailable)
         Toast.makeText(this@MainActivity, message, Toast.LENGTH_SHORT).show()
     }
 
@@ -698,14 +697,14 @@ class MainActivity : ComponentActivity() {
         override val gridColumns get() = a.homeLayout.columns
         override fun changeGridColumns(columns: Int) {
             if (!a.homeLayout.changeColumns(columns)) {
-                Toast.makeText(a, "Kisi ini tidak cukup untuk folder 2×2.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(a, R.string.msg_grid_too_small_for_folder, Toast.LENGTH_SHORT).show()
             }
         }
         override val gridRows get() = a.homeLayout.rows
         override val homeHasSummary get() = a.homeLayout.widgets.values.any { it.kind == HomeWidgetKind.Summary }
         override fun changeGridRows(rows: Int) {
             if (!a.homeLayout.changeRows(rows)) {
-                Toast.makeText(a, "Kosongkan baris bawah dulu sebelum mengurangi baris.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(a, R.string.msg_clear_bottom_row, Toast.LENGTH_SHORT).show()
             }
         }
         override val canCleanUpShortcuts get() = a.appsLoaded && a.missingHomeApps().isNotEmpty()
@@ -730,7 +729,7 @@ class MainActivity : ComponentActivity() {
         }
 
         override fun applyLanguage(language: VenosLanguage) = VenosLanguage.apply(a, language)
-        override val defaultLauncher get() = a.home
+        override val defaultLauncher get() = a.home.ifEmpty { a.getString(R.string.msg_home_not_checked) }
         override fun requestHome() = a.requestHome()
         override val fullscreen get() = a.fullscreen
         override fun setFullscreen(enabled: Boolean) {
@@ -750,11 +749,10 @@ class MainActivity : ComponentActivity() {
         override fun reconnectNavigation(onDone: () -> Unit) {
             a.lifecycleScope.launch {
                 try {
-                    a.message = if (NavigationService.reconnect(a)) {
-                        "Layanan navigasi tersambung kembali."
-                    } else {
-                        "Layanan belum tersambung. Coba Pengaturan aksesibilitas."
-                    }
+                    a.message = a.getString(
+                        if (NavigationService.reconnect(a)) R.string.msg_navigation_reconnected
+                        else R.string.msg_navigation_not_reconnected,
+                    )
                 } finally {
                     onDone()
                 }
@@ -773,7 +771,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openAppCategory(category: String) {
         if (!open(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, category))) {
-            Toast.makeText(this, "Aplikasi tidak tersedia.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.msg_app_unavailable, Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -61,16 +61,16 @@ internal class PlaybackBeatService : Service() {
             return START_NOT_STICKY
         }
         val notification = getSystemService(NotificationManager::class.java)
-        notification.createNotificationChannel(NotificationChannel(Channel, "Visualisator VenOS", NotificationManager.IMPORTANCE_LOW))
+        notification.createNotificationChannel(NotificationChannel(Channel, getString(R.string.msg_visualizer_channel), NotificationManager.IMPORTANCE_LOW))
         val disconnect = PendingIntent.getService(
             this, 0, Intent(this, PlaybackBeatService::class.java).setAction(StopConnection),
             PendingIntent.FLAG_IMMUTABLE,
         )
         startForeground(NotificationId, Notification.Builder(this, Channel)
             .setSmallIcon(R.drawable.ic_venos)
-            .setContentTitle("Visualisator audio VenOS")
-            .setContentText("Tersambung · analisis hanya saat Smart Space terbuka")
-            .addAction(Notification.Action.Builder(null, "Putuskan audio", disconnect).build())
+            .setContentTitle(getString(R.string.msg_visualizer_title))
+            .setContentText(getString(R.string.msg_visualizer_text))
+            .addAction(Notification.Action.Builder(null, getString(R.string.msg_visualizer_disconnect), disconnect).build())
             .setOngoing(true).build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
         val session = runCatching {
             getSystemService(MediaProjectionManager::class.java).getMediaProjection(Activity.RESULT_OK, data)

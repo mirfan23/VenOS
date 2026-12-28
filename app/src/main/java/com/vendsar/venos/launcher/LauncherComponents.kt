@@ -1,5 +1,7 @@
 package com.vendsar.venos.launcher
 
+import androidx.compose.ui.res.stringResource
+import com.vendsar.venos.R
 import android.content.ComponentName
 import android.content.pm.ApplicationInfo
 import androidx.compose.foundation.Image
@@ -75,7 +77,7 @@ internal fun AppTile(
         role = Role.Button,
         onClick = launch,
         onLongClick = longPress,
-        onLongClickLabel = "Kelola pintasan Home",
+        onLongClickLabel = stringResource(R.string.msg_home_label_long_click),
     ) else Modifier
     Column(
         modifier.then(click).padding(horizontal = 3.dp, vertical = if (compact) 2.dp else 4.dp),

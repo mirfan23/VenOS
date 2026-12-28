@@ -17,6 +17,20 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - [Verifikasi awal](#verifikasi-awal--1-desember-2026)
 - [Riwayat per versi](#catatan-perubahan)
 
+## Pengembangan 28 Desember 2026
+
+### Versi 0.13.5: Terjemahan MainActivity dan launcher (tahap 5, selesai)
+
+Persiapan 1.0 (syarat 4, tahap terakhir). Pesan sistem yang tersisa dipindah ke `system_message_strings.xml`.
+
+- `MainActivity`: status launcher utama ("Not checked yet", "Not chosen yet"), pesan tujuan yang tidak tersedia atau diblokir, pesan navigasi dan sambung ulang, toast foto referensi, izin lokasi, kisi untuk folder 2×2, baris bawah, dan aplikasi yang tidak tersedia. Hanya isi baris yang diubah; tidak ada kode yang dipindah atau ditambah.
+- Launcher: pesan aplikasi yang belum bisa dibuka (`LauncherAppOpener` kini menerima ID string resource), label tekan lama ikon, menu Info aplikasi dan Uninstall, aksi yang tidak tersedia, kisi Home penuh, dan tidak ada ruang untuk widget.
+- Media dan kontrol: nama "Audio lokal", pesan pemutaran audio, kontrol media yang tidak tersedia, dan pesan Mode Developer di Kontrol Cepat.
+- Notifikasi visualisator audio: nama kanal, judul, teks, dan tombol "Putuskan audio".
+- Sengaja tidak diterjemahkan: nama produk (Dock, VenOS Atmosphere, Smart Space, YouTube Music), isi Log navigasi, dan kata kunci pencarian, kalkulator, dan perintah yang memang menerima dua bahasa.
+- Pemindaian akhir seluruh Kotlin tidak menemukan lagi teks UI yang ditulis langsung, kecuali nama produk di atas.
+- Verifikasi: 242 tes unit lulus (1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Build rilis 0.13.5 (kode 116) di Xiaomi 15T Pro dengan bahasa aplikasi English: Drawer dan menu tekan lama Clock terbuka normal. Label Info aplikasi dan Uninstall berupa ikon, jadi teksnya hanya untuk pembaca layar dan tidak dicek lewat `uiautomator` karena perintah itu melepas layanan navigasi. Entertainment Mode dikembalikan ke tab Games.
+
 ## Pengembangan 24 Desember 2026
 
 ### Versi 0.13.4: Terjemahan Studio dan widget (tahap 4)

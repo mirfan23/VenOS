@@ -239,7 +239,7 @@ internal fun ShellHost.LauncherShell() {
         val key = drop.app.key
         val target = previewSlot(drop, pageGridBounds[homeLayout.pages[homeLayout.pageIndex].id] ?: Rect.Zero, homeLayout.columns, homeLayout.rows, homeLayout.currentSlots, homeLayout.folders, homeLayout.widgets)
         if (target == null) {
-            Toast.makeText(context, "Kisi Home penuh", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.msg_home_grid_full, Toast.LENGTH_SHORT).show()
             return
         }
         if (!homeLayout.dropApp(key, target) { "folder:" + java.util.UUID.randomUUID() }) return
@@ -414,7 +414,7 @@ internal fun ShellHost.LauncherShell() {
             )
             if (page == null) {
                 homeWidgets.delete(id)
-                Toast.makeText(context, "Tidak ada ruang untuk widget ini di Home.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.msg_no_room_widget, Toast.LENGTH_SHORT).show()
             } else if (page != homeLayout.pageIndex) goToPage(page)
         }
         onDispose { homeWidgets.onAdded = null }
@@ -785,7 +785,7 @@ internal fun ShellHost.LauncherShell() {
         chooseVenOSWidget = { choice ->
             val kind = HomeWidgetKind.valueOf(choice.key)
             val page = homeLayout.addWidget(HomeWidget(kind, kind.defaultSpan(homeLayout.columns)), newHomeWidgetKey())
-            if (page == null) Toast.makeText(context, "Tidak ada ruang untuk widget ini di Home.", Toast.LENGTH_SHORT).show()
+            if (page == null) Toast.makeText(context, R.string.msg_no_room_widget, Toast.LENGTH_SHORT).show()
             else if (page != homeLayout.pageIndex) goToPage(page)
         },
         useLocation = ::requestAutomaticWeather,

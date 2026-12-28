@@ -1,5 +1,6 @@
 package com.vendsar.venos.launcher
 
+import com.vendsar.venos.R
 import android.content.Intent
 import android.content.pm.LauncherApps
 import androidx.compose.runtime.Stable
@@ -43,7 +44,8 @@ internal fun interface AppOpener<A> {
 internal class LauncherAppOpener(
     private val launcherApps: LauncherApps,
     private val start: (Intent) -> Boolean,
-    private val notify: (String) -> Unit,
+    /** Shows a message, given as a string resource. */
+    private val notify: (Int) -> Unit,
     /** Called after an app opened, so its launch can be remembered. */
     private val onOpened: (LauncherApp) -> Unit = {},
 ) : AppOpener<LauncherApp> {
@@ -51,7 +53,7 @@ internal class LauncherAppOpener(
         val opened = if (app.user != null) {
             runCatching { launcherApps.startMainActivity(app.component, app.user, null, null) }.isSuccess
         } else start(Intent.makeMainActivity(app.component))
-        if (opened) onOpened(app) else notify("Aplikasi atau profilnya belum bisa dibuka.")
+        if (opened) onOpened(app) else notify(R.string.msg_app_cannot_open)
         return opened
     }
 }

@@ -310,7 +310,7 @@ internal class LocalSmartPlayer(private val context: Context) {
         val title = runCatching {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { if (it.moveToFirst()) it.getString(0) else null }
-        }.getOrNull()?.takeIf(String::isNotBlank) ?: "Audio lokal"
+        }.getOrNull()?.takeIf(String::isNotBlank) ?: context.getString(R.string.msg_local_audio)
         val previous = preferences.getString("uri", null)
         release()
         preferences.edit { putString("uri", uri.toString()); putString("title", title) }
@@ -348,7 +348,7 @@ internal class LocalSmartPlayer(private val context: Context) {
     private fun play() {
         if (player != null && !ready) return
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            Toast.makeText(context, "Perangkat belum mengizinkan pemutaran audio.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.msg_audio_not_allowed, Toast.LENGTH_SHORT).show()
             return
         }
         if (ready) {
@@ -387,7 +387,7 @@ internal class LocalSmartPlayer(private val context: Context) {
 
     private fun audioFailed() {
         release()
-        Toast.makeText(context, "Audio tidak dapat diputar. Pilih file audio lagi.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, R.string.msg_audio_failed, Toast.LENGTH_SHORT).show()
     }
 
     fun pause() {

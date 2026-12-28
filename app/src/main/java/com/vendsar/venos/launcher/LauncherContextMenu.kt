@@ -92,7 +92,7 @@ internal fun LauncherContextMenu(
     fun perform(action: () -> Unit) {
         close()
         runCatching(action).onFailure {
-            Toast.makeText(context, "Aksi ini belum tersedia.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.msg_action_unavailable, Toast.LENGTH_SHORT).show()
         }
     }
     DropdownMenu(
@@ -102,7 +102,7 @@ internal fun LauncherContextMenu(
         containerColor = palette.panel,
     ) {
         val iconActions = buildList {
-            if (app != null) add(LauncherMenuAction("Info aplikasi", R.drawable.launcher_menu_info) {
+            if (app != null) add(LauncherMenuAction(context.getString(R.string.msg_app_info), R.drawable.launcher_menu_info) {
                 val user = app.user
                 if (user != null) {
                     context.getSystemService(LauncherApps::class.java)
@@ -114,7 +114,7 @@ internal fun LauncherContextMenu(
             })
             addAll(actions.filter { it.icon != null })
             if (showUninstall && app != null && (app.user == null || app.user == Process.myUserHandle())) {
-                add(LauncherMenuAction("Uninstall aplikasi", R.drawable.launcher_menu_uninstall) {
+                add(LauncherMenuAction(context.getString(R.string.msg_app_uninstall), R.drawable.launcher_menu_uninstall) {
                     @Suppress("DEPRECATION")
                     context.startActivity(
                         Intent(

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_home_not_checked">Not checked yet</string>
+    <string name="msg_home_not_chosen">Not chosen yet</string>
+    <string name="msg_reference_photo_failed">The reference photo can\'t be used.</string>
+    <string name="msg_developer_settings_unavailable">Developer mode settings are not available yet.</string>
+    <string name="msg_use_settings_menu">Use the Settings menu to continue.</string>
+    <string name="msg_destination_unavailable">Destination not available. Refresh the app list or open Settings.</string>
+    <string name="msg_destination_blocked">Android blocked this destination.</string>
+    <string name="msg_navigation_enable">Turn on VenOS navigation in Smart Space → Settings.</string>
+    <string name="msg_navigation_action_unavailable">This action is not available on HyperOS yet.</string>
+    <string name="msg_grid_too_small_for_folder">This grid is too small for a 2×2 folder.</string>
+    <string name="msg_clear_bottom_row">Clear the bottom row before removing rows.</string>
+    <string name="msg_navigation_reconnected">Navigation service reconnected.</string>
+    <string name="msg_navigation_not_reconnected">Service is not connected yet. Try Accessibility settings.</string>
+    <string name="msg_app_unavailable">App not available.</string>
+    <string name="msg_app_cannot_open">The app or its profile can\'t be opened yet.</string>
+    <string name="msg_home_label_long_click">Manage Home shortcut</string>
+    <string name="msg_action_unavailable">This action is not available yet.</string>
+    <string name="msg_app_info">App info</string>
+    <string name="msg_app_uninstall">Uninstall app</string>
+    <string name="msg_home_grid_full">Home grid is full</string>
+    <string name="msg_no_room_widget">No room for this widget on Home.</string>
+    <string name="msg_local_audio">Local audio</string>
+    <string name="msg_audio_not_allowed">The device does not allow audio playback yet.</string>
+    <string name="msg_audio_failed">The audio can\'t be played. Choose the audio file again.</string>
+    <string name="msg_media_control_unavailable">Media controls are not available.</string>
+    <string name="msg_enable_developer_mode">Turn on Developer mode in About phone first.</string>
+    <string name="msg_visualizer_channel">VenOS visualizer</string>
+    <string name="msg_visualizer_title">VenOS audio visualizer</string>
+    <string name="msg_visualizer_text">Connected · analyzes audio only while Smart Space is open</string>
+    <string name="msg_visualizer_disconnect">Disconnect audio</string>
+</resources>

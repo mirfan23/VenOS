@@ -115,7 +115,7 @@ internal enum class QuickControl(val viewId: Int, val icon: Int, val label: Int)
             }
         }
         if (this == Usb && developerEnabled == false) {
-            Toast.makeText(context, "Aktifkan Mode Developer melalui Tentang ponsel terlebih dahulu.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.msg_enable_developer_mode, Toast.LENGTH_SHORT).show()
         }
         return (actions + Settings.ACTION_SETTINGS).any(context::tryOpen)
     }

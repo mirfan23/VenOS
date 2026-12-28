@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_home_not_checked">Belum diperiksa</string>
+    <string name="msg_home_not_chosen">Belum dipilih</string>
+    <string name="msg_reference_photo_failed">Foto referensi tidak dapat digunakan.</string>
+    <string name="msg_developer_settings_unavailable">Pengaturan Mode Developer belum tersedia.</string>
+    <string name="msg_use_settings_menu">Gunakan menu Pengaturan untuk melanjutkan.</string>
+    <string name="msg_destination_unavailable">Tujuan tidak tersedia. Perbarui daftar aplikasi atau buka Pengaturan.</string>
+    <string name="msg_destination_blocked">Android memblokir tujuan ini.</string>
+    <string name="msg_navigation_enable">Aktifkan navigasi VenOS di Smart Space → Pengaturan.</string>
+    <string name="msg_navigation_action_unavailable">Aksi ini belum tersedia di HyperOS.</string>
+    <string name="msg_grid_too_small_for_folder">Kisi ini tidak cukup untuk folder 2×2.</string>
+    <string name="msg_clear_bottom_row">Kosongkan baris bawah dulu sebelum mengurangi baris.</string>
+    <string name="msg_navigation_reconnected">Layanan navigasi tersambung kembali.</string>
+    <string name="msg_navigation_not_reconnected">Layanan belum tersambung. Coba Pengaturan aksesibilitas.</string>
+    <string name="msg_app_unavailable">Aplikasi tidak tersedia.</string>
+    <string name="msg_app_cannot_open">Aplikasi atau profilnya belum bisa dibuka.</string>
+    <string name="msg_home_label_long_click">Kelola pintasan Home</string>
+    <string name="msg_action_unavailable">Aksi ini belum tersedia.</string>
+    <string name="msg_app_info">Info aplikasi</string>
+    <string name="msg_app_uninstall">Uninstall aplikasi</string>
+    <string name="msg_home_grid_full">Kisi Home penuh</string>
+    <string name="msg_no_room_widget">Tidak ada ruang untuk widget ini di Home.</string>
+    <string name="msg_local_audio">Audio lokal</string>
+    <string name="msg_audio_not_allowed">Perangkat belum mengizinkan pemutaran audio.</string>
+    <string name="msg_audio_failed">Audio tidak dapat diputar. Pilih file audio lagi.</string>
+    <string name="msg_media_control_unavailable">Kontrol media tidak tersedia.</string>
+    <string name="msg_enable_developer_mode">Aktifkan Mode Developer melalui Tentang ponsel terlebih dahulu.</string>
+    <string name="msg_visualizer_channel">Visualisator VenOS</string>
+    <string name="msg_visualizer_title">Visualisator audio VenOS</string>
+    <string name="msg_visualizer_text">Tersambung · analisis hanya saat Smart Space terbuka</string>
+    <string name="msg_visualizer_disconnect">Putuskan audio</string>
+</resources>
