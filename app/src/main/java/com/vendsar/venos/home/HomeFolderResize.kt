@@ -83,6 +83,14 @@ internal class HomeGridGeometry {
     var cellHeight = 0f
     var columns = 1
     var compact = false
+    /** The rows the grid draws, which leave out some in landscape. */
+    var rows = HomeGridRows(1)
+
+    /** The top-left corner of the cell at [index], in pixels from the grid's corner. */
+    fun cellOrigin(index: Int): Offset {
+        val columns = columns.coerceAtLeast(1)
+        return Offset(cellWidth * (index % columns), cellHeight * rows.top(index / columns))
+    }
 }
 
 /**
@@ -135,19 +143,22 @@ internal class FolderResizeState {
 
 /**
  * Slides a grid item from the cell it last occupied to [index], so items pushed aside by a growing folder
- * move instead of jumping, and items new to the page grow in. [history] remembers the last cell of each key on this page.
+ * move instead of jumping, and items new to the page grow in. [history] remembers the last slot of each key on this page and the row it was drawn at.
  */
 @Composable
-internal fun Modifier.slideFromLastCell(key: String, index: Int, geometry: HomeGridGeometry, history: MutableMap<String, Int>): Modifier {
-    val start = remember(key, index) {
-        val previous = history[key]?.takeIf { it != index } ?: return@remember Offset.Zero
-        val columns = geometry.columns.coerceAtLeast(1)
+internal fun Modifier.slideFromLastCell(key: String, index: Int, geometry: HomeGridGeometry, history: MutableMap<String, Pair<Int, Int>>): Modifier {
+    val columns = geometry.columns.coerceAtLeast(1)
+    // Where the cell is drawn, which moves without the slot changing when a row is left out or comes back.
+    val top = geometry.rows.top(index / columns)
+    val start = remember(key, index, top) {
+        val (previousIndex, previousTop) = history[key] ?: return@remember Offset.Zero
+        if (previousIndex == index && previousTop == top) return@remember Offset.Zero
         Offset(
-            (previous % columns - index % columns) * geometry.cellWidth,
-            (previous / columns - index / columns) * geometry.cellHeight,
+            (previousIndex % columns - index % columns) * geometry.cellWidth,
+            (previousTop - top) * geometry.cellHeight,
         )
     }
-    val offset = remember(key, index) { Animatable(start, Offset.VectorConverter) }
+    val offset = remember(key, index, top) { Animatable(start, Offset.VectorConverter) }
     LaunchedEffect(offset) {
         if (offset.value != Offset.Zero) offset.animateTo(Offset.Zero, tween(220, easing = FastOutSlowInEasing))
     }
@@ -156,7 +167,7 @@ internal fun Modifier.slideFromLastCell(key: String, index: Int, geometry: HomeG
     LaunchedEffect(appear) {
         if (appear.value < 1f) appear.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
     }
-    SideEffect { history[key] = index }
+    SideEffect { history[key] = index to top }
     return graphicsLayer {
         translationX = offset.value.x
         translationY = offset.value.y

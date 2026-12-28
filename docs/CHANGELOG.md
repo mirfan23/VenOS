@@ -19,6 +19,20 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 28 Desember 2026
 
+### Versi 0.14.0: Widget Ringkasan dan Kontrol Cepat di bawah jam saat lanskap
+
+Permintaan pengguna 28 Desember. Sekaligus memperbaiki temuan 0.13.6: kartu Ringkasan terpotong dalam lanskap. Penyebabnya, kisi lanskap memakai jumlah baris yang sama dengan potret, jadi dua baris lanskap terlalu pendek untuk Ringkasan. Fitur dibekukan menjelang 1.0, tetapi pengguna memintanya sendiri, dan perubahan ini juga menutup bug itu.
+
+- **Perilaku.** Dalam lanskap, widget Ringkasan dan Kontrol Cepat tampil di kolom kiri di bawah jam, dengan tinggi sesuai isinya. Kolom kiri tetap bisa digulir. Baris kisi yang hanya ditempati kedua widget itu tidak digambar, sehingga widget Android dan ikon naik ke atas dan selnya lebih tinggi. Slot di tata letak tidak berubah, jadi potret tetap sama. Keputusan pengguna: baris yang ditinggalkan dirapatkan, dan di mode Edit lanskap kedua widget tetap di kiri. Di sana keduanya bisa dihapus dengan ⊖ atau menu tekan lama. Menu tekan lamanya tidak menawarkan "Ubah ukuran"; untuk memindah atau mengubah ukurannya, edit di potret.
+- **Kisi.** `HomeGridRows` (`home/HomeGridPlacement.kt`) memetakan baris ke posisi gambarnya, dan `HomeGridGeometry.cellOrigin` memakainya untuk widget, folder besar, kotak tempat mendarat, pegangan ubah ukuran, dan menu folder. Widget atau folder yang dipindah atau diperbesar di lanskap tidak bisa menutup baris yang dirapatkan, sehingga tidak menggeser widget di kolom kiri. `slideFromLastCell` kini juga mengingat baris gambar, jadi ikon meluncur ke tempat barunya saat baris dirapatkan atau muncul lagi. Widget yang ditambahkan ke kolom kiri muncul memudar dan melebar. Widget yang dihapus tetap tampil sampai animasi keluarnya selesai.
+- **Verifikasi di Xiaomi**, build rilis 0.14.0, rotasi dikunci ke lanskap sementara:
+  - Kolom kiri menampilkan Ringkasan lengkap (Cuaca, Media, Perangkat) dan Kontrol Cepat di bawah jam. Kisi kanan dimulai dari widget jadwal salat, dan ikon mendapat sel yang lebih tinggi dengan label.
+  - Saat Dock dimunculkan, kolom kiri tidak terpotong.
+  - Mode Edit lanskap: kedua widget tetap di kiri dengan ⊖, dan kisi kanan menampilkan pegangan ubah ukuran. Done menutupnya.
+  - Potret tidak berubah. Rotasi dikembalikan ke setelan yang ditemukan (rotasi otomatis aktif, `user_rotation=0`).
+- **Catatan.** Saat Dock tampil di lanskap, widget jadwal salat (widget Android) terpotong di baris jam salat, karena kisi memendek. Ini bukan bagian dari perubahan ini.
+- 244 tes unit lulus (1 dilewati), termasuk dua tes baru untuk pemetaan baris. Lint 0 error, 89 warning, 3 hint (sama).
+
 ### Versi 0.13.6: Ubah ukuran widget memakai keadaan halaman yang basi
 
 Uji tertunda 1.0 (syarat 3). Diuji 28 Desember di Xiaomi 15T Pro pada halaman uji sementara, yang dihapus setelahnya. Halaman utama pengguna tidak diubah.
@@ -32,7 +46,7 @@ Uji tertunda 1.0 (syarat 3). Diuji 28 Desember di Xiaomi 15T Pro pada halaman uj
   - Dialog "Remove page 2?" tampil dalam English.
   - Halaman uji dihapus, dan HP dikembalikan ke build rilis 0.13.6.
 - **Dock lanskap** (tanpa perubahan kode). Dengan rotasi dikunci ke lanskap sementara, ketuk handle memunculkan Dock dengan animasi. Ikon di atasnya bergeser naik bertahap selama sekitar 12 bingkai pada 120 Hz, dan label memudar masuk. Geser ke bawah menyembunyikan Dock mengikuti jari, dan geser naik dari handle memunculkannya mengikuti jari. Rotasi dikembalikan ke potret (`user_rotation=0`, rotasi otomatis tetap mati).
-- **Temuan baru** (belum diperbaiki). Dalam lanskap, kartu Ringkasan terpotong: bagian Perangkat tidak terlihat. Saat Dock tampil, baris tombol media juga ikut terpotong.
+- **Temuan baru** (diperbaiki di 0.14.0). Dalam lanskap, kartu Ringkasan terpotong: bagian Perangkat tidak terlihat. Saat Dock tampil, baris tombol media juga ikut terpotong.
 - 242 tes unit lulus (1 dilewati), lint 0 error, 89 warning, 3 hint (sama). Perbaikan ini tidak punya tes unit, karena kesalahannya ada pada cara Compose compiler mengingat referensi fungsi.
 
 ### Versi 0.13.5: Terjemahan MainActivity dan launcher (tahap 5, selesai)

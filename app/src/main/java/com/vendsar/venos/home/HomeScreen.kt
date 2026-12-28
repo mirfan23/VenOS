@@ -8,6 +8,9 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.runtime.mutableStateListOf
 import com.vendsar.venos.appearance.glassEdge
 import com.vendsar.venos.appearance.glassBorder
 import androidx.compose.foundation.BorderStroke
@@ -190,7 +193,8 @@ internal fun HomeScreen(
     gridRows: Int,
     editBoard: HomeEditBoard?,
     directWidgetBoard: HomeEditBoard?,
-    widgetActions: (Int, HomeWidget) -> List<LauncherMenuAction>,
+    /** The menu of the widget at a slot; a widget drawn beside the grid offers no resize. */
+    widgetActions: (Int, HomeWidget, Boolean) -> List<LauncherMenuAction>,
     pickAppWidget: (LauncherApp) -> Unit,
     canPickAppWidget: (LauncherApp) -> Boolean,
     moveEditItem: (HomeEditTarget, HomeEditTarget) -> Unit,
@@ -236,17 +240,28 @@ internal fun HomeScreen(
     var folderMenu by remember { mutableStateOf<Int?>(null) }
     val folderResizing = remember { FolderResizeState() }
     val gridGeometry = remember { HomeGridGeometry() }
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    // In landscape the Summary and Controls widgets sit under the clock, where they have the height they need, and
+    // the rows only they cover are left out of the grid. Their slots stay the same, so portrait is unchanged.
+    val liftedWidgets = if (landscape) widgetKeys.indices.filter { index ->
+        widgetKeys[index]?.let(widgets::get)?.kind.let { it == HomeWidgetKind.Summary || it == HomeWidgetKind.Controls }
+    } else emptyList()
+    val shownRows = HomeGridRows(gridRows, placement.rowsCoveredOnlyBy(liftedWidgets, gridColumns, gridRows))
+    gridGeometry.rows = shownRows
     // A widget or large folder moves by how far the finger went, so the part held stays under the finger.
     fun largeItemDestination(anchor: Int, move: HomeEditMove): Int? {
         val span = dragPlacement.spanAt(anchor)
         val bounds = gridGeometry.coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: return null
+        val rows = gridGeometry.rows
         val cellWidth = bounds.width / gridColumns
-        val cellHeight = bounds.height / gridRows
+        val cellHeight = bounds.height / rows.visible
         if (cellWidth <= 0f || cellHeight <= 0f) return null
         val delta = move.position - move.origin
         val column = (anchor % gridColumns + (delta.x / cellWidth).roundToInt()).coerceIn(0, (gridColumns - span.width).coerceAtLeast(0))
-        val row = (anchor / gridColumns + (delta.y / cellHeight).roundToInt()).coerceIn(0, (gridRows - span.height).coerceAtLeast(0))
-        return row * gridColumns + column
+        val row = rows.rowAt(rows.top(anchor / gridColumns) + (delta.y / cellHeight).roundToInt())
+            .coerceIn(0, (gridRows - span.height).coerceAtLeast(0))
+        // A row left out in landscape holds a widget drawn beside the grid, which this move must not push away.
+        return (row * gridColumns + column).takeIf { rows.fits(it, span, gridColumns) }
     }
     fun moveWith(board: HomeEditBoard?): (HomeEditTarget, HomeEditTarget) -> Unit = { source, target ->
         val move = board?.drag ?: board?.lastMove
@@ -254,7 +269,7 @@ internal fun HomeScreen(
             largeItemDestination(source.slot, move)?.takeIf { it != source.slot }?.let { moveEditItem(source, HomeEditTarget.Grid(it)) }
         } else moveEditItem(source, target)
     }
-    val gridHistory = remember { mutableMapOf<String, Int>() }
+    val gridHistory = remember { mutableMapOf<String, Pair<Int, Int>>() }
     val homeCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val resizeScope = rememberCoroutineScope()
     val folderHaptic = LocalHapticFeedback.current
@@ -281,8 +296,13 @@ internal fun HomeScreen(
     }
     fun followFolderResize(index: Int, distance: Offset) {
         val actions = currentFolderResize
+        // It stops above a row left out in landscape, which holds a widget drawn beside the grid.
+        val max = actions.maxSpan(index).let { max ->
+            val row = index / gridGeometry.columns.coerceAtLeast(1)
+            max.copy(height = (row until row + max.height).takeWhile { it !in gridGeometry.rows.hidden }.size.coerceAtLeast(1))
+        }
         folderResizing.follow(
-            distance, gridGeometry.cellWidth, gridGeometry.cellHeight, actions.maxSpan(index), actions.minSpan(index),
+            distance, gridGeometry.cellWidth, gridGeometry.cellHeight, max, actions.minSpan(index),
         ) { candidate ->
             actions.preview(index, candidate)
         }
@@ -320,6 +340,95 @@ internal fun HomeScreen(
         !isDragging && openFolderSlot == null && editFolderSlot == null && gridSelection == null && widgetSelection == null &&
             !folderFocused
     }
+    @Composable
+    fun WidgetContent(item: HomeWidget, androidSize: DpSize) {
+        when (item.kind) {
+            HomeWidgetKind.Summary -> HomeDeviceWidget(
+                weather = weather, location = weatherCity, track = summaryTrack,
+                session = summaryMediaSession,
+                active = atmosphereVisible, openWeather = openWeatherFromHome, openMedia = openSummaryMedia,
+                refresh = refreshSummary, mediaControl = controlSummaryMedia, sections = item.sections,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            HomeWidgetKind.Controls -> HomeQuickControls(active = atmosphereVisible, modifier = Modifier.fillMaxWidth())
+            HomeWidgetKind.Android -> androidWidget(item.appWidgetId, androidSize)
+        }
+    }
+    val liftedNow = liftedWidgets.mapNotNull { slot ->
+        val key = widgetKeys[slot] ?: return@mapNotNull null
+        widgets[key]?.let { LiftedHomeWidget(key, slot, it) }
+    }
+    // A widget removed from beside the grid stays until it has faded out; one added later fades in.
+    val liftedShown = remember { mutableStateListOf<LiftedHomeWidget>().apply { addAll(liftedNow) } }
+    val liftedAtStart = remember { liftedNow.map { it.key }.toSet() }
+    LaunchedEffect(liftedNow) {
+        val merged = (liftedShown.filter { shown -> liftedNow.none { it.key == shown.key } } + liftedNow).sortedBy { it.slot }
+        if (merged != liftedShown.toList()) {
+            liftedShown.clear()
+            liftedShown.addAll(merged)
+        }
+    }
+    // A long press opens the widget's menu; a widget beside the grid does not move, so its drag goes nowhere.
+    val liftedHold = remember { HomeEditBoard() }
+    @Composable
+    fun LiftedWidget(entry: LiftedHomeWidget, interactive: Boolean) {
+        val (key, index, item) = entry
+        val label = widgetLabel(item)
+        Box(
+            Modifier.fillMaxWidth().padding(vertical = WidgetInsetY)
+                .then(if (interactive) Modifier.occupiedBy("widget-$key") else Modifier)
+                .testTag("home-widget-${item.kind.name}")
+                .then(if (interactive) {
+                    Modifier.homeHoldDrag(liftedHold, HomeEditTarget.Grid(index), label, { _, _ -> },
+                        onHold = { widgetSelection = index })
+                } else Modifier),
+        ) {
+            Box(
+                Modifier.fillMaxWidth().animateContentSize(tween(220, easing = FastOutSlowInEasing))
+                    .then(rainSurfaces.edge("widget-$key", showRainImpacts && interactive)),
+            ) {
+                WidgetContent(item, DpSize.Zero)
+            }
+            if (editBoard != null) {
+                // As on the grid, the widget itself does not respond in edit mode.
+                Box(Modifier.matchParentSize().clickable(interactionSource = null, indication = null) {})
+                if (interactive) {
+                    HomeEditRemoveBadge(
+                        stringResource(R.string.home_edit_remove_widget, label),
+                        Modifier.align(Alignment.TopStart).offset(x = (-10).dp, y = (-4).dp),
+                    ) { moveEditItem(HomeEditTarget.Grid(index), HomeEditTarget.Remove) }
+                }
+            }
+            if (interactive) {
+                LauncherContextMenu(widgetSelection == index, { widgetSelection = null }, widgetActions(index, item, false))
+            }
+        }
+    }
+    @Composable
+    fun LiftedWidgets() {
+        Column(
+            Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp),
+        ) {
+            liftedShown.forEach { shown ->
+                key(shown.key) {
+                    val current = liftedNow.find { it.key == shown.key }
+                    val entry = current ?: shown
+                    val visibility = remember { MutableTransitionState(shown.key in liftedAtStart) }
+                    visibility.targetState = current != null
+                    if (visibility.isIdle && !visibility.currentState && current == null) {
+                        LaunchedEffect(Unit) { liftedShown.removeAll { it.key == shown.key } }
+                    }
+                    AnimatedVisibility(
+                        visibility,
+                        enter = fadeIn(tween(220)) + expandVertically(tween(220, easing = FastOutSlowInEasing)),
+                        exit = fadeOut(tween(160)) + shrinkVertically(tween(220, easing = FastOutSlowInEasing)),
+                    ) {
+                        LiftedWidget(entry, interactive = current != null)
+                    }
+                }
+            }
+        }
+    }
     Box(
         Modifier.fillMaxSize().testTag("venos-home").onGloballyPositioned { homeCoordinates[0] = it }
             .then(if (openStudio != null) Modifier.semantics {
@@ -343,7 +452,6 @@ internal fun HomeScreen(
             atmosphere, atmosphereVisible && gridSelection == null,
             Modifier.matchParentSize().then(blurUnderFolder),
         )
-        val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         val header: @Composable () -> Unit = {
             Row(
                 Modifier.fillMaxWidth().occupiedBy("header"),
@@ -460,17 +568,17 @@ internal fun HomeScreen(
                 val folderHandles = folderSlots.indices.filter { folderSlots[it] != null && placement.coveredAnchor(it) == null }.map { index ->
                     val span = placement.spanAt(index)
                     val box = Rect(
-                        Offset(gridGeometry.cellWidth * (index % gridColumns), gridGeometry.cellHeight * (index / gridColumns)),
+                        gridGeometry.cellOrigin(index),
                         Size(gridGeometry.cellWidth * span.width, gridGeometry.cellHeight * span.height),
                     )
                     index to folderCardRect(box, span.isSingle, gridGeometry.compact, gridDensity).bottomRight
                 }
-                val widgetHandles = widgetKeys.indices.filter { widgetKeys[it] != null }.map { index ->
+                val widgetHandles = widgetKeys.indices.filter { widgetKeys[it] != null && it !in liftedWidgets }.map { index ->
                     val span = placement.spanAt(index)
                     index to with(gridDensity) {
-                        Offset(
-                            gridGeometry.cellWidth * (index % gridColumns + span.width) - WidgetInsetX.toPx(),
-                            gridGeometry.cellHeight * (index / gridColumns + span.height) - WidgetInsetY.toPx(),
+                        gridGeometry.cellOrigin(index) + Offset(
+                            gridGeometry.cellWidth * span.width - WidgetInsetX.toPx(),
+                            gridGeometry.cellHeight * span.height - WidgetInsetY.toPx(),
                         )
                     }
                 }
@@ -487,9 +595,13 @@ internal fun HomeScreen(
                     .then(if (editBoard != null) Modifier.folderHandles(editHandles, ::beginFolderResize,
                         ::followFolderResize, ::endFolderResize) else Modifier),
             ) {
-                val compactGrid = landscape || maxHeight / rows < 84.dp
+                val compactGrid = landscape || maxHeight / shownRows.visible < 84.dp
                 val cellWidth = maxWidth / gridColumns
-                val cellHeight = maxHeight / rows
+                val cellHeight = maxHeight / shownRows.visible
+                /** The top-left corner of the cell at [index]. */
+                fun cellOffset(index: Int) = Modifier.offset(
+                    x = cellWidth * (index % gridColumns), y = cellHeight * shownRows.top(index / gridColumns),
+                )
                 val gridEditBoard = editBoard ?: folderDragBoard
                 val density = LocalDensity.current
                 gridGeometry.cellWidth = with(density) { cellWidth.toPx() }
@@ -508,7 +620,7 @@ internal fun HomeScreen(
                     val shownWidth by animateDpAsState(area.width, if (handled) snap() else tween(220, easing = FastOutSlowInEasing), label = "Lebar widget")
                     val shownHeight by animateDpAsState(area.height, if (handled) snap() else tween(220, easing = FastOutSlowInEasing), label = "Tinggi widget")
                     Box(
-                        Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
+                        cellOffset(index)
                             .size(shownWidth, shownHeight)
                             .then(if (index == folderResizing.anchor) Modifier.zIndex(1f) else Modifier
                                 .slideFromLastCell(key, index, gridGeometry, gridHistory))
@@ -530,19 +642,7 @@ internal fun HomeScreen(
                             ).then(rainSurfaces.edge("widget-$key", showRainImpacts)),
                             contentAlignment = Alignment.Center,
                         ) {
-                            when (item.kind) {
-                                HomeWidgetKind.Summary -> HomeDeviceWidget(
-                                    weather = weather, location = weatherCity, track = summaryTrack,
-                                    session = summaryMediaSession,
-                                    active = atmosphereVisible, openWeather = openWeatherFromHome, openMedia = openSummaryMedia,
-                                    refresh = refreshSummary, mediaControl = controlSummaryMedia, sections = item.sections,
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                                HomeWidgetKind.Controls -> HomeQuickControls(active = atmosphereVisible, modifier = Modifier.fillMaxWidth())
-                                HomeWidgetKind.Android -> androidWidget(
-                                    item.appWidgetId, DpSize(area.width - WidgetInsetX * 2, area.height - WidgetInsetY * 2),
-                                )
-                            }
+                            WidgetContent(item, DpSize(area.width - WidgetInsetX * 2, area.height - WidgetInsetY * 2))
                         }
                         if (editBoard != null) {
                             Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, label, moveWith(editBoard)))
@@ -557,7 +657,7 @@ internal fun HomeScreen(
                                 })
                             }
                         }
-                        LauncherContextMenu(widgetSelection == index, { widgetSelection = null }, widgetActions(index, item))
+                        LauncherContextMenu(widgetSelection == index, { widgetSelection = null }, widgetActions(index, item, true))
                     }
                 }
 
@@ -592,6 +692,7 @@ internal fun HomeScreen(
                     ?.takeIf { widgetKeys.getOrNull(it) != null }
                 Column(Modifier.fillMaxSize()) {
                     repeat(rows) { row ->
+                        if (row in shownRows.hidden) return@repeat
                         Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             repeat(gridColumns) cell@{ column ->
                                 val index = row * gridColumns + column
@@ -695,7 +796,7 @@ internal fun HomeScreen(
                     val target = HomeEditTarget.Grid(index)
                     val area = spanArea(placement.spanAt(index))
                     Box(
-                        Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
+                        cellOffset(index)
                             .size(area)
                             .slideFromLastCell(folder.apps.joinToString(), index, gridGeometry, gridHistory)
                             .liftedByDrag(editBoard, target)
@@ -716,6 +817,7 @@ internal fun HomeScreen(
                 }
                 widgetKeys.forEachIndexed { index, key ->
                     val item = key?.let(widgets::get) ?: return@forEachIndexed
+                    if (index in liftedWidgets) return@forEachIndexed
                     // While its handle is dragged the widget follows the finger, then settles to the chosen size.
                     val area = if (index == folderResizing.anchor) with(density) {
                         DpSize(folderResizing.size.width.toDp(), folderResizing.size.height.toDp())
@@ -737,13 +839,14 @@ internal fun HomeScreen(
                     if (gridGeometry.cellWidth <= 0f || gridGeometry.cellHeight <= 0f) return@let null
                     val topLeft = grid.localPositionOf(grid.findRootCoordinates(), move.originBounds.topLeft + (move.position - move.origin))
                     val column = (topLeft.x / gridGeometry.cellWidth).roundToInt().coerceIn(0, (gridColumns - span.width).coerceAtLeast(0))
-                    val row = (topLeft.y / gridGeometry.cellHeight).roundToInt().coerceIn(0, (gridRows - span.height).coerceAtLeast(0))
+                    val row = shownRows.rowAt((topLeft.y / gridGeometry.cellHeight).roundToInt())
+                        .coerceIn(0, (gridRows - span.height).coerceAtLeast(0))
                     placement.firstFree(span, preferred = row * gridColumns + column)?.let { it to span }
                 }
                 SideEffect { if (incoming != null) reportIncomingCell(incomingLanding?.first) }
                 (landing ?: incomingLanding)?.let { (anchor, span) ->
                     Box(
-                        Modifier.offset(x = cellWidth * (anchor % gridColumns), y = cellHeight * (anchor / gridColumns))
+                        cellOffset(anchor)
                             .size(spanArea(span)).padding(3.dp)
                             .background(palette.accent.copy(alpha = .16f), RoundedCornerShape(18.dp))
                             .border(2.dp, palette.accent, RoundedCornerShape(18.dp)),
@@ -755,7 +858,7 @@ internal fun HomeScreen(
                     val live = with(density) { DpSize(folderResizing.size.width.toDp(), folderResizing.size.height.toDp()) }
                     val single = folderResizing.span.isSingle && !folderResizing.dragging
                     Box(
-                        Modifier.offset(x = cellWidth * (index % gridColumns), y = cellHeight * (index / gridColumns))
+                        cellOffset(index)
                             .size(live).clearAndSetSemantics { hideFromAccessibility() },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -797,6 +900,7 @@ internal fun HomeScreen(
             Row(contentModifier, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(.9f).fillMaxHeight().verticalScroll(rememberScrollState())) {
                     header()
+                    LiftedWidgets()
                 }
                 Column(Modifier.weight(1.1f).fillMaxHeight()) {
                     shortcuts(Modifier.weight(1f))
@@ -822,10 +926,7 @@ internal fun HomeScreen(
             val box = run {
                 val home = homeCoordinates[0]?.takeIf { it.isAttached } ?: return@run null
                 val grid = gridGeometry.coordinates?.takeIf { it.isAttached } ?: return@run null
-                val origin = home.localPositionOf(grid, Offset(
-                    gridGeometry.cellWidth * (focusedFolder % gridColumns),
-                    gridGeometry.cellHeight * (focusedFolder / gridColumns),
-                ))
+                val origin = home.localPositionOf(grid, gridGeometry.cellOrigin(focusedFolder))
                 Rect(origin, size)
             }
             val single = span.isSingle && !folderResizing.dragging
@@ -1248,3 +1349,6 @@ private sealed interface HomeTapResult {
 /** Space between a widget and the edges of its cells. */
 private val WidgetInsetX = 3.dp
 private val WidgetInsetY = 4.dp
+
+/** A Summary or Controls widget drawn beside the grid in landscape, with the slot it keeps on the page. */
+private data class LiftedHomeWidget(val key: String, val slot: Int, val widget: HomeWidget)

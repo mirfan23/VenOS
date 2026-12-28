@@ -213,3 +213,30 @@ internal fun List<String>.ungroupFolder(
     }
     return FolderResize(slots, remaining)
 }
+
+/**
+ * The rows of a page as Home draws them. In landscape the Summary and Controls widgets sit beside the grid under the
+ * clock, and a row that only they cover is left out, so the rest of the page gets the room. Slots keep their numbers.
+ */
+internal class HomeGridRows(val count: Int, val hidden: Set<Int> = emptySet()) {
+    private val shown = (0 until count).filterNot(hidden::contains)
+
+    /** How many rows are drawn. */
+    val visible: Int get() = shown.size.coerceAtLeast(1)
+
+    /** Where [row] is drawn, counted in drawn rows. */
+    fun top(row: Int): Int = row - hidden.count { it < row }
+
+    /** The row drawn at [top], kept on the page. */
+    fun rowAt(top: Int): Int = if (shown.isEmpty()) 0 else shown[top.coerceIn(0, shown.lastIndex)]
+
+    /** Whether an item at [anchor] of [span] stays clear of the rows left out. */
+    fun fits(anchor: Int, span: FolderSpan, columns: Int): Boolean =
+        (anchor / columns until anchor / columns + span.height).none { it in hidden }
+}
+
+/** The rows only the items anchored at [lifted] cover, which Home leaves out when it draws those items elsewhere. */
+internal fun HomeGridPlacement.rowsCoveredOnlyBy(lifted: Collection<Int>, columns: Int, rows: Int): Set<Int> {
+    val cells = lifted.flatMapTo(mutableSetOf()) { cellsOf(it).ifEmpty { setOf(it) } }
+    return (0 until rows).filterTo(mutableSetOf()) { row -> (0 until columns).all { row * columns + it in cells } }
+}

@@ -398,7 +398,7 @@ private fun HomePage(
         atmospherePreview = weather.atmospherePreview,
         pickAppWidget = pickAppWidget,
         canPickAppWidget = canPickAppWidget,
-        widgetActions = { slot, widget ->
+        widgetActions = { slot, widget, resizable ->
             buildList {
                 if (widget.kind == HomeWidgetKind.Summary) {
                     add(LauncherMenuAction(context.getString(R.string.home_action_smart_space)) { openSmartSpace() })
@@ -417,7 +417,7 @@ private fun HomePage(
                         })
                     }
                 }
-                add(LauncherMenuAction(context.getString(R.string.home_widget_resize)) { openStudio() })
+                if (resizable) add(LauncherMenuAction(context.getString(R.string.home_widget_resize)) { openStudio() })
                 add(LauncherMenuAction(context.getString(R.string.home_widget_remove)) { removeWidget(pageIndex, slot) })
             }
         },
