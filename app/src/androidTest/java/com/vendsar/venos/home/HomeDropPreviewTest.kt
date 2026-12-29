@@ -18,7 +18,7 @@ class HomeDropPreviewTest {
     @Test
     fun stationaryWidgetUpdatesItsTargetWhenEdgePreviewChanges() {
         val board = HomeEditBoard()
-        val source = HomeEditTarget.Block(HomeBlock.Summary)
+        val source = HomeEditTarget.Grid(0)
         compose.setContent {
             Box(Modifier.size(100.dp).onGloballyPositioned { board.registerHandle(source, it) })
         }

@@ -1,5 +1,6 @@
 package com.vendsar.venos.controls
 
+import androidx.test.platform.app.InstrumentationRegistry
 import android.content.ComponentName
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -53,7 +54,7 @@ class PresentationControlsTest {
         compose.setContent {
             var pages by remember { mutableStateOf(listOf(HomePage("first"))) }
             StudioHomePages(
-                pages = pages, selected = 0, columns = 4, board = null, choose = {},
+                pages = pages, selected = 0, columns = 4, rows = 6, board = null, choose = {},
                 add = { pages = pages + HomePage("second") },
                 reorder = {}, remove = { pages = pages.removePage(it) },
             )
@@ -72,7 +73,7 @@ class PresentationControlsTest {
             var selected by remember { mutableStateOf(0) }
             var primary by remember { mutableStateOf("first") }
             StudioHomePages(
-                pages = pages, selected = selected, columns = 4, board = null, choose = { selected = it },
+                pages = pages, selected = selected, columns = 4, rows = 6, board = null, choose = { selected = it },
                 add = {}, reorder = {}, remove = {}, primaryPageId = primary, makePrimary = { primary = it },
             )
         }
@@ -179,7 +180,7 @@ class PresentationControlsTest {
         compose.onNodeWithText("Contoh aplikasi").performClick()
         val options = compose.onAllNodesWithText("Pilihan")
         options[options.fetchSemanticsNodes().lastIndex].performClick()
-        assertEquals("Pilihan", result.groupOf(app)?.let(result.names::get))
+        assertEquals("Pilihan", result.groupOf(app)?.let(result.names(InstrumentationRegistry.getInstrumentation().targetContext)::get))
     }
 
 }

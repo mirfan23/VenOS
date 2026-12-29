@@ -17,6 +17,29 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - [Verifikasi awal](#verifikasi-awal--1-desember-2026)
 - [Riwayat per versi](#catatan-perubahan)
 
+## Pengembangan 29 Desember 2026
+
+### Tes perangkat yang gagal acak: penyebab dan perbaikan
+
+Uji tertunda 1.0 (syarat 3). Lanjutan dari [analisis 21 Desember](#tes-perangkat-di-android-17).
+
+- **Penyebab utama: APK tes yang basi.** Sumber tes perangkat tidak lagi bisa dikompilasi sejak API Home berubah: `HomeEditTarget.Block` sudah tidak ada, `HomeFolder` tidak lagi punya `expanded`, `StudioHomePages` butuh `rows`, dan `DrawerFolders.names` kini fungsi. Karena itu APK tes di HP masih APK lama dari 21 Desember. APK itu memanggil kode yang sudah berubah, dan gagal dengan `NoSuchMethodError` di 9 tes.
+- **Perbaikan sumber tes:** `HomeDropPreviewTest`, `PresentationControlsTest`, dan `LauncherBackupDeviceTest` disesuaikan dengan API sekarang.
+- **"No compose hierarchies found" tidak muncul lagi.** Source Compose Test 1.8.2 memastikan root Compose hanya terdaftar saat activity-nya RESUMED, jadi dugaan 21 Desember masuk akal. Tetapi log lifecycle sementara di `DrawerFlingTest` tidak mencatat satu pun pause atau perubahan fokus. Dalam 3 putaran `DrawerFlingTest` dan 5 putaran rangkaian lengkap, galat itu tidak muncul sekali pun. Kegagalan lama kemungkinan besar terjadi bersama APK tes yang tidak cocok. Bila muncul lagi, dugaan lifecycle tetap jadi titik awal.
+- **`homeExpandsGraduallyWhenStudioCloses`** selalu gagal. Tes menekan lama titik tetap Home (54 %, 81 %), dan di tata letak pengguna titik itu jatuh di folder Bank, jadi yang terbuka menu folder, bukan editor. Tes kini memakai aksi tekan lama aksesibilitas milik Home, sehingga tidak bergantung pada tata letak.
+- **`tappingSearchOpensTheKeyboardAndResetsTheResultsPosition`** gagal 1 dari 5 putaran: hasil pencarian diperiksa sebelum tampil, saat keyboard masih membuka. Tes kini menunggu hasil tampil, paling lama 5 detik.
+- **Verifikasi** di Xiaomi 15T Pro, build debug, bahasa aplikasi Indonesia sementara. Rangkaian 25 tes yang tidak mengubah data (`HomeDropPreviewTest`, `PresentationControlsTest`, `LauncherBackupDeviceTest`, `DrawerFlingTest`, `HomeDrawerFlingTest`, dan 6 tes `StudioPreviewTest`) dijalankan berurutan dan lulus **3 dari 3 putaran**. `launcher.xml` sama sebelum dan sesudah, kecuali cache cuaca. Setelah setiap putaran, Home dibuka dan navigasi siap kembali (`verify installed=2 ready=2`). Bahasa aplikasi dikembalikan ke ikuti perangkat, build rilis dipasang lagi, dan HP kembali di Home.
+- **Catatan.** `connectedDebugAndroidTest` meng-uninstall VenOS beserta datanya setelah tes, jadi tes dijalankan dengan `adb install -r` dan `am instrument`.
+
+### Kunci tanda tangan di folder Documents
+
+Atas permintaan pengguna, kunci VenOS dipindah dari `~/.android/debug.keystore` ke `~/Documents/key_store/venos_keystore_debug.keystore`. Isinya tidak berubah: sertifikat SHA-256 `CF:0F:F2:B0:…:0E:BF:07` sebelum dan sesudah dipindah.
+
+- `app/build.gradle.kts` menandatangani build debug dengan berkas itu, atau dengan `VENOS_KEYSTORE` bila diisi. Bila berkas tidak ada, build gagal, sehingga tidak diam-diam memakai kunci baru yang tidak bisa memperbarui VenOS di HP.
+- `scripts/install-release.sh` dan `scripts/package-release.sh` memakai lokasi yang sama.
+- `~/.android/debug.keystore` dijadikan symlink ke berkas baru. Proyek Android lain di Mac ini memakai kunci debug bawaan; tanpa symlink, Gradle akan membuat kunci baru untuk mereka.
+- Diverifikasi: `assembleDebug` menghasilkan APK dengan sertifikat yang sama, dan `signingReport` menunjuk ke berkas baru. Tidak ada kenaikan versi, karena perubahan ini tidak mengubah aplikasi.
+
 ## Pengembangan 28 Desember 2026
 
 ### Versi 0.14.0: Widget Ringkasan dan Kontrol Cepat di bawah jam saat lanskap

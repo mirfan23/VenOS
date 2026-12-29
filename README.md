@@ -83,7 +83,7 @@ bash scripts/install-release.sh
 bash scripts/install-debug.sh
 ```
 
-Kedua skrip memasang dengan `adb install -r`, jadi data aplikasi tetap ada. Setelah itu skrip memberikan izin `WRITE_SECURE_SETTINGS`. Build rilis ditandatangani dengan kunci debug lokal (`~/.android/debug.keystore`), sehingga bisa menggantikan pemasangan debug dan sebaliknya. Build rilis tidak bisa dibaca dengan `adb shell run-as`, jadi pasang build debug bila perlu memeriksa atau mencadangkan preferensi VenOS.
+Kedua skrip memasang dengan `adb install -r`, jadi data aplikasi tetap ada. Setelah itu skrip memberikan izin `WRITE_SECURE_SETTINGS`. Build rilis ditandatangani dengan kunci debug lokal (`~/Documents/key_store/venos_keystore_debug.keystore`, atau `VENOS_KEYSTORE`), sehingga bisa menggantikan pemasangan debug dan sebaliknya. Build rilis tidak bisa dibaca dengan `adb shell run-as`, jadi pasang build debug bila perlu memeriksa atau mencadangkan preferensi VenOS.
 
 Setelah terpasang:
 1. Jadikan VenOS launcher utama dari Pengaturan Android (aplikasi default, lalu aplikasi Home).

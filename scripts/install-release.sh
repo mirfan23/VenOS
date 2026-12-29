@@ -20,9 +20,9 @@ if [[ "$("${device[@]}" get-state)" != device ]]; then
     exit 1
 fi
 
-keystore="${VENOS_KEYSTORE:-$HOME/.android/debug.keystore}"
+keystore="${VENOS_KEYSTORE:-$HOME/Documents/key_store/venos_keystore_debug.keystore}"
 if [[ ! -f "$keystore" ]]; then
-    printf 'Kunci debug %s tidak ditemukan. Bangun build debug sekali untuk membuatnya.\n' "$keystore" >&2
+    printf 'Kunci %s tidak ditemukan. Pulihkan dari cadangan: APK dengan kunci lain tidak bisa dipasang di atas VenOS yang ada.\n' "$keystore" >&2
     exit 1
 fi
 

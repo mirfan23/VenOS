@@ -124,7 +124,10 @@ class DrawerFlingTest {
         }
         Log.i("VenOSDrawerTest", "Tap to visible IME (test synchronization included): ${SystemClock.elapsedRealtime() - started} ms")
         search.performTextInput("Aplikasi 42")
-        compose.onNode(hasText("Aplikasi 42") and hasAnyAncestor(hasTestTag("drawer-grid"))).assertIsDisplayed()
+        // The results settle while the keyboard is still opening.
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onNode(hasText("Aplikasi 42") and hasAnyAncestor(hasTestTag("drawer-grid"))).isDisplayed()
+        }
         search.performTextReplacement("")
         compose.waitUntil(timeoutMillis = 5_000) { compose.onNodeWithText("Aplikasi 1").isDisplayed() }
     }

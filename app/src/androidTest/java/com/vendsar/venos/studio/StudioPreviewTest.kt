@@ -76,13 +76,11 @@ class StudioPreviewTest {
     fun homeExpandsGraduallyWhenStudioCloses() {
         val home = compose.onNodeWithTag("venos-home", useUnmergedTree = true)
         val full = home.fetchSemanticsNode().boundsInRoot.height
-        home.performTouchInput { down(Offset(width * .54f, height * .81f)) }
-        try {
-            compose.waitUntil(timeoutMillis = 5_000) {
-                compose.onAllNodesWithText("Studio").fetchSemanticsNodes().isNotEmpty()
-            }
-        } finally {
-            compose.onRoot().performTouchInput { up() }
+        // Home's own long-press action opens the editor wherever the user's icons and folders sit; a press at a
+        // fixed point could land on a folder and open its menu instead.
+        home.performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Studio").fetchSemanticsNodes().isNotEmpty()
         }
         val compact = home.fetchSemanticsNode().boundsInRoot.height
 

@@ -4,9 +4,17 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// VenOS is signed with one key, kept outside the repository: debug builds here, release builds by the scripts.
+// Without it an update cannot be installed over VenOS, so a missing key fails the build instead of making a new one.
+val venosKeystore = file(System.getenv("VENOS_KEYSTORE") ?: "${System.getProperty("user.home")}/Documents/key_store/venos_keystore_debug.keystore")
+
 android {
     namespace = "com.vendsar.venos"
     compileSdk = 36
+
+    signingConfigs {
+        getByName("debug") { storeFile = venosKeystore }
+    }
 
     defaultConfig {
         applicationId = "com.vendsar.venos"

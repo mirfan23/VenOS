@@ -3,6 +3,7 @@ package com.vendsar.venos.studio
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import com.vendsar.venos.home.HomeBlock
+import com.vendsar.venos.home.FolderSpan
 import com.vendsar.venos.home.HomeFolder
 import com.vendsar.venos.home.HomePage
 import com.vendsar.venos.home.encodeHomeFolders
@@ -19,7 +20,7 @@ class LauncherBackupDeviceTest {
             HomePage("first", listOf("folder:1"), listOf(HomeBlock.Summary, HomeBlock.Apps)),
             HomePage("second", listOf("example.app/.Main")),
         ).encodeHomePages(),
-        "home_folders" to mapOf("folder:1" to HomeFolder("Games", listOf("example.one/.Main", "example.two/.Main"), expanded = true)).encodeHomeFolders(),
+        "home_folders" to mapOf("folder:1" to HomeFolder("Games", listOf("example.one/.Main", "example.two/.Main"), FolderSpan(2, 2))).encodeHomeFolders(),
         "primary_home_page" to "second",
         "auto_hide_dock" to true,
         "home_grid_columns" to 5,
