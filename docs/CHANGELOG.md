@@ -19,6 +19,29 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 29 Desember 2026
 
+### Versi 1.0.0-rc1: Kandidat rilis pertama VenOS 1.0
+
+Kandidat rilis pertama untuk VenOS 1.0. Kodenya sama dengan 0.14.0; versi ini menandai awal masa RC. Selama 7–14 hari VenOS dipakai harian, dan bug yang ditemukan diperbaiki lewat rc berikutnya. Fitur dibekukan sejak 24 Desember 2026.
+
+**Isi VenOS 1.0**
+- **Home ala HyperOS 4.** Beberapa halaman, kisi 3–5 kolom dan 4–8 baris, dan Dock yang bisa disembunyikan otomatis. Widget dan folder menjadi bagian dari kisi dengan ukuran bebas, terangkat dan mengikuti jari saat dipindah, dan ikon di jalurnya bergeser sebagai pratinjau. Mode Edit dibuka dengan tekan lama atau cubit. Dalam lanskap, widget Ringkasan dan Kontrol Cepat tampil di bawah jam.
+- **Pencarian.** Kalkulator, perintah alarm, timer, dan senter, pintasan aplikasi, halaman pengaturan, file media, saran aplikasi menurut jam, dan kartu Hari ini.
+- **Entertainment Mode.** Kontrol YouTube Music dengan antrean yang bisa diketuk, perpustakaan game dengan banner, dan statistik waktu layar serta waktu mendengarkan.
+- **Layar lain.** Laci aplikasi dengan folder dan indeks A–Z, Smart Space, Pusat Kontrol, Clock Mode, dan VenOS Studio dengan Backup & Restore.
+- **Tampilan.** Efek cuaca BMKG di Home, Adaptive Theme dari wallpaper, dan gaya kaca Bawaan, Soft glass, atau Frosted glass.
+- **Sistem.** Navigasi Back, Home, dan Recents lewat layanan Accessibility dengan pemulihan otomatis. Layanan dijeda saat membuka aplikasi bank yang menolaknya. Tersedia dalam Bahasa Indonesia dan English.
+
+**Perubahan terakhir sebelum RC**
+- 0.14.0: widget Ringkasan dan Kontrol Cepat di bawah jam saat lanskap, sehingga kartu Ringkasan tidak lagi terpotong.
+- 0.13.6: ubah ukuran widget tidak lagi kembali ke ukuran lama.
+- 0.13.1–0.13.5: seluruh teks tampil dalam Bahasa Indonesia dan English.
+
+**Keterbatasan yang diketahui**
+- Baru diuji di Xiaomi 15T Pro dengan HyperOS 4 (Android 17).
+- Gestur navigasi memakai Accessibility, dan beberapa fitur butuh izin `WRITE_SECURE_SETTINGS` lewat ADB.
+- Memutar lagu dari Antrean memakai lompat maju, karena YouTube Music tidak mengizinkan pemilihan lagu antrean secara langsung.
+- Dalam lanskap dengan Dock tampil, widget Android yang tinggi (misalnya jadwal salat) bisa terpotong.
+
 ### Tes perangkat yang gagal acak: penyebab dan perbaikan
 
 Uji tertunda 1.0 (syarat 3). Lanjutan dari [analisis 21 Desember](#tes-perangkat-di-android-17).
