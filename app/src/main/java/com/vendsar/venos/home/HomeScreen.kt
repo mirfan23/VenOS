@@ -152,6 +152,8 @@ internal fun defaultDock(apps: List<LauncherApp>): List<LauncherApp> = listOf(
 @Composable
 internal fun HomeScreen(
     footerHeight: androidx.compose.ui.unit.Dp,
+    /** The footer's height with an auto-hidden Dock hidden, or zero before it was measured so. */
+    restFooterHeight: Dp,
     slots: List<LauncherApp?>,
     folderSlots: List<HomeFolder?>,
     /** Widget keys by slot, null where no widget is anchored. */
@@ -351,7 +353,9 @@ internal fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
             HomeWidgetKind.Controls -> HomeQuickControls(active = atmosphereVisible, modifier = Modifier.fillMaxWidth())
-            HomeWidgetKind.Android -> androidWidget(item.appWidgetId, androidSize)
+            HomeWidgetKind.Android -> Box(Modifier.fillMaxSize().drawnSmallerToFit(androidSize)) {
+                androidWidget(item.appWidgetId, androidSize)
+            }
         }
     }
     val liftedNow = liftedWidgets.mapNotNull { slot ->
@@ -598,6 +602,11 @@ internal fun HomeScreen(
                 val compactGrid = landscape || maxHeight / shownRows.visible < 84.dp
                 val cellWidth = maxWidth / gridColumns
                 val cellHeight = maxHeight / shownRows.visible
+                // The grid shrinks while an auto-hidden Dock shows. An Android widget keeps the size it has with the
+                // Dock hidden and is drawn smaller instead: its app lays it out for one size, so a shorter box would
+                // cut off its bottom, and its app hears no new size each time the Dock comes and goes.
+                val dockGrowth = if (restFooterHeight > 0.dp) (footerHeight - restFooterHeight).coerceAtLeast(0.dp) else 0.dp
+                val restCellHeight = (maxHeight + dockGrowth) / shownRows.visible
                 /** The top-left corner of the cell at [index]. */
                 fun cellOffset(index: Int) = Modifier.offset(
                     x = cellWidth * (index % gridColumns), y = cellHeight * shownRows.top(index / gridColumns),
@@ -642,7 +651,7 @@ internal fun HomeScreen(
                             ).then(rainSurfaces.edge("widget-$key", showRainImpacts)),
                             contentAlignment = Alignment.Center,
                         ) {
-                            WidgetContent(item, DpSize(area.width - WidgetInsetX * 2, area.height - WidgetInsetY * 2))
+                            WidgetContent(item, DpSize(area.width - WidgetInsetX * 2, area.height * (restCellHeight / cellHeight) - WidgetInsetY * 2))
                         }
                         if (editBoard != null) {
                             Box(Modifier.matchParentSize().homeEditDrag(editBoard, target, label, moveWith(editBoard)))
@@ -1011,6 +1020,8 @@ internal fun HomeFooter(
     canPickAppWidget: (LauncherApp) -> Boolean,
     reorderDock: (Int, Int) -> Unit,
     reportHeight: (Int) -> Unit,
+    /** Tells the footer's height when an auto-hidden Dock is hidden, which the grid lays Android widgets out for. */
+    reportRestHeight: (Int) -> Unit,
     folderFocus: HomeFolderFocus,
     /** How far edit mode has opened; the Dock slides down and fades with it, as in HyperOS. */
     editProgress: () -> Float,
@@ -1060,7 +1071,10 @@ internal fun HomeFooter(
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
         .padding(horizontal = 22.dp, vertical = 8.dp)) {
         val footer: @Composable (Modifier) -> Unit = { modifier ->
-            Column(modifier.onSizeChanged { reportHeight(it.height) }
+            Column(modifier.onSizeChanged {
+                reportHeight(it.height)
+                if (!autoHideDock || dockProgress.value == 0f) reportRestHeight(it.height)
+            }
                 .blurredByFolderMenu({ menuBlur }, folderFocus.dismiss), horizontalAlignment = Alignment.CenterHorizontally) {
                 // The row stays while the pill is on, so entering edit mode never moves the grid.
                 if (searchPill || pageCount > 1) {
@@ -1347,6 +1361,25 @@ private sealed interface HomeTapResult {
 }
 
 /** Space between a widget and the edges of its cells. */
+/**
+ * Lays its content out at [size] and, when the space given is smaller, draws it scaled down to fit, centered, so
+ * nothing is cut off.
+ */
+private fun Modifier.drawnSmallerToFit(size: DpSize): Modifier = layout { measurable, constraints ->
+    val width = size.width.roundToPx().coerceAtLeast(1)
+    val height = size.height.roundToPx().coerceAtLeast(1)
+    val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(width, height))
+    val boxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else width
+    val boxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight else height
+    val scale = minOf(1f, boxWidth / width.toFloat(), boxHeight / height.toFloat())
+    layout(boxWidth, boxHeight) {
+        placeable.placeWithLayer((boxWidth - width) / 2, (boxHeight - height) / 2) {
+            scaleX = scale
+            scaleY = scale
+        }
+    }
+}
+
 private val WidgetInsetX = 3.dp
 private val WidgetInsetY = 4.dp
 

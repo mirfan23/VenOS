@@ -1,5 +1,7 @@
 package com.vendsar.venos.home
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableIntStateOf
 import com.vendsar.venos.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
@@ -146,6 +148,8 @@ internal fun HomeLayer(
         }
     }) {
         val folderFocus = remember { HomeFolderFocus() }
+        var restFooterPx by remember { mutableIntStateOf(0) }
+        val restFooterHeight = with(LocalDensity.current) { restFooterPx.toDp() }
         val atmosphere = AtmosphereState(
             weather.atmospherePreview ?: weather.current?.effect ?: WeatherEffect.None,
             daylight = weather.current?.daylight ?: true,
@@ -159,7 +163,7 @@ internal fun HomeLayer(
         ) { pageIndex ->
             HomePage(
                 pageIndex, layout, widgets, androidWidget, weather, media, host, appsByKey, icons, conditions, atmosphere,
-                footerHeight, drag, gridBounds, editBoard, widgetDrag, onDockReveal, goToPage, openStudio, openSmartSpace,
+                footerHeight, restFooterHeight, drag, gridBounds, editBoard, widgetDrag, onDockReveal, goToPage, openStudio, openSmartSpace,
                 openWeatherDetails, chooseCity, openControlCenter, openEntertainment, removeWidget, pickAppWidget, canPickAppWidget,
                 updateDrag, finishDrag, folderFocus,
             )
@@ -190,6 +194,7 @@ internal fun HomeLayer(
                 host.saveDock(changed)
             },
             reportHeight = onFooterHeight,
+            reportRestHeight = { restFooterPx = it },
             folderFocus = folderFocus,
             editProgress = { studio?.progress?.invoke() ?: 0f },
         )
@@ -238,6 +243,7 @@ private fun HomePage(
     conditions: HomeConditions,
     atmosphere: AtmosphereState,
     footerHeight: Dp,
+    restFooterHeight: Dp,
     drag: ShortcutDrag?,
     gridBounds: MutableMap<String, Rect>,
     editBoard: HomeEditBoard?,
@@ -287,6 +293,7 @@ private fun HomePage(
     }
     HomeScreen(
         footerHeight = footerHeight,
+        restFooterHeight = restFooterHeight,
         slots = drawnSlots.map(appsByKey::get),
         folderSlots = drawnSlots.map(shownFolders::get),
         widgetKeys = drawnSlots.map { key -> key.takeIf { it in shownWidgets } }.let { keys ->

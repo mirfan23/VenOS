@@ -19,6 +19,26 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 29 Desember 2026
 
+### Versi 1.0.0-rc2: Widget Android tidak terpotong saat Dock muncul
+
+Bug pertama di masa RC. Dalam lanskap dengan Dock disembunyikan otomatis, bagian bawah widget Android yang tinggi terpotong saat Dock muncul. Contohnya baris jam salat di widget jadwal salat.
+
+**Penyebab.** Footer memanjang mengikuti animasi Dock, sehingga kisi memendek dan widget Android menerima kotak yang lebih pendek di setiap frame. Aplikasi widget menata isinya untuk satu ukuran, jadi bagian bawahnya terpotong.
+
+**Perbaikan.**
+- Widget Android kini selalu ditata pada ukurannya saat Dock tersembunyi.
+- Saat Dock muncul, widget itu diperkecil secara proporsional dan tetap di tengah kotaknya. Saat Dock hilang, ukurannya kembali penuh.
+- Aplikasi widget tidak lagi menerima perubahan ukuran setiap kali Dock muncul atau hilang.
+- Widget VenOS sendiri (Ringkasan, Kontrol Cepat) tidak berubah.
+- Perubahan ada di `home/HomeScreen.kt` (`restFooterHeight`, `drawnSmallerToFit`) dan `home/HomeLayer.kt` (tinggi footer saat Dock tersembunyi).
+
+**Verifikasi.**
+- Uji unit: 244 lulus, 1 dilewati.
+- Lint: 0 error, 89 warning, 3 hint (tidak berubah).
+- Build rilis terpasang di Xiaomi 15T Pro sebagai 1.0.0-rc2 (kode 120), dengan navigasi `installed=2 ready=2`.
+- Dalam lanskap, widget jadwal salat utuh saat Dock tersembunyi. Saat Dock dimunculkan, widget itu sedikit mengecil dan baris jam salatnya tetap utuh. Dalam posisi tegak tampilannya tidak berubah.
+- Rotasi dan Entertainment Mode dikembalikan seperti semula.
+
 ### Versi 1.0.0-rc1: Kandidat rilis pertama VenOS 1.0
 
 Kandidat rilis pertama untuk VenOS 1.0. Kodenya sama dengan 0.14.0; versi ini menandai awal masa RC. Selama 7–14 hari VenOS dipakai harian, dan bug yang ditemukan diperbaiki lewat rc berikutnya. Fitur dibekukan sejak 24 Desember 2026.
