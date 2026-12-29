@@ -159,7 +159,7 @@ internal fun AppDrawer(
     updateFolders: (DrawerFolders) -> Unit = {},
     pickAppWidget: (LauncherApp) -> Unit = {},
     canPickAppWidget: (LauncherApp) -> Boolean = { false },
-    openEntertainment: () -> Unit = {},
+//    openEntertainment: () -> Unit = {},
 ) {
     val palette = LocalLauncherPalette.current
     var drawerHeight by remember { mutableIntStateOf(1) }
@@ -232,10 +232,10 @@ internal fun AppDrawer(
                                 Text(stringResource(R.string.drawer_folder_back, folderNames[activeGroup].orEmpty()))
                             }
                         }
-                        IconButton(onClick = openEntertainment) {
-                            Icon(painterResource(R.drawable.entertainment_badge), contentDescription = stringResource(R.string.ent_open),
-                                modifier = Modifier.size(26.dp), tint = palette.accent)
-                        }
+//                        IconButton(onClick = openEntertainment) {
+//                            Icon(painterResource(R.drawable.entertainment_badge), contentDescription = stringResource(R.string.ent_open),
+//                                modifier = Modifier.size(26.dp), tint = palette.accent)
+//                        }
                         IconButton(onClick = {
                             folderToManage = activeGroup
                             drawerSettings = true
