@@ -458,16 +458,22 @@ internal fun HomeScreen(
         )
         val header: @Composable () -> Unit = {
             Row(
-                Modifier.fillMaxWidth().occupiedBy("header"),
+                // Only the clock is marked: the weather and the buttons take their own taps, and the space between
+                // them is empty Home that a double tap locks.
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top,
             ) {
                 Column(Modifier.weight(1f).padding(top = if (landscape) 2.dp else 10.dp)) {
-                    Clock(
-                        date = true, compact = landscape || compactHomeClock,
-                        open = openCalendar.takeIf { editBoard == null },
-                    )
-                    Clock(date = false, compact = landscape || compactHomeClock, open = openClock.takeIf { editBoard == null })
+                    Box(Modifier.occupiedBy("clock-date")) {
+                        Clock(
+                            date = true, compact = landscape || compactHomeClock,
+                            open = openCalendar.takeIf { editBoard == null },
+                        )
+                    }
+                    Box(Modifier.occupiedBy("clock-time")) {
+                        Clock(date = false, compact = landscape || compactHomeClock, open = openClock.takeIf { editBoard == null })
+                    }
                     val summary = when {
                         atmospherePreview != null -> stringResource(
                             R.string.atmosphere_preview_condition, stringResource(atmospherePreview.previewLabel),
@@ -634,7 +640,6 @@ internal fun HomeScreen(
                             .then(if (index == folderResizing.anchor) Modifier.zIndex(1f) else Modifier
                                 .slideFromLastCell(key, index, gridGeometry, gridHistory))
                             .liftedByDrag(editBoard ?: directWidgetBoard, target)
-                            .occupiedBy("widget-$key")
                             .testTag("home-widget-${item.kind.name}")
                             .then(if (editBoard == null && directWidgetBoard != null) {
                                 Modifier.homeHoldDrag(directWidgetBoard, target, label, moveWith(directWidgetBoard),
@@ -643,8 +648,10 @@ internal fun HomeScreen(
                             .padding(horizontal = WidgetInsetX, vertical = WidgetInsetY),
                         contentAlignment = Alignment.Center,
                     ) {
+                        // The drawn card, not its whole cells, is what a double tap must miss: the margin around a
+                        // card that wraps its parts is empty Home.
                         Box(
-                            Modifier.fillMaxWidth().then(
+                            Modifier.fillMaxWidth().occupiedBy("widget-$key").then(
                                 if (item.kind == HomeWidgetKind.Android) Modifier.fillMaxHeight()
                                 // The card wraps its parts, so a part shown or hidden grows or shrinks the card itself.
                                 else Modifier.animateContentSize(tween(220, easing = FastOutSlowInEasing)),

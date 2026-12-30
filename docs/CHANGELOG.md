@@ -2,6 +2,9 @@
 
 Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPMENT_STATUS.md).
 
+- [30 Desember](#pengembangan-30-desember-2026)
+- [29 Desember](#pengembangan-29-desember-2026)
+- [28 Desember](#pengembangan-28-desember-2026)
 - [24 Desember](#pengembangan-24-desember-2026)
 - [23 Desember](#pengembangan-23-desember-2026)
 - [22 Desember](#pengembangan-22-desember-2026)
@@ -16,6 +19,39 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - [10 Desember](#pengembangan-dan-verifikasi-pada-10-desember-2026)
 - [Verifikasi awal](#verifikasi-awal--1-desember-2026)
 - [Riwayat per versi](#catatan-perubahan)
+
+## Pengembangan 30 Desember 2026
+
+### Versi 1.0.0-rc4: Ketuk dua kali untuk mengunci di semua tempat kosong Entertainment dan Home
+
+Laporan pengguna: di Entertainment Mode, ketuk dua kali untuk mengunci hanya berfungsi di sebagian tempat kosong. Penyebabnya, area pengunci hanya dipasang di ruang kosong di bawah item terakhir daftar, jadi celah antara kartu, judul bagian, dan sela antara chip atau ikon tidak ikut.
+
+**Perbaikan.**
+- Pengunci kini memantau seluruh halaman Entertainment, Music, dan Games. Ketukan dihitung hanya bila tidak diambil oleh elemen di bawahnya. Pengunci membaca ketukan pada tahap Main, setelah elemen di dalam halaman dan sebelum pager serta lapisan launcher. Kedua lapisan itu mengambil setiap sentuhan, sehingga pada tahap Final semua ketukan tampak sudah diambil. Ini ditemukan lewat log sementara di HP, setelah percobaan pertama dengan tahap Final tidak pernah mengunci.
+- Tombol, chip, ikon aplikasi, dan banner game mengambil ketukannya sendiri, jadi ketuk dua kali di sana tidak mengunci.
+- Kartu musik, kartu Continue, Entertainment hari ini, statistik musik, widget musik, dan statistik game ditandai sebagai widget (`EntertainmentWidget`). Ketuk dua kali di bagian kartu yang tidak punya tombol juga tidak mengunci.
+- Chip kategori yang nonaktif tetap mengambil ketukan.
+- Ketukan yang menghentikan gulir daftar, tahan lama, dan geser tidak dihitung.
+- Syarat lama tetap berlaku: tidak saat mode edit, panel terbuka, keyboard tampil, pager bergeser, atau layanan navigasi tidak terhubung.
+- Perubahan ada di `entertainment/EntertainmentMode.kt` (`lockOnEmptyDoubleTap`, `EntertainmentWidget`, `takesTaps`).
+
+**Home.** Home sudah memakai cara yang sama, tetapi dua area ditandai terisi terlalu luas.
+- Seluruh baris atas ditandai terisi, sehingga ruang di antara jam, cuaca, dan tombol Clock Mode, Entertainment, dan Pusat Kontrol tidak mengunci. Kini hanya tanggal dan jam yang ditandai; cuaca dan tombol mengambil ketukannya sendiri.
+- Widget ditandai terisi seluas sel-selnya, padahal kartu Ringkasan dan Kontrol Cepat lebih kecil dan berada di tengah sel. Kini yang ditandai adalah kartu yang tergambar, sehingga celah di antara widget ikut mengunci.
+- Tahan lama di celah itu kini membuka mode edit Home, sama seperti ruang kosong lain.
+- Dock tidak berubah: ikonnya dibagi rata memenuhi seluruh lebar Dock, jadi tidak ada celah kosong di sana. Sel ikon di kisi juga tetap dianggap ikon, karena ketukan di sana membuka aplikasinya.
+- Perubahan ada di `home/HomeScreen.kt`.
+
+**Verifikasi.**
+- Uji unit: 244 lulus, 1 dilewati.
+- Lint: 0 error, 88 warning (satu impor tidak terpakai hilang), 3 hint.
+- Kompilasi tes perangkat berhasil.
+- Di Xiaomi 15T Pro (build debug dengan log sementara, lalu build rilis):
+  - Ketuk dua kali di bagian polos kartu musik dan kartu Entertainment hari ini tidak mengunci. Kartu Entertainment hari ini membuka Statistik seperti biasa.
+  - Ketuk dua kali di samping judul Continue mengunci layar.
+  - Menggulir daftar dengan menggeser di atas kartu tetap berjalan.
+  - Home, dengan build debug yang hanya mencatat penguncian ke log: sebelum perbaikan, sel kosong dan samping pil pencarian sudah mengunci, tetapi ruang di antara jam dan tombol, samping cuaca, dan dua celah antar widget tidak. Setelah perbaikan keempatnya mengunci, sedangkan bagian polos kartu Ringkasan tetap tidak mengunci.
+  - Tahan lama di celah antar widget membuka mode edit Home tanpa menu widget.
 
 ## Pengembangan 29 Desember 2026
 

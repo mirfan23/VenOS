@@ -27,7 +27,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -114,6 +113,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -737,10 +738,12 @@ internal fun EntertainmentMode(
                         when (page) {
                             EntertainmentTab.Home -> {
                                 item {
-                                    HomeMusicCard(
-                                        music, musicPalette, interactive, onMedia, onSeek, openMusic, onQueueAction,
-                                        canResumeMusic, openQueue = { queueOpen = true },
-                                    )
+                                    EntertainmentWidget {
+                                        HomeMusicCard(
+                                            music, musicPalette, interactive, onMedia, onSeek, openMusic, onQueueAction,
+                                            canResumeMusic, openQueue = { queueOpen = true },
+                                        )
+                                    }
                                 }
                                 item {
                                     Row(
@@ -772,7 +775,7 @@ internal fun EntertainmentMode(
                                     }
                                 } else {
                                     item {
-                                        Surface(color = palette.glassCard(), shape = RoundedCornerShape(22.dp), border = glassBorder()) {
+                                        EntertainmentWidget { Surface(color = palette.glassCard(), shape = RoundedCornerShape(22.dp), border = glassBorder()) {
                                             Column(Modifier.padding(12.dp)) {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                                     Text(stringResource(R.string.ent_continue_games), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -783,11 +786,13 @@ internal fun EntertainmentMode(
                                                 if (games.isEmpty()) Text(stringResource(R.string.ent_pick_games))
                                                 else ShortcutRow(games.take(4), 4, icons, interactive, launch)
                                             }
-                                        }
+                                        } }
                                     }
                                 }
                                 item(key = "entertainment-usage-today") {
-                                    EntertainmentTodayCard(entertainmentUsage, statsCategories, interactive) { statsOpen = true }
+                                    EntertainmentWidget {
+                                        EntertainmentTodayCard(entertainmentUsage, statsCategories, interactive) { statsOpen = true }
+                                    }
                                 }
                                 item { Text(stringResource(R.string.ent_favorite_apps), style = MaterialTheme.typography.titleMedium) }
                                 if (shortcutRows.isEmpty()) item { Text(stringResource(R.string.ent_pick_shortcuts)) }
@@ -797,12 +802,16 @@ internal fun EntertainmentMode(
                             }
                             EntertainmentTab.Music -> {
                                 item {
-                                    MusicCard(music, musicPalette, interactive, onMedia, onSeek, openMusic, onQueueAction, canResumeMusic,
-                                        openQueue = { queueOpen = true }, artworkAbove = true)
+                                    EntertainmentWidget {
+                                        MusicCard(music, musicPalette, interactive, onMedia, onSeek, openMusic, onQueueAction, canResumeMusic,
+                                            openQueue = { queueOpen = true }, artworkAbove = true)
+                                    }
                                 }
                                 item(key = "music-usage-stats") {
-                                    MusicStatsCard(listening, musicBackground, mediaAccess, requestMediaAccess, openUsageAccess, interactive, musicStatsPeriod) {
-                                        musicStatsPeriod = it
+                                    EntertainmentWidget {
+                                        MusicStatsCard(listening, musicBackground, mediaAccess, requestMediaAccess, openUsageAccess, interactive, musicStatsPeriod) {
+                                            musicStatsPeriod = it
+                                        }
                                     }
                                 }
                                 item {
@@ -829,7 +838,7 @@ internal fun EntertainmentMode(
                                 if (!mediaAccess) item {
                                     TextButton(onClick = requestMediaAccess, enabled = interactive) { Text(stringResource(R.string.ent_media_access)) }
                                 }
-                                if (musicWidget != null) item { musicWidget() }
+                                if (musicWidget != null) item { EntertainmentWidget { musicWidget() } }
                                 if (configureWidget != null || removeWidget != null) item {
                                     Row {
                                         configureWidget?.let {
@@ -884,7 +893,9 @@ internal fun EntertainmentMode(
                                     }
                                 }
                                 item(key = "game-usage-stats") {
-                                    GameUsageDetails(gameUsage, gamesByPackage, icons, interactive, openUsageAccess, gameStatsPeriodRequest)
+                                    EntertainmentWidget {
+                                        GameUsageDetails(gameUsage, gamesByPackage, icons, interactive, openUsageAccess, gameStatsPeriodRequest)
+                                    }
                                 }
                             }
                         }
@@ -1032,33 +1043,67 @@ private fun EntertainmentPage(
     listState: LazyListState,
     content: LazyListScope.() -> Unit,
 ) {
-    val density = LocalDensity.current
-    Box(modifier.fillMaxSize().then(if (interactive) Modifier else Modifier.semantics { hideFromAccessibility() })) {
+    val lock by rememberUpdatedState(lockEnabled)
+    Box(
+        modifier.fillMaxSize()
+            .then(if (interactive) Modifier else Modifier.semantics { hideFromAccessibility() })
+            .lockOnEmptyDoubleTap({ lock && !listState.isScrollInProgress }),
+    ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )
-        if (lockEnabled && !listState.isScrollInProgress) {
-            val viewport = listState.layoutInfo
-            val contentEnd = viewport.visibleItemsInfo.maxOfOrNull { it.offset + it.size }
-            val emptyHeight = contentEnd?.let { viewport.viewportEndOffset - it } ?: 0
-            if (emptyHeight > 0) {
-                Spacer(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                        .height(with(density) { emptyHeight.toDp() })
-                        .combinedClickable(
-                            interactionSource = null,
-                            indication = null,
-                            onDoubleClick = NavigationService::lockScreen,
-                            onClick = {},
-                        )
-                        .clearAndSetSemantics {},
-                )
-            }
+    }
+}
+
+/**
+ * Locks the screen on a double tap that no child took: the gaps between cards, chips and icons, the section
+ * titles and the space below the list. Buttons, icons and cards consume their own taps, and [EntertainmentWidget]
+ * covers the plain parts of a card, so a double tap there never locks. It reads the Main pass, which reaches the
+ * page after its children and before its ancestors: the pager and the launcher layers consume every down there,
+ * so by the Final pass each tap looks taken.
+ */
+private fun Modifier.lockOnEmptyDoubleTap(enabled: () -> Boolean) = pointerInput(Unit) {
+    var previousTapTime: Long? = null
+    var previousTapPosition = Offset.Zero
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Main)
+        val earlierTapTime = previousTapTime
+        previousTapTime = null
+        if (down.isConsumed || !enabled()) return@awaitEachGesture
+        var up: PointerInputChange? = null
+        while (up == null) {
+            val change = awaitPointerEvent(PointerEventPass.Main).changes.singleOrNull() ?: return@awaitEachGesture
+            if (change.id != down.id || change.isConsumed ||
+                (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+            ) return@awaitEachGesture
+            if (change.changedToUpIgnoreConsumed()) up = change
+        }
+        if (up.uptimeMillis - down.uptimeMillis > viewConfiguration.longPressTimeoutMillis) return@awaitEachGesture
+        if (earlierTapTime != null &&
+            down.uptimeMillis - earlierTapTime in
+                viewConfiguration.doubleTapMinTimeMillis..viewConfiguration.doubleTapTimeoutMillis &&
+            (down.position - previousTapPosition).getDistance() <= viewConfiguration.touchSlop * 2
+        ) {
+            NavigationService.lockScreen()
+        } else {
+            previousTapTime = up.uptimeMillis
+            previousTapPosition = down.position
         }
     }
+}
+
+/** A card of Entertainment Mode: a tap anywhere on it, even where it has no button, does not count toward locking. */
+@Composable
+private fun EntertainmentWidget(content: @Composable () -> Unit) {
+    Box(Modifier.takesTaps()) { content() }
+}
+
+/** Takes every tap on this element, so the page's double tap to lock ignores it even while it is disabled. */
+private fun Modifier.takesTaps() = pointerInput(Unit) {
+    awaitEachGesture { awaitFirstDown(requireUnconsumed = false).consume() }
 }
 
 /**
@@ -1417,7 +1462,7 @@ private fun EntertainmentCategoryChip(
         onClick = onClick,
         enabled = enabled,
         interactionSource = interactionSource,
-        modifier = modifier.graphicsLayer {
+        modifier = modifier.takesTaps().graphicsLayer {
             scaleX = scale
             scaleY = scale
         },
