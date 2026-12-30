@@ -654,7 +654,6 @@ internal fun ShellHost.LauncherShell() {
                 finishDrag = ::finishShortcutDrag,
                 pickAppWidget = pickAppWidget,
                 canPickAppWidget = canPickAppWidget,
-                openEntertainment = ::openEntertainmentMode,
             )
         }
         shell.drag?.let { ShortcutDragIcon(it, icons) }

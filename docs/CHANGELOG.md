@@ -19,6 +19,20 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 29 Desember 2026
 
+### Versi 1.0.0-rc3: Tombol Entertainment dihapus dari Laci aplikasi
+
+Atas permintaan pengguna, Laci aplikasi tidak lagi menampilkan tombol Entertainment Mode di samping tombol pengaturan Laci. Entertainment Mode tetap dibuka dari tombol di Home.
+
+- `drawer/AppDrawer.kt`: tombol dan parameter `openEntertainment` dihapus.
+- `drawer/DrawerLayer.kt` dan `launcher/LauncherShell.kt`: parameter yang tidak terpakai lagi ikut dihapus.
+
+**Verifikasi.**
+- Uji unit: 244 lulus, 1 dilewati.
+- Lint: 0 error, 89 warning, 3 hint (tidak berubah).
+- Kompilasi tes perangkat berhasil.
+- Build rilis terpasang di Xiaomi 15T Pro sebagai 1.0.0-rc3 (kode 121).
+- Tampilan Laci aplikasi belum dicek di HP karena layar terkunci saat pengujian.
+
 ### Versi 1.0.0-rc2: Widget Android tidak terpotong saat Dock muncul
 
 Bug pertama di masa RC. Dalam lanskap dengan Dock disembunyikan otomatis, bagian bawah widget Android yang tinggi terpotong saat Dock muncul. Contohnya baris jam salat di widget jadwal salat.

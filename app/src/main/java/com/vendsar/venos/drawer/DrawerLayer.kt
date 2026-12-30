@@ -41,7 +41,6 @@ internal fun DrawerLayer(
     finishDrag: (ShortcutDrag) -> Unit,
     pickAppWidget: (LauncherApp) -> Unit,
     canPickAppWidget: (LauncherApp) -> Boolean,
-    openEntertainment: () -> Unit,
 ) {
     // Gesture callbacks can outlive a composition; they settle toward the current screen.
     val currentlyOpen by rememberUpdatedState(open)
@@ -56,7 +55,6 @@ internal fun DrawerLayer(
         AppDrawer(
             pickAppWidget = pickAppWidget,
             canPickAppWidget = canPickAppWidget,
-            openEntertainment = openEntertainment,
             apps = apps,
             appsLoaded = appsLoaded,
             groupAllApps = settings.groupAllApps,
