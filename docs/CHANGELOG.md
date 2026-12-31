@@ -2,6 +2,7 @@
 
 Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPMENT_STATUS.md).
 
+- [31 Desember](#pengembangan-31-desember-2026)
 - [30 Desember](#pengembangan-30-desember-2026)
 - [29 Desember](#pengembangan-29-desember-2026)
 - [28 Desember](#pengembangan-28-desember-2026)
@@ -19,6 +20,12 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 - [10 Desember](#pengembangan-dan-verifikasi-pada-10-desember-2026)
 - [Verifikasi awal](#verifikasi-awal--1-desember-2026)
 - [Riwayat per versi](#catatan-perubahan)
+
+## Pengembangan 31 Desember 2026
+
+### Aturan pembekuan dilonggarkan untuk penyempurnaan UI kecil
+
+Atas permintaan pengguna, masa RC kini juga menerima penyempurnaan UI kecil, bukan hanya perbaikan bug. Fitur baru tetap menunggu 1.x. Penyempurnaan dikumpulkan per rc, setiap rc baru butuh 3–5 hari tanpa bug berat, dan rc terakhir dengan perubahan UI diterbitkan sekitar 7 Januari 2027 agar 1.0 tetap sekitar pertengahan Januari ([aturan lengkap](DEVELOPMENT_STATUS.md#menuju-10--github-releases)).
 
 ## Pengembangan 30 Desember 2026
 
