@@ -202,16 +202,17 @@ internal class HomeLayoutStore(private val storage: HomeLayoutStorage, initial: 
 
     /**
      * Drops [key] on [target] of the current page, creating a folder when it lands on another app, and removes
-     * it from every other page. Returns false when it is already there.
+     * it from every other page. A cell whose key [isApp] does not know looks empty, so the app just takes it.
+     * Returns false when it is already there.
      */
-    fun dropApp(key: String, target: Int, newFolderKey: () -> String): Boolean {
+    fun dropApp(key: String, target: Int, isApp: (String) -> Boolean = { true }, newFolderKey: () -> String): Boolean {
         val current = arrangement(pages[pageIndex])
         if (current.slots.getOrNull(target) == key || current.folders[current.slots.getOrNull(target)]?.apps?.contains(key) == true) {
             return false
         }
         val updated = pages.mapIndexed { index, page ->
             val data = arrangement(page)
-            if (index == pageIndex) data.drop(key, target, newFolderKey) else data.withoutApp(key)
+            if (index == pageIndex) data.drop(key, target, isApp, newFolderKey) else data.withoutApp(key)
         }
         savePages(pages.zip(updated) { page, result -> page.copy(slots = result.slots) }, updated.mergedFolders())
         return true

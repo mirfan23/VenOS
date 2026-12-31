@@ -2,7 +2,7 @@
 
 VenOS adalah launcher Android, yaitu aplikasi yang menggantikan layar Home bawaan ponsel. Tampilannya mengikuti HyperOS 4 supaya terasa akrab bagi pengguna Xiaomi, dengan tambahan fitur yang tidak ada di launcher bawaan: Entertainment Mode untuk musik dan game, pencarian yang bisa berhitung dan menjalankan perintah, efek cuaca di Home, serta widget dan folder yang ukurannya bebas.
 
-VenOS ditulis dengan Kotlin dan Jetpack Compose (Material 3), lalu dikembangkan dan diuji setiap hari di Xiaomi 15T Pro dengan HyperOS 4 (Android 17). Versi saat ini `1.0.0-rc4`, kandidat rilis keempat untuk VenOS 1.0. Status terbaru ada di [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
+VenOS ditulis dengan Kotlin dan Jetpack Compose (Material 3), lalu dikembangkan dan diuji setiap hari di Xiaomi 15T Pro dengan HyperOS 4 (Android 17). Versi saat ini `1.0.0-rc5`, kandidat rilis kelima untuk VenOS 1.0. Status terbaru ada di [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md).
 
 ## Kenapa VenOS
 

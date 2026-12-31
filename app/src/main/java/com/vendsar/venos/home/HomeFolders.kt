@@ -23,13 +23,24 @@ internal data class HomeFolder(val title: String, val apps: List<String>, val sp
     }
 }
 
+/**
+ * Whether [key] in a Home slot draws anything: an app [isApp] knows, a folder or a widget. A key left by an app
+ * since removed draws nothing until shortcuts are cleaned up, so its cell is empty to the user.
+ */
+internal fun shownOnHome(key: String, folders: Map<String, HomeFolder>, isApp: (String) -> Boolean): Boolean =
+    key != EmptyHomeSlot && (key in folders || isHomeWidgetKey(key) || isApp(key))
+
 internal data class HomeArrangement(
     val slots: List<String>,
     val folders: Map<String, HomeFolder>,
 ) {
-    fun drop(app: String, slot: Int, newFolderKey: () -> String): HomeArrangement {
+    /**
+     * Puts [app] at [slot]: on another app it makes a folder of the two, on a folder it joins it. [isApp] says which
+     * keys still name an app; a cell holding any other key looks empty, so the app simply takes it.
+     */
+    fun drop(app: String, slot: Int, isApp: (String) -> Boolean = { true }, newFolderKey: () -> String): HomeArrangement {
         if (slot !in 0 until MaxHomeSlots) return this
-        val target = slots.getOrNull(slot) ?: EmptyHomeSlot
+        val target = slots.getOrNull(slot)?.takeIf { shownOnHome(it, folders, isApp) } ?: EmptyHomeSlot
         // A widget is no place for an app.
         if (isHomeWidgetKey(target)) return this
         val folder = folders[target]

@@ -23,6 +23,18 @@ Untuk prioritas dan cek yang masih terbuka, lihat [status pengembangan](DEVELOPM
 
 ## Pengembangan 31 Desember 2026
 
+### Versi 1.0.0-rc5: Ikon yang dipindah ke sel kosong tidak lagi menjadi folder
+
+**Gejala.** Pengguna merekam layar: YouTube dan YT Music diseret dari Home ke sel yang tampak kosong, lalu masing-masing menjadi "Folder" yang hanya berisi aplikasi itu sendiri. Seharusnya ikon cukup pindah; folder hanya dibuat bila ikon ditumpuk di atas ikon lain.
+
+**Penyebab.** Saat ikon dilepas di atas sel berisi aplikasi, `HomeArrangement.drop` membuat folder dari isi sel itu dan ikon yang diseret. Sel yang tampak kosong ternyata masih menyimpan kunci aplikasi yang sudah tidak ada, misalnya aplikasi yang di-uninstall. Kunci seperti itu tidak menggambar apa pun dan baru dibuang lewat tombol bersihkan pintasan di Studio, jadi folder baru berisi [kunci lama, aplikasi] dan hanya menampilkan satu ikon. `previewSlot` juga menganggap sel itu terisi.
+
+**Perbaikan.** Aturan bersama `shownOnHome` menentukan kunci mana yang benar-benar tampil: aplikasi yang terpasang, folder, atau widget. `drop` dan `HomeLayoutStore.dropApp` menerima pemeriksaan `isApp`, dan sel yang kuncinya tidak tampil diperlakukan kosong: ikon menempatinya dan kunci lama ikut terbuang. `previewSlot` memakai aturan yang sama, sehingga sorotan tujuan dan sel kosong terdekat juga benar. Pemanggilnya, `LauncherShell` dan `HomeLayer`, mengirim daftar aplikasi terpasang. Menumpuk ikon di atas aplikasi yang terpasang tetap membuat folder.
+
+Folder satu aplikasi yang sudah terbentuk di HP tidak diubah otomatis. Menyeret aplikasinya keluar membubarkan folder itu, atau gunakan Bubarkan folder.
+
+**Verifikasi.** Tiga tes baru di `HomeFoldersTest`: sel bekas aplikasi terhapus ditempati tanpa folder, aplikasi terpasang tetap menjadi folder, dan aturan `shownOnHome`. Uji unit 247 lulus, 1 dilewati; lint 0 error, 88 warning, 3 hint; kompilasi tes perangkat berhasil. Build rilis 1.0.0-rc5 dipasang di Xiaomi pada 31 Desember: kedua folder satu aplikasi dibuka, aplikasinya dikeluarkan dengan Move to Home, dan sel folder lama tetap tampak kosong, yang menegaskan ada kunci basi di sana. YouTube lalu diseret ke tengah sel itu di baris 1 dan YT Music ke sel serupa di baris 2. Keduanya pindah tanpa membuat folder.
+
 ### Aturan pembekuan dilonggarkan untuk penyempurnaan UI kecil
 
 Atas permintaan pengguna, masa RC kini juga menerima penyempurnaan UI kecil, bukan hanya perbaikan bug. Fitur baru tetap menunggu 1.x. Penyempurnaan dikumpulkan per rc, setiap rc baru butuh 3–5 hari tanpa bug berat, dan rc terakhir dengan perubahan UI diterbitkan sekitar 7 Januari 2027 agar 1.0 tetap sekitar pertengahan Januari ([aturan lengkap](DEVELOPMENT_STATUS.md#menuju-10--github-releases)).

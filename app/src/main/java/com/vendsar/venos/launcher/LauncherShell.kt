@@ -237,12 +237,13 @@ internal fun ShellHost.LauncherShell() {
     fun finishShortcutDrag(drop: ShortcutDrag) {
         if (homePager.isScrollInProgress) return
         val key = drop.app.key
-        val target = previewSlot(drop, pageGridBounds[homeLayout.pages[homeLayout.pageIndex].id] ?: Rect.Zero, homeLayout.columns, homeLayout.rows, homeLayout.currentSlots, homeLayout.folders, homeLayout.widgets)
+        val installed = apps.mapTo(hashSetOf(), LauncherApp::key)
+        val target = previewSlot(drop, pageGridBounds[homeLayout.pages[homeLayout.pageIndex].id] ?: Rect.Zero, homeLayout.columns, homeLayout.rows, homeLayout.currentSlots, homeLayout.folders, homeLayout.widgets, installed::contains)
         if (target == null) {
             Toast.makeText(context, R.string.msg_home_grid_full, Toast.LENGTH_SHORT).show()
             return
         }
-        if (!homeLayout.dropApp(key, target) { "folder:" + java.util.UUID.randomUUID() }) return
+        if (!homeLayout.dropApp(key, target, installed::contains) { "folder:" + java.util.UUID.randomUUID() }) return
         screen = LauncherScreen.Home
     }
     val dock = homeLayout.dock?.let { keys -> keys.mapNotNull { key -> apps.find { it.key == key } } }

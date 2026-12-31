@@ -322,7 +322,8 @@ private fun HomePage(
             if (!layout.moveOutOfFolder(pageIndex, app.key)) host.toast(context.getString(R.string.home_folder_free_slot))
         },
         highlightedSlot = drag?.takeIf { currentPage }?.let {
-            previewSlot(it, gridBounds[page.id] ?: Rect.Zero, layout.columns, layout.rows, page.slots, layout.folders, layout.widgets)
+            previewSlot(it, gridBounds[page.id] ?: Rect.Zero, layout.columns, layout.rows, page.slots, layout.folders, layout.widgets,
+                appsByKey::containsKey)
         },
         isDragging = drag != null,
         reportGridBounds = { gridBounds[page.id] = it },

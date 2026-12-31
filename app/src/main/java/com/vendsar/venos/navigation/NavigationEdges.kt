@@ -128,11 +128,11 @@ internal class NavigationEdges(private val service: NavigationService) {
                 if (feedback <= 0f) return
                 paint.color = 0xFF8BEAD9.toInt()
                 paint.alpha = (feedback * 210f).toInt()
-                paint.strokeWidth = px(2).toFloat()
+                paint.strokeWidth = px(4).toFloat()
                 paint.strokeCap = Paint.Cap.ROUND
                 if (direction == 0) {
                     val center = width / 2f
-                    val half = px(12) + px(10) * feedback
+                    val half = px(20) + px(10) * feedback
                     val y = height / 2f - px(5) * feedback
                     canvas.drawLine(center - half, y, center + half, y, paint)
                 } else {
@@ -151,6 +151,7 @@ internal class NavigationEdges(private val service: NavigationService) {
                     canvas.drawPath(bubble, paint)
                     paint.color = android.graphics.Color.WHITE
                     paint.alpha = (255 * feedback).toInt()
+                    paint.strokeWidth = px(2).toFloat() 
                     val center = edge + direction * depth * .49f
                     val arrow = depth * .19f * direction
                     canvas.drawLine(center - arrow, y - px(5), center + arrow, y, paint)

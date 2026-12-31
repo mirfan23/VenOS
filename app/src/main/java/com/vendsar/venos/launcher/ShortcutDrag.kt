@@ -30,6 +30,7 @@ import com.vendsar.venos.home.gridPlacement
 import com.vendsar.venos.home.homeSlotCount
 import com.vendsar.venos.home.HomeWidget
 import com.vendsar.venos.home.isHomeWidgetKey
+import com.vendsar.venos.home.shownOnHome
 
 internal data class ShortcutDrag(val app: LauncherApp, val position: Offset)
 
@@ -89,11 +90,14 @@ internal fun previewSlot(
     bounds: Rect,
     columns: Int,
     rows: Int,
-    keys: List<String>,
+    savedKeys: List<String>,
     folders: Map<String, HomeFolder> = emptyMap(),
     widgets: Map<String, HomeWidget> = emptyMap(),
+    isApp: (String) -> Boolean = { true },
 ): Int? {
     if (bounds.width <= 0f || bounds.height <= 0f) return null
+    // A cell left by an app since removed looks empty, so it is a free place, not an app to make a folder with.
+    val keys = savedKeys.map { key -> key.takeIf { shownOnHome(it, folders, isApp) } ?: EmptyHomeSlot }
     val capacity = homeSlotCount(columns, rows)
     val x = ((drag.position.x - bounds.left) / bounds.width * columns).coerceIn(0f, columns.toFloat())
     val y = ((drag.position.y - bounds.top) / bounds.height * rows).coerceIn(0f, rows.toFloat())
