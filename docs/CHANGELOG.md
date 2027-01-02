@@ -37,6 +37,10 @@ Folder satu aplikasi yang sudah terbentuk di HP tidak diubah otomatis. Menyeret 
 
 **Verifikasi.** Tiga tes baru di `HomeFoldersTest`: sel bekas aplikasi terhapus ditempati tanpa folder, aplikasi terpasang tetap menjadi folder, dan aturan `shownOnHome`. Uji unit 247 lulus, 1 dilewati; lint 0 error, 88 warning, 3 hint; kompilasi tes perangkat berhasil. Build rilis 1.0.0-rc5 dipasang di Xiaomi pada 31 Desember: kedua folder satu aplikasi dibuka, aplikasinya dikeluarkan dengan Move to Home, dan sel folder lama tetap tampak kosong, yang menegaskan ada kunci basi di sana. YouTube lalu diseret ke tengah sel itu di baris 1 dan YT Music ke sel serupa di baris 2. Keduanya pindah tanpa membuat folder.
 
+### Rencana 1.1: lirik dan statistik Musik yang lebih ramping
+
+Pengguna memutuskan fitur pertama setelah 1.0: lirik dari LRCLIB di bagian Musik Entertainment, sebagai satu baris di kartu musik dan halaman Lirik penuh. Pada task yang sama, "Estimated background activity" dan daftar "Top tracks" di Listening time dihapus. Belum dikerjakan, karena fitur baru menunggu 1.x ([rencana](DEVELOPMENT_STATUS.md#rencana-11)). Tiga rencana 1.x lain juga dicatat: log navigasi ke file, gelembung Back yang lebih lebar di jendela terpisah, dan ikon yang bergeser saat diseret ke pinggir ikon lain ([daftar](DEVELOPMENT_STATUS.md#rencana-1x-lainnya)).
+
 ### Aturan pembekuan dilonggarkan untuk penyempurnaan UI kecil
 
 Atas permintaan pengguna, masa RC kini juga menerima penyempurnaan UI kecil, bukan hanya perbaikan bug. Fitur baru tetap menunggu 1.x. Penyempurnaan dikumpulkan per rc, setiap rc baru butuh 3–5 hari tanpa bug berat, dan rc terakhir dengan perubahan UI diterbitkan sekitar 7 Januari 2027 agar 1.0 tetap sekitar pertengahan Januari ([aturan lengkap](DEVELOPMENT_STATUS.md#menuju-10--github-releases)).

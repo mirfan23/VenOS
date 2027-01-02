@@ -23,6 +23,24 @@ Dilonggarkan 31 Desember 2026 atas permintaan pengguna: selama masa RC, **penyem
 
 Boleh menyusul di 1.x: pemecahan `MainActivity`, pengukuran baterai jangka panjang, dan fitur baru.
 
+### Rencana 1.1
+
+Diputuskan pengguna 31 Desember 2026, dikerjakan sebagai **satu task** setelah 1.0 rilis:
+
+- **Lirik di bagian Musik Entertainment Mode.** Sumbernya [LRCLIB](https://lrclib.net), dicari dari judul, artis, album, dan durasi sesi musik yang sudah dibaca lewat Akses Media. Judul dan artis keluar dari HP, jadi perlu persetujuan di Studio yang bisa dimatikan. Lirik yang sudah diambil disimpan di HP agar tidak diminta ulang dan tetap tampil saat offline. Lirik tidak dibaca dari layar YouTube Music, karena itu butuh Accessibility untuk membaca layar.
+  - Kartu musik menampilkan satu baris lirik yang sedang berjalan, berganti dengan animasi dan mengikuti posisi putar.
+  - Mengetuk baris itu membuka halaman Lirik penuh, seperti halaman Antrean. Baris aktif disorot dan bergulir sendiri, mengetuk baris melompat ke bagian itu, dan halaman ditutup dengan Back beranimasi.
+  - Lirik tanpa sinkron tampil sebagai teks gulir. Bila lirik tidak ditemukan, tampil "Lirik tidak tersedia" tanpa ruang kosong.
+- **Statistik Musik dirampingkan.** Bagian "Estimated background activity" (`ent_stats_music_background*`, data dari `MusicBackgroundUsage`) dihapus. Di "Listening time", daftar "Top tracks" (`ent_stats_tracks`) dihapus; total waktu dengar tetap ada.
+
+### Rencana 1.x lainnya
+
+Dibahas dan disetujui untuk dicatat pada 31 Desember 2026, belum dijadwalkan:
+
+- **Log navigasi ke file.** Peristiwa layanan navigasi (terhubung, terputus, zona dipasang atau dilepas, pemulihan) ditulis ke file berputar di penyimpanan VenOS. Logcat HP hanya menyimpan sekitar 15–30 menit, sehingga gangguan spontan P0 sering sudah hilang dari log saat diperiksa. Tanpa isi notifikasi atau data layar.
+- **Gelembung Back yang lebih lebar.** Gelembung hitam kini digambar di jendela zona samping yang selebar 18 dp, atau 24 dp dalam lanskap (`NavigationZones.kt`), sehingga tidak bisa lebih lebar dari itu. Gelembung digambar di jendela terpisah yang tidak menerima sentuhan, agar area sentuh Back tetap sama.
+- **Ikon bergeser saat diseret ke pinggir ikon lain.** Kini ikon yang dilepas di pinggir ikon lain pindah ke sel kosong terdekat. Rencananya, seperti HyperOS, ikon di tempat itu bergeser memberi ruang dengan animasi pratinjau selama ikon diseret, sedangkan menumpuk di tengah ikon tetap membuat folder.
+
 ## Prioritas dan verifikasi
 
 | Prioritas | Fitur | Status dan verifikasi terakhir | Cek berikutnya |
